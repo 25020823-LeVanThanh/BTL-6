@@ -8,7 +8,7 @@ public class Electronics extends Item {
     private String brand;
     private int warrantyMonths;
     public Electronics (String name, String description, String brand, int warrantyMonths) {
-        super(name, description);               // Gọi constructor của lớp cha Item để lớp con thừa kế
+        super(name, description);               // Gọi constructor của lớp cha Item để khởi tạo name và description
         setBrand(brand);                        // Kiểm tra và gán thương hiệu cho thiết bị
         setWarrantyMonths(warrantyMonths);      // Thời gian bảo hành
     }
