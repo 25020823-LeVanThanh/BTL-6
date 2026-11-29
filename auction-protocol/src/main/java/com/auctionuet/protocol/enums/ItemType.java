@@ -1,5 +1,5 @@
 package com.auctionuet.protocol.enums;
 
 public enum ItemType {
-    ELECTRONICS, ART, VEHICLE, OTHER
+    ELECTRONICS, ART, VEHICLE
 }
