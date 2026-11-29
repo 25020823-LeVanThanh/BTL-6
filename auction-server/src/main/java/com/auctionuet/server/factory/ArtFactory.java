@@ -8,17 +8,19 @@ public class ArtFactory extends ItemFactory {
     private final String description;
     private final String artist;
     private final int yearCreated;
+    private final String medium;
 
     // Constructor
-    public ArtFactory(String name, String description, String artist, int yearCreated) {
+    public ArtFactory(String name, String description, String artist, int yearCreated, String medium) {
         this.name = name;
         this.description = description;
         this.artist = artist;
         this.yearCreated = yearCreated;
+        this.medium = medium;
     }
 
     @Override
     public Item createItem() {
-        return new Art(name, description, artist, yearCreated);
+        return new Art(name, description, artist, yearCreated, medium);
     }
 }
