@@ -4,44 +4,68 @@ package com.auctionuet.server.service.impl;
 import com.auctionuet.server.service.TransactionService;
 import com.auctionuet.server.service.WalletService;
 import org.springframework.stereotype.Service;
+import com.auctionuet.server.model.Wallet;
+import com.auctionuet.server.model.User;
+import com.auctionuet.server.repository.UserRepository;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
 @Service
 public class WalletServiceImpl implements WalletService {
-    //tại Ram-sau đổi sang gọi repository của người 1
-    private final Map<String,Double> balances= new ConcurrentHashMap<>();// Map chứa số dư
-    private final Map<String,Double> holds= new ConcurrentHashMap<>();// Map chứa số tiền đã cọc vào phiên nào
-    private final Object lock = new Object();
+	// số dư: User.wallet + UserRepository; holds: RAM đến hết phiên
+	private final Map<String, Double> holds = new ConcurrentHashMap<>();
+    private final ReentrantLock lock = new ReentrantLock();
     private final TransactionService transactionService;
+    private final UserRepository userRepository;
 
-    public WalletServiceImpl(TransactionService transactionService) {
+    public WalletServiceImpl(TransactionService transactionService,
+                             UserRepository userRepository) {
         this.transactionService = transactionService;
+        this.userRepository=userRepository;
     }
 
     @Override
     public double getBalance(String userId) {
         requireUser(userId);
-        synchronized (lock) {
-            return balances.getOrDefault(userId, 0.0);
+        lock.lock();
+        try{
+            return requireWallet(userId).getBalance();
+        }finally {
+            lock.unlock();
         }
+    }
+    private Wallet requireWallet(String userId){
+        User user= userRepository.findById(userId)
+                .orElseThrow(()-> new IllegalArgumentException("Không tìm thấy user: " + userId));
+        if(user.getWallet()==null){
+            user.setWallet(new Wallet("W_"+userId,0.0));
+        }
+        return user.getWallet();
     }
 
     @Override
     public void deposit(String userId, double amount) {
         requireUser(userId);
         requirePositive(amount);
-        synchronized (lock) {
+        lock.lock();
+        try{
             addBalance(userId,amount);
+        }finally {
+            lock.unlock();
         }
-        transactionService.record( null,userId,null,amount,"DEPOSIT");
+        transactionService.record(null,userId,null,amount,"DEPOSIT");
     }
     @Override
     public void withdraw(String userId, double amount) {
         requireUser(userId);
         requirePositive(amount);
-        synchronized (lock) {
+        lock.lock();
+        try{
             subtractBalance(userId, amount);
+        }finally {
+            lock.unlock();
         }
         transactionService.record( null,userId,null,amount,"WITHDRAW");
     }
@@ -52,12 +76,15 @@ public class WalletServiceImpl implements WalletService {
         requireAuction(auctionId);
         requirePositive(amount);
         String key= holdKey(userId,auctionId);
-        synchronized (lock){
+        lock.lock();
+        try{
             if(holds.containsKey(key)){
                 throw new IllegalStateException("Đã giữ cọc cho phiên này");
             }
             subtractBalance(userId, amount);
             holds.put(key,amount);
+        }finally {
+            lock.unlock();
         }
         transactionService.record( null,userId,auctionId,amount,"HOLD");
     }
@@ -68,7 +95,8 @@ public class WalletServiceImpl implements WalletService {
         requireAuction(auctionId);
         String key= holdKey(userId,auctionId);
         double refunded;
-        synchronized (lock){
+        lock.lock();
+        try{
             Double held=holds.get(key);
             if(held==null){
                 throw new IllegalStateException("Không có cọc để hoàn");
@@ -76,6 +104,8 @@ public class WalletServiceImpl implements WalletService {
             holds.remove(key);
             addBalance(userId,held);
             refunded=held;
+        }finally {
+            lock.unlock();
         }
         transactionService.record( null,userId,auctionId,refunded,"REFUND");
     }
@@ -93,7 +123,8 @@ public class WalletServiceImpl implements WalletService {
         double held;
         double refundExtra=0;
         double remainPay=0;
-        synchronized (lock){
+        lock.lock();
+        try{
             held=holds.getOrDefault(key,depositHeld);
             if(held>finalPrice){
                 refundExtra=held-finalPrice;
@@ -104,6 +135,8 @@ public class WalletServiceImpl implements WalletService {
             }
             holds.remove(key);
             addBalance(sellerId,finalPrice);
+        }finally {
+            lock.unlock();
         }
         if(refundExtra>0){
             transactionService.record( null,winnerId,auctionId,refundExtra,"REFUND");
@@ -114,14 +147,29 @@ public class WalletServiceImpl implements WalletService {
         transactionService.record( null,sellerId,auctionId,finalPrice,"PAYMENT");
     }
     private void addBalance(String userId,double amount){
-        balances.put(userId,balances.getOrDefault(userId,0.0)+amount);
+        User user= userRepository.findById(userId)
+                .orElseThrow(()-> new IllegalArgumentException("Không tìm thấy user: " + userId));
+        Wallet w=user.getWallet();
+        if(w==null){
+            w=new Wallet("W_"+userId,0.0);
+            user.setWallet(w);
+        }
+        w.setBalance(w.getBalance()+amount);
+        userRepository.save(user);
     }
-    private void subtractBalance(String userId,double amount){
-        double bal=balances.getOrDefault(userId,0.0);
-        if(bal<amount){
+    private void subtractBalance(String userId, double amount) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy user: " + userId));
+        Wallet w = user.getWallet();
+        if (w == null) {
+            w = new Wallet("W_" + userId, 0.0);
+            user.setWallet(w);
+        }
+        if (w.getBalance() < amount) {
             throw new IllegalStateException("Số dư không đủ");
         }
-        balances.put(userId,bal-amount);
+        w.setBalance(w.getBalance() - amount);
+        userRepository.save(user);
     }
     private String holdKey(String userId,String auctionId){
         return userId + "|" + auctionId;
@@ -134,6 +182,9 @@ public class WalletServiceImpl implements WalletService {
     private void requireUser(String userId) {
         if (userId == null || userId.isBlank()) {
             throw new IllegalArgumentException("userId không hợp lệ");
+        }
+        if(userRepository.findById(userId).isEmpty()){
+            throw new IllegalArgumentException("Không tìm thấy user: " + userId);
         }
     }
     private void requirePositive(double amount) {

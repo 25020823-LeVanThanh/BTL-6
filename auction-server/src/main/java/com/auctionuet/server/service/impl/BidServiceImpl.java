@@ -11,37 +11,45 @@ import com.auctionuet.server.service.WalletService;
 import com.auctionuet.server.event.BidEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.context.annotation.Lazy;
+import com.auctionuet.server.repository.BidRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 public class BidServiceImpl implements BidService {
     private final Map<String,LiveAuction> live=new ConcurrentHashMap<>();
-    private final Object lock=new Object();
+    private final ReentrantLock lock=new ReentrantLock();
     private final WalletService walletService;
     private final AuctionService auctionService;
     private final BidEventPublisher publisher;
+    private final BidRepository bidRepository;
 
-    public BidServiceImpl(WalletService walletService, @Lazy AuctionService auctionService,BidEventPublisher publisher) {
+    public BidServiceImpl(WalletService walletService, @Lazy AuctionService auctionService,
+                          BidEventPublisher publisher, BidRepository bidRepository) {
         this.walletService = walletService;
         this.auctionService = auctionService;
         this.publisher=publisher;
+        this.bidRepository=bidRepository;
     }
 
     @Override
     public Bid placeBid(String auctionId,String bidderId, double amount) throws AuctionClosedException, InvalidBidException {
         Bid bid;
         LiveAuction auction;
-        synchronized (lock){
+        lock.lock();
+        try{
             auction=requireRunning(auctionId);
             validateBidder(auction, bidderId);
             validateAmount(auction, amount);
             ensureDeposit(auction, bidderId);
             bid = acceptBid(auction, bidderId, amount);
+        }finally {
+            lock.unlock();
         }
         applyAntiSniping(auction);// bỏ ra ngoài tránh tình trạng deadlock
         publisher.publishBidPlaced(bid);//Observer
@@ -103,6 +111,7 @@ public class BidServiceImpl implements BidService {
     private Bid acceptBid(LiveAuction auction,String bidderId,double amount) throws AuctionClosedException,InvalidBidException{
         Bid bid= new Bid(UUID.randomUUID().toString(),auction.getId(),bidderId,amount,LocalDateTime.now());
         auction.addBid(bid);
+        bidRepository.save(bid);
         return bid;
     }
 
@@ -125,12 +134,20 @@ public class BidServiceImpl implements BidService {
     }
     @Override
     public List<Bid> getBidHistory(String auctionId){
-        synchronized (lock) {
+        List<Bid> fromDisk= bidRepository.findByAuctionId(auctionId);
+        if(!fromDisk.isEmpty()){
+            return List.copyOf(fromDisk);
+        }
+        // fallback: phiên live chưa kịp ghi / file trống
+        lock.lock();
+        try{
             LiveAuction auction = live.get(auctionId);
             if (auction == null) {
                 return List.of();//nếu phiên đấu giá này đang không LIVE hoặc k tồn tại thì trả về rỗng
             }
             return List.copyOf(auction.getBidHistory());
+        }finally {
+            lock.unlock();
         }
     }
     @Override
@@ -138,14 +155,20 @@ public class BidServiceImpl implements BidService {
         if(auction==null||auction.getId()==null||auction.getId().isBlank()){
             throw new IllegalArgumentException("auction không hợp lệ");
         }
-        synchronized (lock) {
+        lock.lock();
+        try{
             live.put(auction.getId(), auction);
+        }finally {
+            lock.unlock();
         }
     }
     @Override
     public void unregisterLive(String auctionId){
-        synchronized (lock) {
+        lock.lock();
+        try{
             live.remove(auctionId);
+        }finally {
+            lock.unlock();
         }
     }
 }
