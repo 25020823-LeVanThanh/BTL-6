@@ -8,10 +8,12 @@ import java.time.Year;                  // Thư viện để xác định ngày 
 public class Art extends Item {
     private String artist;
     private int yearCreated;
-    public Art(String name, String description, String artist, int yearCreated){
+    private String medium;
+    public Art(String name, String description, String artist, int yearCreated, String medium){
         super(name, description);           // Gọi constructor của Item để khởi tạo name và description
         setArtist(artist);                  // Tên nghệ sĩ của tác phẩm
         setYearCreated(yearCreated);        // Năm tạo ra tác phẩm
+        setMedium(medium);
     }
 
     // Thiết kế lại phương thức trừu tượng của lớp cha
@@ -43,5 +45,17 @@ public class Art extends Item {
             throw new IllegalArgumentException("Invalid year");
         }
         this.yearCreated = yearCreated;
+    }
+
+    public String getMedium() {
+        return medium;
+    }
+    public void setMedium(String medium) {
+        if(medium == null || medium.isBlank()) {
+            throw new IllegalArgumentException("Invalid medium");
+        }
+        else {
+            this.medium = medium.trim();
+        }
     }
 }
