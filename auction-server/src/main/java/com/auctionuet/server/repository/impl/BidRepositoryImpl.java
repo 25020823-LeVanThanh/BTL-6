@@ -16,6 +16,7 @@ import java.util.Optional; // Bọc kết quả tìm kiếm tránh lỗi null
 import java.util.UUID; // Sinh mã ID ngẫu nhiên
 import java.util.stream.Collectors; // Gom kết quả lọc thành List
 
+@Repository
 // TODO(Người 1): implement đọc/ghi bids.json
 public class BidRepositoryImpl implements BidRepository {
 	private static final String FILE_PATH = "auction-server/data/bids.json";
