@@ -2,12 +2,14 @@ package com.auctionuet.server.repository.impl;
 import com.auctionuet.server.model.Auction; // Import model Auction (nếu model nằm ở package khác, hãy sửa lại đường dẫn import)
 import com.auctionuet.server.repository.AuctionRepository; // Import interface AuctionRepository
 import com.auctionuet.server.util.JsonFileHelper; // Import class tiện ích đọc/ghi JSON vừa tạo
-import com.fasterxml.jackson.core.type.TypeReference; // Giúp Jackson nhận diện kiểu dữ liệu List<Auction>
+import com.fasterxml.jackson.core.type.TypeReference;// Giúp Jackson nhận diện kiểu dữ liệu List<Auction>
+import org.springframework.stereotype.Repository;// lấy annation @Respository
 
 import java.util.List; // Sử dụng List
 import java.util.Optional; // Sử dụng Optional để bọc kết quả tìm kiếm
 import java.util.UUID; // Dùng để tạo mã ID ngẫu nhiên duy nhất
 
+@Repository// Spring tạo bean
 // TODO(Người 1): implement đọc/ghi auctions.json
 public class AuctionRepositoryImpl implements AuctionRepository {
 	private static final String FILE_PATH = "auction-server/data/auctions.json";
