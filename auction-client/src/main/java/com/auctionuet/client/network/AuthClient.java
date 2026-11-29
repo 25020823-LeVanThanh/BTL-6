@@ -27,6 +27,7 @@ public class AuthClient {
         RegisterRequestDTO data = new RegisterRequestDTO();
         data.setUsername(username);
         data.setPassword(password);
+        data.setFullName(username);
         data.setEmail(email);
         data.setRole(role);
 

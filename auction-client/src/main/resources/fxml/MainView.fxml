@@ -27,7 +27,7 @@
             </Label>
 
             <!-- Slogan -->
-            <Label text="UET - Đấu Giá Thông Minh, Lợi Ích Vô Tận" textFill="rgba(255,255,255,0.85)" alignment="CENTER">
+            <Label text="UET - Đấu Giá Thông Minh. Lợi Ích Vô Tận" textFill="rgba(255,255,255,0.85)" alignment="CENTER">
                 <font><Font name="System" size="22.0" /></font>
             </Label>
 
