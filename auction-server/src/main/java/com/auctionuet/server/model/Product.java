@@ -13,7 +13,7 @@ public class Product {
     /* LƯU Ý:
     - double được sử dụng để biểu diễn số thực với độ chính xác hữu hạn, phục vụ các phép tính cần tốc độ cao
     - Dù không biểu diễn chính xác mọi số thập phân, độ chính xác của double vẫn đủ cho nhiều ứng dụng.
-    - Với tiền tệ, em ưu tiên BigDecimal để tránh sai số biểu diễn thập phân và kiểm soát quy tắc làm tròn.
+    - Với tiền tệ, ưu tiên BigDecimal để tránh sai số biểu diễn thập phân và kiểm soát quy tắc làm tròn.
      */
 
     // Constructor tạo sản phẩm mới và tự sinh ID bằng UUID
@@ -109,5 +109,4 @@ public class Product {
     public BigDecimal getStartingPrice() {
         return startingPrice;
     }
-
 }
