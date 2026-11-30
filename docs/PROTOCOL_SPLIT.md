@@ -128,7 +128,7 @@ auction-protocol/src/main/java/com/auctionuet/protocol/
 | Class | Field |
 |-------|--------|
 | `LoginRequestDTO` | `username`, `password` |
-| `RegisterRequestDTO` | `username`, `password`, `fullName`, `email`, `role` |
+| `LoginRequestDTO` | `username`, `password`, `fullName`, `email`, `role` |
 | `LoginResponseDTO` | `token`, `user` |
 | `UserDTO` | `id`, `username`, `fullName`, `email`, `role` |
 | `AmountRequestDTO` | `amount` |
