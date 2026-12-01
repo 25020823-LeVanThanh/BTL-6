@@ -94,12 +94,14 @@ public class CreateItemRequestDTO implements ValidatableDTO{
         if (type == ItemType.ELECTRONICS) {                             // Kiểm tra Electronics
             Object brand = extraFields.get("brand");
             Object warrantyMonths = extraFields.get("warrantyMonths");
+
             if(!(brand instanceof String) || ((String) brand).isBlank()) {
                 throw new IllegalArgumentException("Invalid brand");
             }
             if (!(warrantyMonths instanceof String) && !(warrantyMonths instanceof Number)) {
                 throw new IllegalArgumentException("Invalid warranty months");
             }
+
             int months;         // Lưu số tháng bảo hành sau khi chuyển đổi thành công
             try {               // Chuyển đổi dữ liệu thành số nguyên
                 /* Giải thích lệnh:
@@ -125,12 +127,14 @@ public class CreateItemRequestDTO implements ValidatableDTO{
             Object artist = extraFields.get("artist");
             Object yearCreated = extraFields.get("yearCreated");
             Object medium = extraFields.get("medium");
+
             if (artist != null && !(artist instanceof String)) {
                 throw new IllegalArgumentException("Invalid artist");
             }
             if (!(yearCreated instanceof String) && !(yearCreated instanceof Number)) {
                 throw new IllegalArgumentException("Invalid year created");
             }
+
             int year;
             try {
                 year = new BigDecimal(yearCreated.toString().trim()).intValueExact();
@@ -149,12 +153,14 @@ public class CreateItemRequestDTO implements ValidatableDTO{
             Object brand = extraFields.get("brand");
             Object manufactureYear = extraFields.get("manufactureYear");
             Object odo = extraFields.get("odo");
+
             if (brand != null && !(brand instanceof String)) {
                 throw new IllegalArgumentException("Invalid brand");
             }
             if (!(manufactureYear instanceof String) && !(manufactureYear instanceof Number)) {
                 throw new IllegalArgumentException("Invalid manufacture year");
             }
+
             int year;       // Kiểm tra năm sản xuất
             try {
                 year = new BigDecimal(manufactureYear.toString().trim()).intValueExact();
@@ -167,6 +173,7 @@ public class CreateItemRequestDTO implements ValidatableDTO{
             if (!(odo instanceof String) && !(odo instanceof Number)) {
                 throw new IllegalArgumentException("Invalid odo");
             }
+
             double km;         // Kiểm tra số km đã đi
             try {
                 km = Double.parseDouble(odo.toString().trim());
@@ -177,6 +184,7 @@ public class CreateItemRequestDTO implements ValidatableDTO{
                 throw new IllegalArgumentException("Invalid odo");
             }
         }
+
         else {
             throw new IllegalArgumentException("Unsupported item type");
         }
