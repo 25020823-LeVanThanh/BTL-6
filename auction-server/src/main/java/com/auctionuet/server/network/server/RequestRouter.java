@@ -1,4 +1,298 @@
 package com.auctionuet.server.network.server;
 
-public class RequestRouter {
+import com.auctionuet.protocol.Request;
+import com.auctionuet.protocol.Response;
+import com.auctionuet.protocol.dto.request.admin.AdminCancelAuctionRequestDTO;
+import com.auctionuet.protocol.dto.request.admin.GetAllUsersRequestDTO;
+import com.auctionuet.protocol.dto.request.admin.GetGlobalTransactionsRequestDTO;
+import com.auctionuet.protocol.dto.request.admin.UpdateUserStatusRequestDTO;
+import com.auctionuet.protocol.dto.response.admin.AdminUserDTO;
+import com.auctionuet.protocol.dto.response.admin.FinancialSummaryDTO;
+import com.auctionuet.protocol.enums.AccountStatus;
+import com.auctionuet.protocol.enums.UserRole;
+import com.auctionuet.server.manager.AuctionManager;
+import com.auctionuet.server.model.Account;
+import com.auctionuet.server.model.Auction;
+import com.auctionuet.server.model.BidTransaction;
+import com.auctionuet.server.model.Role;
+import com.auctionuet.server.model.Session;
+import com.auctionuet.server.model.User;
+import com.auctionuet.server.repository.AuctionRepository;
+import com.auctionuet.server.service.AuctionService;
+import com.auctionuet.server.service.AuthService;
+import com.auctionuet.server.service.PermissionService;
+import com.auctionuet.server.service.SessionService;
+import com.auctionuet.server.service.TransactionService;
+import com.auctionuet.server.service.UserService;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Đổi ActionType thành lời gọi service.
+ * PING, LOGIN, LOGOUT và admin hệ thống xử lý tại đây.
+ * Catalog, ví và đặt giá trả ERROR cho đến khi handler của Người 1–3 được gắn.
+ */
+public final class RequestRouter {
+    private final ConnectionHub hub;
+    private final AuthService auth;
+    private final SessionService sessions;
+    private final UserService userService;
+    private final PermissionService permissions;
+    private final TransactionService transactions;
+    private final AuctionService auctions;
+    private final AuctionRepository auctionRepository;
+
+    public RequestRouter(
+            ConnectionHub hub,
+            AuthService auth,
+            SessionService sessions,
+            UserService userService,
+            PermissionService permissions,
+            TransactionService transactions,
+            AuctionService auctions,
+            AuctionRepository auctionRepository) {
+        this.hub = hub;
+        this.auth = auth;
+        this.sessions = sessions;
+        this.userService = userService;
+        this.permissions = permissions;
+        this.transactions = transactions;
+        this.auctions = auctions;
+        this.auctionRepository = auctionRepository;
+    }
+
+    public Response route(Request request, ClientHandler client) {
+        if (request == null || request.getAction() == null) {
+            return Response.error("Request không hợp lệ");
+        }
+        try {
+            return switch (request.getAction()) {
+                case PING -> Response.ok("pong");
+                case LOGIN -> login(request);
+                case LOGOUT -> logout(request);
+                case GET_ALL_USERS -> listUsers(request);
+                case UPDATE_USER_STATUS -> updateUserStatus(request);
+                case ADMIN_CANCEL_AUCTION -> cancelAuction(request);
+                case GET_FINANCIAL_SUMMARY -> financialSummary(request);
+                case GET_GLOBAL_TRANSACTIONS -> globalTransactions(request);
+                case SUBSCRIBE_SYSTEM_MONITOR -> subscribeMonitor(request, client);
+                case UNSUBSCRIBE_SYSTEM_MONITOR -> unsubscribeMonitor(request, client);
+                default -> Response.error("Chưa gắn handler cho " + request.getAction().name());
+            };
+        } catch (AuthFailure failure) {
+            return failure.unauthorized
+                    ? Response.unauthorized(failure.getMessage())
+                    : Response.error(failure.getMessage());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return Response.error(e.getMessage());
+        } catch (RuntimeException e) {
+            String message = e.getMessage();
+            return Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
+        }
+    }
+
+    private Response login(Request request) {
+        try {
+            Session session = auth.login(text(request, "username"), text(request, "password"));
+            User user = sessions.getUserByToken(session.getToken())
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+            Account account = user.getAccount();
+            if (account != null && !account.isActive()) {
+                auth.logout(session.getToken());
+                return Response.unauthorized("Tài khoản đã bị khóa");
+            }
+            Map<String, Object> userBody = new LinkedHashMap<>();
+            userBody.put("id", user.getId());
+            userBody.put("username", account != null ? account.getUsername() : null);
+            userBody.put("fullName", user.getFullName());
+            userBody.put("email", user.getEmail());
+            userBody.put("role", user.getRole() != null ? user.getRole().name() : null);
+
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("token", session.getToken());
+            body.put("user", userBody);
+            body.put("mustChangePassword", false);
+            return Response.ok(body);
+        } catch (IllegalArgumentException e) {
+            return Response.unauthorized(e.getMessage());
+        }
+    }
+
+    private Response logout(Request request) {
+        String token = request.getToken();
+        if (token == null || token.isBlank()) {
+            return Response.error("Thiếu token");
+        }
+        auth.logout(token);
+        return Response.ok("Đăng xuất thành công");
+    }
+
+    private Response listUsers(Request request) {
+        requireAdmin(request);
+        GetAllUsersRequestDTO filter = request.getData() == null
+                ? new GetAllUsersRequestDTO()
+                : request.getDataAs(GetAllUsersRequestDTO.class);
+        List<AdminUserDTO> result = new ArrayList<>();
+        for (User user : userService.getAllUsers()) {
+            if (matches(user, filter)) {
+                result.add(toAdminUser(user));
+            }
+        }
+        return Response.ok(result);
+    }
+
+    private Response updateUserStatus(Request request) {
+        requireAdmin(request);
+        UpdateUserStatusRequestDTO update = request.getDataAs(UpdateUserStatusRequestDTO.class);
+        User user = userService.getUserById(update.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+        Account account = user.getAccount();
+        if (account == null) {
+            throw new IllegalArgumentException("Tài khoản không hợp lệ");
+        }
+        account.setActive(update.getStatus() == AccountStatus.ACTIVE);
+        return Response.ok(toAdminUser(userService.updateUser(user)));
+    }
+
+    private Response cancelAuction(Request request) {
+        requireAdmin(request);
+        AdminCancelAuctionRequestDTO cancel = request.getDataAs(AdminCancelAuctionRequestDTO.class);
+        AuctionManager manager = AuctionManager.getInstance();
+        Auction auction = manager.findById(cancel.getAuctionId())
+                .or(() -> auctionRepository.findById(cancel.getAuctionId()))
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
+        manager.getStore().putIfAbsent(auction.getId(), auction);
+        auctions.cancel(auction);
+        auctionRepository.save(manager.getStore().get(auction.getId()));
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("id", auction.getId());
+        body.put("currentPrice", auction.getCurrentPrice());
+        body.put("depositAmount", auction.getDepositAmount());
+        body.put("startTime", auction.getStartTime());
+        body.put("endTime", auction.getEndTime());
+        body.put("status", "CANCELED");
+        body.put("canceledReason", cancel.getReason());
+        body.put("title", null);
+        body.put("description", null);
+        return Response.ok(body);
+    }
+
+    private Response financialSummary(Request request) {
+        requireAdmin(request);
+        double available = 0;
+        for (User user : userService.getAllUsers()) {
+            if (user.getWallet() != null) {
+                available += Math.max(0, user.getWallet().getBalance());
+            }
+        }
+        return Response.ok(new FinancialSummaryDTO(available, 0, 0));
+    }
+
+    private Response globalTransactions(Request request) {
+        requireAdmin(request);
+        GetGlobalTransactionsRequestDTO filter = request.getData() == null
+                ? new GetGlobalTransactionsRequestDTO()
+                : request.getDataAs(GetGlobalTransactionsRequestDTO.class);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (BidTransaction transaction : transactions.listAll()) {
+            if (filter.getUserId() != null && !filter.getUserId().equals(transaction.getUserId())) {
+                continue;
+            }
+            if (filter.getType() != null
+                    && (transaction.getType() == null || !filter.getType().name().equals(transaction.getType()))) {
+                continue;
+            }
+            String username = userService.getUserById(transaction.getUserId())
+                    .map(this::usernameOf)
+                    .orElse(null);
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", transaction.getId());
+            row.put("userId", transaction.getUserId());
+            row.put("auctionId", transaction.getAuctionId());
+            row.put("amount", transaction.getAmount());
+            row.put("type", transaction.getType());
+            row.put("timestamp", transaction.getTimestamp());
+            row.put("createdAt", transaction.getTimestamp());
+            row.put("usernameSnapshot", username);
+            row.put("description", transaction.getType());
+            rows.add(row);
+        }
+        return Response.ok(rows);
+    }
+
+    private Response subscribeMonitor(Request request, ClientHandler client) {
+        requireAdmin(request);
+        hub.subscribe(client);
+        return Response.ok(hub.snapshot());
+    }
+
+    private Response unsubscribeMonitor(Request request, ClientHandler client) {
+        requireAdmin(request);
+        hub.unsubscribe(client);
+        return Response.ok("Đã hủy đăng ký giám sát");
+    }
+
+    private void requireAdmin(Request request) {
+        User user = sessions.getUserByToken(request.getToken()).orElse(null);
+        if (user == null) {
+            throw new AuthFailure(false, "Token không hợp lệ hoặc đã hết hạn");
+        }
+        if (!permissions.isAdmin(user)) {
+            throw new AuthFailure(true, "Bạn không có quyền quản trị");
+        }
+    }
+
+    private boolean matches(User user, GetAllUsersRequestDTO filter) {
+        String username = usernameOf(user);
+        if (username == null || username.isBlank() || user.getId() == null || user.getRole() == null) {
+            return false;
+        }
+        if (filter.getUsernameQuery() != null && !filter.getUsernameQuery().isBlank()
+                && !username.toLowerCase().contains(filter.getUsernameQuery().toLowerCase())) {
+            return false;
+        }
+        if (filter.getRole() != null && !filter.getRole().name().equals(user.getRole().name())) {
+            return false;
+        }
+        return filter.getStatus() == null || filter.getStatus() == statusOf(user);
+    }
+
+    private AdminUserDTO toAdminUser(User user) {
+        Role role = user.getRole();
+        return new AdminUserDTO(
+                user.getId(),
+                usernameOf(user),
+                role == null ? null : UserRole.valueOf(role.name()),
+                statusOf(user));
+    }
+
+    private AccountStatus statusOf(User user) {
+        Account account = user.getAccount();
+        return account != null && account.isActive() ? AccountStatus.ACTIVE : AccountStatus.BLOCKED;
+    }
+
+    private String usernameOf(User user) {
+        Account account = user.getAccount();
+        return account != null ? account.getUsername() : null;
+    }
+
+    private String text(Request request, String key) {
+        if (request.getData() == null) {
+            return null;
+        }
+        return request.getDataString(key);
+    }
+
+    private static final class AuthFailure extends RuntimeException {
+        private final boolean unauthorized;
+
+        private AuthFailure(boolean unauthorized, String message) {
+            super(message);
+            this.unauthorized = unauthorized;
+        }
+    }
 }
