@@ -1,3 +1,4 @@
+// Một client một thread: đọc Request JSON, gọi RequestRouter, gửi Response/PushMessage.
 package com.auctionuet.server.network.server;
 
 import com.auctionuet.protocol.MessageSerializer;
