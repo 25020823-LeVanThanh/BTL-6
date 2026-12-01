@@ -40,6 +40,10 @@ public class Response {
         return new Response("RESPONSE", "ERROR", null, null, message);
     }
 
+    public static Response unauthorized(String message) {
+        return new Response("RESPONSE", "UNAUTHORIZED", null, null, message);
+    }
+
     public static Response push(String event, Object data) {
         return new Response("RESPONSE", "OK", data, event, null);
     }
