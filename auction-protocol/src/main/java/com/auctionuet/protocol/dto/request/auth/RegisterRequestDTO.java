@@ -1,7 +1,7 @@
 package com.auctionuet.protocol.dto.request.auth;
 import com.auctionuet.protocol.enums.UserRole;
-
-public class RegisterRequestDTO {
+import com.auctionuet.protocol.dto.ValidatableDTO;
+public class RegisterRequestDTO implements ValidatableDTO{
     private String username;
     private String password;
     private String fullName;
@@ -17,6 +17,25 @@ public class RegisterRequestDTO {
         this.fullName = fullName;
         this.email = email;
         this.role = role;
+    }
+    @Override
+    public void validate() {
+        // Kiểm tra các trường bắt buộc khi đăng ký
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("Username cannot be empty");
+        }
+        if (password == null || password.trim().isEmpty()) {
+            throw new IllegalArgumentException("Password cannot be empty");
+        }
+        if (fullName == null || fullName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Full name cannot be empty");
+        }
+        if (email == null || email.trim().isEmpty() || !email.contains("@")) {
+            throw new IllegalArgumentException("Invalid email");
+        }
+        if (role == null || role.trim().isEmpty()) {
+            throw new IllegalArgumentException("Role cannot be empty");
+        }
     }
 
     public String getUsername() {
