@@ -63,7 +63,7 @@ public class Vehicle extends Item {
 
     public void setOdo(double odo) {
         // Số km đã đi không được âm
-        if (odo < 0) {
+        if (odo < 0 || Double.isNaN(odo)) {
             throw new IllegalArgumentException("Invalid odo");
         }
         else {

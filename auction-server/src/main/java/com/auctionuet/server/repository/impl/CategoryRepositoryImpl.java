@@ -14,6 +14,7 @@ import java.util.List; // Kiểu danh sách
 import java.util.Optional; // Bọc kết quả tìm kiếm tránh null
 import java.util.UUID; // Sinh mã ID ngẫu nhiên
 
+@Repository
 // TODO(Người 1): implement đọc/ghi categories.json
 public class CategoryRepositoryImpl implements CategoryRepository {
 	// Đường dẫn tới file lưu trữ danh mục sản phẩm
