@@ -1,8 +1,8 @@
 package com.auctionuet.protocol.dto.request.auth;
 
 import com.auctionuet.protocol.enums.UserRole;
-
-public class LoginRequestDTO {
+import com.auctionuet.protocol.dto.ValidatableDTO;
+public class LoginRequestDTO implements ValidatableDTO {
     private String username;
     private String password;
 
@@ -13,7 +13,15 @@ public class LoginRequestDTO {
     public LoginRequestDTO(String username, String password, String fullname, String email, String role) {
         this.username = username;
         this.password = password;
-
+    }
+    @Override
+    public void validate() {
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("Username cannot be empty");
+        }
+        if (password == null || password.trim().isEmpty()) {
+            throw new IllegalArgumentException("Password cannot be empty");
+        }
     }
 
     public String getUsername() {
