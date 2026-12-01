@@ -7,50 +7,95 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Component
-public class AuctionServer {
-    public static final int PORT=3307;
-
+/** Socket TCP cổng 3307: mỗi kết nối một luồng, một dòng JSON một request. */
+public final class AuctionServer {
+    private final ServerSocket serverSocket;
+    private final ConnectionHub hub = new ConnectionHub();
     private final RequestRouter router;
-    private ServerSocket serverSocket;
-    private ExecutorService pool;
+    private final ExecutorService clients = Executors.newCachedThreadPool(task -> {
+        Thread thread = new Thread(task, "auction-client");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private final Set<ClientHandler> handlers = ConcurrentHashMap.newKeySet();
     private volatile boolean running;
+    private Thread acceptThread;
 
-    public AuctionServer(RequestRouter router){
-        this.router=router;
+    private AuctionServer(ServerSocket serverSocket) {
+        this.serverSocket = serverSocket;
+        this.router = SocketRuntime.router(hub);
     }
-    @PostConstruct
-    public void start(){
-        pool=Executors.newCachedThreadPool();
-        running=true;
-        Thread acceptor=new Thread(this::acceptLoop,"auction-socket-acceptor");
-        acceptor.setDaemon(true);
-        acceptor.start();
+
+    public static AuctionServer open(int port) throws IOException {
+        return new AuctionServer(new ServerSocket(port));
     }
-    private void acceptLoop(){
-        try{
-            serverSocket = new ServerSocket(PORT);
-            System.out.println("[AuctionServer] listening on " + PORT);
-            while (running){
-                Socket client= serverSocket.accept();
-                pool.submit(new ClientHandler(client,router));
-            }
-        }catch (IOException e){
-            if (running) {
-                System.err.println("[AuctionServer] stop: " + e.getMessage());
-            }
+
+    public static void main(String[] args) throws Exception {
+        int port = args.length > 0 ? Integer.parseInt(args[0]) : 3307;
+        AuctionServer server = open(port);
+        server.start();
+        System.out.println("Auction socket đang nghe cổng " + server.getPort());
+        Runtime.getRuntime().addShutdownHook(new Thread(server::stop, "auction-socket-shutdown"));
+        Thread.currentThread().join();
+    }
+
+    public void start() {
+        if (running) {
+            return;
         }
+        running = true;
+        acceptThread = new Thread(this::acceptLoop, "auction-accept");
+        acceptThread.setDaemon(true);
+        acceptThread.start();
     }
-    @PreDestroy
+
     public void stop() {
         running = false;
         try {
-            if (serverSocket != null) serverSocket.close();
+            serverSocket.close();
         } catch (IOException ignored) {
+            // Đóng cổng để accept() thoát.
         }
-        if (pool != null) pool.shutdownNow();
+        for (ClientHandler handler : handlers) {
+            handler.close();
+        }
+        clients.shutdownNow();
+        if (acceptThread != null) {
+            acceptThread.interrupt();
+        }
+    }
+
+    public int getPort() {
+        return serverSocket.getLocalPort();
+    }
+
+    private void acceptLoop() {
+        while (running) {
+            Socket socket;
+            try {
+                socket = serverSocket.accept();
+            } catch (IOException e) {
+                if (running) {
+                    System.out.println("Không nhận được kết nối: " + e.getMessage());
+                }
+                break;
+            }
+            try {
+                ClientHandler handler = new ClientHandler(socket, router, hub);
+                handlers.add(handler);
+                clients.execute(handler);
+            } catch (IOException e) {
+                try {
+                    socket.close();
+                } catch (IOException ignored) {
+                    // Không mở được luồng cho socket này.
+                }
+            }
+        }
     }
 }
