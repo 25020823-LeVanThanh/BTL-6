@@ -13,7 +13,7 @@ Các lệnh chạy từ thư mục gốc của repo.
 
 ```powershell
 mvn -pl auction-server -am compile
-mvn -pl auction-server exec:java
+mvn -pl auction-server -am exec:java
 ```
 
 Dòng `Auction socket đang nghe cổng 3307` nghĩa là server sẵn sàng. Giữ cửa sổ đó mở.
