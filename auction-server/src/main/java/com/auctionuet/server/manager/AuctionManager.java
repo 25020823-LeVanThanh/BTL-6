@@ -13,21 +13,24 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 public final class AuctionManager {
     private static final AuctionManager INSTANCE= new AuctionManager();
 
+    private final ReentrantLock lock=new ReentrantLock();
     private final Map<String,Auction> store=new ConcurrentHashMap<>();
     private final Map<String,LiveAuction> liveMap= new ConcurrentHashMap<>();
-    private final Object lock=new Object();
+
 
     private AuctionManager(){}
     public static AuctionManager getInstance(){
         return INSTANCE;
     }
-    public Object getLock(){return lock;}
+    public ReentrantLock getLock(){return lock;}
     public Map<String, Auction> getStore() { return store; }
     public Map<String, LiveAuction> getLiveMap() { return liveMap; }
+
 
     public Optional<Auction> findById(String id){
         return Optional.ofNullable(store.get(id));
