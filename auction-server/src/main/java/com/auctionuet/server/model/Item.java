@@ -14,7 +14,7 @@ public abstract class Item {    // Khai báo lớp trừu tượng Item
         setDescription(description);
     }
 
-    // Phần này tương tự file Category.java, override các hàm Getter và Setter.
+    // Phần này tương tự file Category.java.
     public String getName() {
         return name;
     }

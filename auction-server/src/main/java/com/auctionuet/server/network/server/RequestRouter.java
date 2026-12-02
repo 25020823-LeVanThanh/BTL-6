@@ -1,3 +1,4 @@
+// Điều phối theo ActionType: chọn handler/nghiệp vụ và trả Response.
 package com.auctionuet.server.network.server;
 
 import com.auctionuet.protocol.Request;

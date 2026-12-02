@@ -1,4 +1,8 @@
+// Mở ServerSocket :3307, nhận kết nối client và giao mỗi socket cho ClientHandler.
 package com.auctionuet.server.network.server;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.net.ServerSocket;

@@ -17,6 +17,7 @@ import java.util.Optional; // Bọc kết quả tìm kiếm tránh null
 import java.util.UUID; // Sinh mã ID ngẫu nhiên
 import java.util.stream.Collectors; // Gom kết quả lọc thành List
 
+@Repository
 // TODO(Người 1): implement đọc/ghi products.json
 public class ProductRepositoryImpl implements ProductRepository {
 	// Đường dẫn tới file lưu trữ danh sách sản phẩm

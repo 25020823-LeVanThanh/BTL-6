@@ -10,6 +10,9 @@ import com.auctionuet.server.service.WalletService;
 import com.auctionuet.server.manager.AuctionManager;
 import com.auctionuet.server.event.BidEventPublisher;
 import org.springframework.stereotype.Service;
+import com.auctionuet.server.repository.AuctionRepository;
+import jakarta.annotation.PostConstruct;// giúp lấy annation @PostConstruct
+import com.auctionuet.server.repository.BidRepository;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,17 +24,43 @@ import java.util.UUID;
 
 
 @Service //thêm annotation @Service lên các class *Impl đã có, để Spring tạo bean và Timer chạy được.
-
 public class AuctionServiceImpl implements AuctionService {
     private final AuctionManager manager = AuctionManager.getInstance();
     private final BidService  bidService;
     private final WalletService walletService;
     private final BidEventPublisher publisher;
+    private final AuctionRepository auctionRepository;
+    private final BidRepository bidRepository;
 
-    public  AuctionServiceImpl(BidService bidService,WalletService walletService,BidEventPublisher publisher){
+    public  AuctionServiceImpl(BidService bidService,WalletService walletService,BidEventPublisher publisher,
+                               AuctionRepository auctionRepository,BidRepository bidRepository){
         this.bidService=bidService;
         this.walletService= walletService;
         this.publisher=publisher;
+        this.auctionRepository=auctionRepository;
+        this.bidRepository=bidRepository;
+    }
+
+    @PostConstruct
+    void loadFromDisk(){
+        for(Auction a: auctionRepository.findAll()){
+            if(a.getId()== null) continue;
+            manager.getStore().put(a.getId(), a);
+
+            if("RUNNING".equals(a.getStatus())){
+                LiveAuction live= new LiveAuction(a);
+                live.setStatus("RUNNING");
+                // nạp lại lịch sử bid từ JSON
+                for(Bid bid : bidRepository.findByAuctionId(a.getId())){
+                    live.addBid(bid);
+                }
+                manager.getLiveMap().put(live.getId(),live);
+                bidService.registerLive(live);
+            }
+        }
+    }
+    private void persist(Auction auction){
+        auctionRepository.save(auction);
     }
 
     @Override
@@ -44,10 +73,11 @@ public class AuctionServiceImpl implements AuctionService {
         auction.setCurrentPrice(auction.getStartingPrice());
         auction.setCurrentLeaderId(null);
         auction.setWinnerId(null);
-        if (manager.getStore().containsKey(auction.getId())) {
+        if (manager.getStore().containsKey(auction.getId()) || auctionRepository.findById(auction.getId()).isPresent()) {
             throw new IllegalArgumentException("auctionId đã tồn tại: " + auction.getId());
         }
         manager.getStore().put(auction.getId(),auction);
+        persist(auction);
         return auction;
     }
     private void validateCreate(Auction auction){
@@ -66,7 +96,8 @@ public class AuctionServiceImpl implements AuctionService {
     @Override
     public void start(Auction auction){
         requireAuctionArg(auction);
-        synchronized (manager.getLock()) {
+        manager.getLock().lock();
+        try {
             Auction stored= requireStore(auction.getId());
             if(!"OPEN".equals(stored.getStatus())){
                 throw new IllegalStateException("chỉ Start được phiên đang OPEN");
@@ -76,12 +107,16 @@ public class AuctionServiceImpl implements AuctionService {
             live.setStatus("RUNNING");
             manager.getLiveMap().put(live.getId(),live);
             bidService.registerLive(live);// cùng objact với liveMap
+            persist(stored);
+        }finally {
+            manager.getLock().unlock();
         }
     }
     @Override
     public void finish(Auction auction){
         requireAuctionArg(auction);
-        synchronized (manager.getLock()) {
+        manager.getLock().lock();
+        try{
             Auction stored= requireStore(auction.getId());
             if(!"RUNNING".equals(stored.getStatus())){
                 throw new IllegalStateException("chỉ finish được phiên RUNNING");
@@ -102,13 +137,17 @@ public class AuctionServiceImpl implements AuctionService {
 
             bidService.unregisterLive(stored.getId());
             manager.getLiveMap().remove(stored.getId());
+            persist(stored);
             publisher.publishAuctionFinished(stored);//observer
+        }finally {
+            manager.getLock().unlock();
         }
     }
     @Override
     public void cancel(Auction auction){
         requireAuctionArg(auction);
-        synchronized (manager.getLock()) {
+        manager.getLock().lock();
+        try{
             Auction stored= requireStore(auction.getId());
             if("FINISHED".equals(stored.getStatus())||"PAID".equals(stored.getStatus())){
                 throw new IllegalStateException("không cancel được phiên đã kết thúc");
@@ -116,10 +155,13 @@ public class AuctionServiceImpl implements AuctionService {
             List<Bid> bids=bidService.getBidHistory(stored.getId());
             stored.setStatus("CANCELED");
             refundAll(stored.getId(),bids,null);
+            persist(stored);
             if(manager.getLiveMap().containsKey(stored.getId())){
                 bidService.unregisterLive(stored.getId());
                 manager.getLiveMap().remove(stored.getId());
             }
+        }finally {
+            manager.getLock().unlock();
         }
     }
     //ai đã bid thì chắc chắn đã bị giữ cọc
@@ -176,13 +218,17 @@ public class AuctionServiceImpl implements AuctionService {
         if (auctionId == null || newEndTime == null) {
             throw new IllegalArgumentException("auctionId/endTime không hợp lệ");
         }
-        synchronized (manager.getLock()) {
+        manager.getLock().lock();
+        try{
             Auction stored = requireStore(auctionId);
             stored.setEndTime(newEndTime);
             LiveAuction live = manager.getLiveMap().get(auctionId);
             if (live != null) {
                 live.setEndTime(newEndTime);
             }
+            persist(stored);
+        }finally {
+            manager.getLock().unlock();
         }
     }
 }
