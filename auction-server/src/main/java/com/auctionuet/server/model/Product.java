@@ -1,22 +1,32 @@
 package com.auctionuet.server.model;
 
+import com.auctionuet.protocol.enums.ItemApprovalStatus;
+import com.auctionuet.protocol.enums.ItemCondition;
+import lombok.Getter;
+
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Getter
 public class Product {
     private String id;
     private Item item;
     private Category category;
     private Seller seller;
-    private ProductStatus status;
     private BigDecimal startingPrice;       // Sử dụng BigDecimal thay vì double giúp thực hiện các phép tính thập phân chính xác hơn
+    private ProductStatus status;
+    private String imageUrl;
+    private ItemApprovalStatus approvalStatus;
+    private LocalDateTime createdAt;
+    private ItemCondition condition;
     /* LƯU Ý:
     - double được sử dụng để biểu diễn số thực với độ chính xác hữu hạn, phục vụ các phép tính cần tốc độ cao
     - Dù không biểu diễn chính xác mọi số thập phân, độ chính xác của double vẫn đủ cho nhiều ứng dụng.
     - Với tiền tệ, ưu tiên BigDecimal để tránh sai số biểu diễn thập phân và kiểm soát quy tắc làm tròn.
      */
 
-    // Constructor tạo sản phẩm mới và tự sinh ID bằng UUID
+    // Constructor 5 tham số tạo sản phẩm mới và tự sinh ID bằng UUID
     public Product(Item item, Category category, Seller seller, ProductStatus status, BigDecimal startingPrice) {
         this.id = UUID.randomUUID().toString();
         setItem(item);
@@ -29,9 +39,24 @@ public class Product {
             setStatus(status);
         }
         setStartingPrice(startingPrice);
+        setApprovalStatus(ItemApprovalStatus.PENDING);
+        setCreatedAt(LocalDateTime.now());
     }
 
-    // Gán ID cho sản phẩm, phục vụ việc khôi phục dữ liệu đã lưu
+    // Constructor 7 tham số
+    public Product(Item item,
+                   Category category,
+                   Seller seller,
+                   ProductStatus status,
+                   BigDecimal startingPrice,
+                   ItemCondition condition,
+                   String imageUrl) {
+        this(item, category, seller, status, startingPrice);
+        setCondition(condition);
+        setImageUrl(imageUrl);
+    }
+
+    // Viết các hàm setter
     public void setId(String id) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Invalid product ID");
@@ -39,7 +64,6 @@ public class Product {
         this.id = id;
     }
 
-    // Viết các hàm setter
     public void setItem (Item item) {
         // Ta chỉ xét trường hợp item == null do chỉ kiểm tra null để đảm bảo có đối tượng món hàng được truyền vào.
         // Tên và mô tả món hàng được xử lý theo quy tắc của lớp Item.
@@ -50,6 +74,7 @@ public class Product {
             this.item = item;
         }
     }
+
     public void setCategory (Category category) {
         if (category == null) {
             throw new IllegalArgumentException("Invalid category");
@@ -58,6 +83,7 @@ public class Product {
             this.category = category;
         }
     }
+
     public void setSeller (Seller seller) {
         if (seller == null) {
             throw new IllegalArgumentException("Invalid seller");
@@ -66,6 +92,7 @@ public class Product {
             this.seller = seller;
         }
     }
+
     /* Sử dụng kiểu ProductStatus thay vì String vì:
     - Đây là kiểu liệt kê (enum) đã được định nghĩa trước với bốn trạng thái hợp lệ
     - Tránh trường hợp người dùng có thể gán status với 1 chuỗi khác (VD: status = "abcde")
@@ -79,6 +106,7 @@ public class Product {
             this.status = status;
         }
     }
+
     public void setStartingPrice (BigDecimal startingPrice) {
         if(startingPrice == null) {
             throw new IllegalArgumentException("Invalid starting price");
@@ -90,23 +118,34 @@ public class Product {
         }
     }
 
-    // Viết các hàm Getter
-    public Item getItem() {
-        return item;
+    public void setApprovalStatus(ItemApprovalStatus approvalStatus) {
+        if(approvalStatus == null) {
+            throw new IllegalArgumentException("Invalid approval status");
+        }
+        else {
+            this.approvalStatus = approvalStatus;
+        }
     }
-    public String getId() {
-        return id;
+
+    public void setCondition(ItemCondition condition) {
+        if(condition == null) {
+            throw new IllegalArgumentException("Invalid condition");
+        }
+        else {
+            this.condition = condition;
+        }
     }
-    public Category getCategory() {
-        return category;
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;           // Không nhất thiết phải có ảnh sản phẩm
     }
-    public Seller getSeller() {
-        return seller;
-    }
-    public ProductStatus getStatus() {
-        return status;
-    }
-    public BigDecimal getStartingPrice() {
-        return startingPrice;
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        if(createdAt == null) {
+            throw new IllegalArgumentException("Invalid create time");
+        }
+        else {
+            this.createdAt = createdAt;
+        }
     }
 }
