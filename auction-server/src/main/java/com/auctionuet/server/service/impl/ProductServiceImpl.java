@@ -15,7 +15,9 @@ import com.auctionuet.server.service.ProductService;
 import com.auctionuet.server.repository.ProductRepository;
 import com.auctionuet.server.exception.ProductNotFoundException;
 import com.auctionuet.server.model.ProductStatus;
+import com.auctionuet.protocol.enums.ItemApprovalStatus;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -23,6 +25,8 @@ import java.util.Optional;
 @Service
 public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
+    private volatile boolean itemApprovalEnabled = true;
+    // Sử dụng volatile để đồng bộ hóa khả năng quan sát của các luồng, đảm bảo các luồng đều nhìn thấy giá trị mới cập nhật
 
     public ProductServiceImpl(ProductRepository productRepository) {        // Constructor
         this.productRepository = productRepository;
@@ -32,6 +36,12 @@ public class ProductServiceImpl implements ProductService {
     public Product createProduct(Product product) {
         if (product == null) {
             throw new IllegalArgumentException("Invalid product");
+        }
+        if(product.getId() == null || product.getId().isBlank()) {
+            throw new IllegalArgumentException("Invalid product ID");
+        }
+        if(productRepository.findById(product.getId()).isPresent()) {
+            throw new IllegalArgumentException("Product ID already exists");
         }
         if (product.getItem() == null ||
                 product.getItem().getName() == null ||
@@ -52,7 +62,23 @@ public class ProductServiceImpl implements ProductService {
         if (product.getSeller() == null) {
             throw new IllegalArgumentException("Invalid seller");
         }
+        if(product.getSeller().getId() == null || product.getSeller().getId().isBlank()) {
+            throw new IllegalArgumentException("Invalid seller ID");
+        }
+        if(product.getCondition() == null) {
+            throw new IllegalArgumentException("Invalid condition");
+        }
+        if(product.getCreatedAt() == null) {
+            throw new IllegalArgumentException("Invalid create time");
+        }
+
         product.setStatus(ProductStatus.PENDING);
+
+        if (isItemApprovalEnabled()) {                      // Bật xét duyệt: gán trạng thái phù hợp
+            product.setApprovalStatus(ItemApprovalStatus.PENDING);
+        } else {                                            // Tắt xét duyệt: tự động chấp nhận
+            product.setApprovalStatus(ItemApprovalStatus.APPROVED);
+        }
         return productRepository.save(product);
     }
 
@@ -93,10 +119,16 @@ public class ProductServiceImpl implements ProductService {
         if (existingProduct.getStatus() != ProductStatus.PENDING) {
             throw new IllegalStateException("Only pending products can be updated");
         }
+        if(existingProduct.getApprovalStatus() != ItemApprovalStatus.PENDING){
+            throw new IllegalStateException("Product is not pending approval");
+        }
         if (product.getItem() == null ||
                 product.getItem().getName() == null ||
                 product.getItem().getName().isBlank()) {
             throw new IllegalArgumentException("Invalid product");
+        }
+        if(product.getCondition() == null) {
+            throw new IllegalArgumentException("Invalid condition");
         }
         if (product.getStartingPrice() == null ||
                 product.getStartingPrice().compareTo(BigDecimal.ZERO) <= 0) {
@@ -111,17 +143,61 @@ public class ProductServiceImpl implements ProductService {
         existingProduct.setItem(product.getItem());
         existingProduct.setStartingPrice(product.getStartingPrice());
         existingProduct.setCategory(product.getCategory());
+        existingProduct.setCondition(product.getCondition());
+        existingProduct.setImageUrl(product.getImageUrl());
 
         return productRepository.save(existingProduct);
     }
 
-    @Override
+    @Override          // FIXME: (HÀM CÓ THỂ CẦN XÓA SAU NÀY) Controller phải xác thực quyền ADMIN trước khi gọi.
     public void deleteProduct(String id) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Invalid ID");
         }
         getProductById(id);
         productRepository.deleteById(id);
+    }
+
+    @Override
+    public void deleteProduct(String id, String currentUserId) {
+        if(currentUserId == null || currentUserId.isBlank()) {              // ID đã được kiểm tra trong getProductById(id)
+            throw new IllegalArgumentException("Invalid current user ID");
+        }
+        Product existingProduct = getProductById(id);
+        if(existingProduct.getSeller() == null) {
+            throw new IllegalStateException("Invalid seller");
+        }
+        String ownerId = existingProduct.getSeller().getId();
+        if (ownerId == null || ownerId.isBlank()) {
+            throw new IllegalStateException ("Product seller has invalid ID");
+        }
+        if(!ownerId.equals(currentUserId)) {
+            throw new SecurityException("You are not the owner of this product");
+        }
+        if (existingProduct.getStatus() != ProductStatus.PENDING) {
+            throw new IllegalStateException("Only pending products can be deleted");
+        }
+        productRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Product> getProductsBySellerId(String sellerId) {
+        if(sellerId == null || sellerId.isBlank()) {
+            throw new IllegalArgumentException("Invalid seller ID");
+        }
+        return productRepository.findBySellerId(sellerId);
+    }
+
+    @Override
+    public List<Product> getProductsForApproval() {
+        List<Product> result = new ArrayList<>();
+        List<Product> products = getAllProducts();
+        for(Product product : products) {
+            if(product.getApprovalStatus() == ItemApprovalStatus.PENDING && product.getStatus() == ProductStatus.PENDING) {
+                result.add(product);
+            }
+        }
+        return result;
     }
 
     @Override
@@ -135,7 +211,35 @@ public class ProductServiceImpl implements ProductService {
         if(product.getStatus() != ProductStatus.PENDING) {
             throw new IllegalStateException("Product is not pending");
         }
+        if(product.getApprovalStatus() != ItemApprovalStatus.PENDING) {
+            throw new IllegalStateException("Product is not pending approval");
+        }
         product.setStatus(ProductStatus.ACTIVE);
+        product.setApprovalStatus(ItemApprovalStatus.APPROVED);
         return productRepository.save(product);
+    }
+
+    @Override
+    public Product rejectProduct(String id) {
+        Product product = getProductById(id);
+        if(product.getStatus() != ProductStatus.PENDING) {
+            throw new IllegalStateException("Product is not pending");
+        }
+        if(product.getApprovalStatus() != ItemApprovalStatus.PENDING) {
+            throw new IllegalStateException("Product is not pending approval");
+        }
+        product.setStatus(ProductStatus.CANCELLED);
+        product.setApprovalStatus(ItemApprovalStatus.REJECTED);
+        return productRepository.save(product);
+    }
+
+    @Override
+    public boolean isItemApprovalEnabled() {
+        return itemApprovalEnabled;
+    }
+
+    @Override
+    public void setItemApprovalEnabled(boolean enabled) {
+        itemApprovalEnabled = enabled;
     }
 }
