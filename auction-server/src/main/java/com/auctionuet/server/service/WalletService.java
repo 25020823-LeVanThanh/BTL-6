@@ -12,4 +12,5 @@ public interface WalletService {
      * trừ thêm (finalPrice - deposit) nếu còn thiếu.
      */
     void settlePayment(String winnerId,String sellerId,String auctionId,double finalPrice,double depositHeld);//Chốt thanh toán khi có người thắng:
+    boolean hasHold(String userId, String auctionId);// đã giữ cọc cho phiên này chưa
 }
