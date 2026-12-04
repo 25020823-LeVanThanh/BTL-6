@@ -146,6 +146,18 @@ public class WalletServiceImpl implements WalletService {
         }
         transactionService.record( null,sellerId,auctionId,finalPrice,"PAYMENT");
     }
+    @Override
+    public boolean hasHold(String userId, String auctionId) {
+        if (userId == null || auctionId == null) {
+            return false;
+        }
+        lock.lock();
+        try {
+            return holds.containsKey(holdKey(userId, auctionId));
+        } finally {
+            lock.unlock();
+        }
+    }
     private void addBalance(String userId,double amount){
         User user= userRepository.findById(userId)
                 .orElseThrow(()-> new IllegalArgumentException("Không tìm thấy user: " + userId));
