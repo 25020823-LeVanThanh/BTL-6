@@ -1,11 +1,16 @@
 package com.auctionuet.server.network.server;
 
+import com.auctionuet.server.event.SocketBidListener;
 import com.auctionuet.server.event.BidEventPublisher;
 import com.auctionuet.server.manager.AuctionManager;
 import com.auctionuet.server.model.Auction;
 import com.auctionuet.server.repository.AuctionRepository;
+import com.auctionuet.server.repository.BidRepository;
+import com.auctionuet.server.repository.TransactionRepository;
 import com.auctionuet.server.repository.UserRepository;
 import com.auctionuet.server.repository.impl.AuctionRepositoryImpl;
+import com.auctionuet.server.repository.impl.BidRepositoryImpl;
+import com.auctionuet.server.repository.impl.TransactionRepositoryImpl;
 import com.auctionuet.server.repository.impl.UserRepositoryImpl;
 import com.auctionuet.server.service.AuctionService;
 import com.auctionuet.server.service.AuthService;
@@ -23,6 +28,9 @@ import com.auctionuet.server.service.impl.SessionServiceImpl;
 import com.auctionuet.server.service.impl.TransactionServiceImpl;
 import com.auctionuet.server.service.impl.UserServiceImpl;
 import com.auctionuet.server.service.impl.WalletServiceImpl;
+import com.auctionuet.server.repository.ProductRepository;
+import com.auctionuet.server.repository.impl.ProductRepositoryImpl;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,26 +38,40 @@ import java.util.Optional;
 
 /**
  * Ghép các service có sẵn vào router socket.
- * Không sửa class của Người 1–3; AuctionService và BidService tham chiếu vòng nên dùng proxy.
+ * AuctionService và BidService tham chiếu vòng nên dùng LateAuctionService proxy.
  */
 public final class SocketRuntime {
     private SocketRuntime() {}
 
     public static RequestRouter router(ConnectionHub hub) {
         UserRepository users = new UserRepositoryImpl();
+        TransactionRepository txRepo = new TransactionRepositoryImpl();
+        BidRepository bidRepo = new BidRepositoryImpl();
+        AuctionRepository auctionRepository = new AuctionRepositoryImpl();
+
         SessionService sessions = new SessionServiceImpl(users);
         AuthService auth = new AuthServiceImpl(users, sessions);
         UserService userService = new UserServiceImpl(users);
         PermissionService permissions = new PermissionServiceImpl();
-        TransactionService transactions = new TransactionServiceImpl();
-        WalletService wallet = new WalletServiceImpl(transactions);
-        BidEventPublisher publisher = new BidEventPublisher(List.of());
+
+        TransactionService transactions = new TransactionServiceImpl(txRepo);
+        WalletService wallet = new WalletServiceImpl(transactions, users);
+
+        AuctionSubscriptionRegistry auctionSubscriptions = new AuctionSubscriptionRegistry();
+        SocketBidListener socketBidListener = new SocketBidListener(auctionSubscriptions,userService);
+        BidEventPublisher publisher = new BidEventPublisher(List.of(socketBidListener));
+
         LateAuctionService lateAuction = new LateAuctionService();
-        BidService bids = new BidServiceImpl(wallet, lateAuction, publisher);
-        AuctionService auctions = new AuctionServiceImpl(bids, wallet, publisher);
+        BidService bids = new BidServiceImpl(wallet, lateAuction, publisher, bidRepo);
+        AuctionService auctions = new AuctionServiceImpl(
+                bids, wallet, publisher, auctionRepository, bidRepo);
         lateAuction.delegate = auctions;
-        AuctionRepository auctionRepository = new AuctionRepositoryImpl();
+
+        BidSubscribeSupport bidSubscribe = new BidSubscribeSupport(auctionSubscriptions);
+        ProductRepository products = new ProductRepositoryImpl();
+        hub.setAuctionSubscriptions(auctionSubscriptions);
         loadAuctions(auctionRepository);
+
         return new RequestRouter(
                 hub,
                 auth,
@@ -58,7 +80,11 @@ public final class SocketRuntime {
                 permissions,
                 transactions,
                 auctions,
-                auctionRepository);
+                auctionRepository,
+                products,
+                bids,
+                bidSubscribe,
+                wallet);
     }
 
     private static void loadAuctions(AuctionRepository auctionRepository) {
@@ -90,6 +116,11 @@ public final class SocketRuntime {
         @Override
         public void cancel(Auction auction) {
             delegate.cancel(auction);
+        }
+
+        @Override
+        public void cancel(Auction auction, String reason) {
+            delegate.cancel(auction, reason);
         }
 
         @Override

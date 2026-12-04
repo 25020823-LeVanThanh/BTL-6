@@ -9,6 +9,7 @@ package com.auctionuet.server.event;
 import com.auctionuet.server.model.Auction;
 import com.auctionuet.server.model.Bid;
 import org.springframework.stereotype.Component;
+import java.time.LocalDateTime;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -38,6 +39,22 @@ public class BidEventPublisher {
     public void publishAuctionFinished(Auction auction) {
         for (BidEventListener l : listeners) {
             l.onAuctionFinished(auction);
+        }
+    }
+
+    public void publishAuctionExtended(String auctionId,LocalDateTime newEndTime){
+        for(BidEventListener l : listeners){
+            l.onAuctionExtended(auctionId,newEndTime);
+        }
+    }
+    public void publishAuctionStarted(Auction auction) {
+        for (BidEventListener l : listeners) {
+            l.onAuctionStarted(auction);
+        }
+    }
+    public void publishAuctionCanceled(String auctionId, String reason, LocalDateTime canceledAt) {
+        for (BidEventListener l : listeners) {
+            l.onAuctionCanceled(auctionId, reason, canceledAt);
         }
     }
 }
