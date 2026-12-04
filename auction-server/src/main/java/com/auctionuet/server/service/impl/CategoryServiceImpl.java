@@ -18,15 +18,19 @@ import java.util.Optional;
 import com.auctionuet.server.model.Category;
 import com.auctionuet.server.service.CategoryService;
 import com.auctionuet.server.repository.CategoryRepository;
+import com.auctionuet.server.model.Product;
+import com.auctionuet.server.repository.ProductRepository;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
     // Repository phụ trách truy cập và lưu trữ dữ liệu danh mục
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
     // Constructor
-    public CategoryServiceImpl(CategoryRepository categoryRepository) {
+    public CategoryServiceImpl(CategoryRepository categoryRepository, ProductRepository productRepository) {
         this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
     }
 
     @Override
@@ -37,13 +41,14 @@ public class CategoryServiceImpl implements CategoryService {
         if(category.getName() == null || category.getName().isBlank()) {
             throw new IllegalArgumentException("Invalid category name");
         }
-        if(category.getId() == null || category.getId().isBlank()) {              // Kiểm tra danh mục có ID hợp lệ hay không
+        if(category.getId() != null && category.getId().isBlank()) {              // Kiểm tra danh mục có ID hợp lệ hay không
             throw new IllegalArgumentException("Invalid category ID");
         }
-
-        Optional<Category> existingCategory = categoryRepository.findById(category.getId());    // Tìm danh mục theo ID trong Respository
-        if(existingCategory.isPresent()) {                                        // Nếu ID đã tồn tại từ trước, ném ra ngoại lệ
-            throw new IllegalArgumentException("Category ID already existed");
+        if (category.getId() != null) {
+            Optional<Category> existingCategory = categoryRepository.findById(category.getId());    // Tìm danh mục theo ID trong Respository
+            if(existingCategory.isPresent()) {                                        // Nếu ID đã tồn tại từ trước, ném ra ngoại lệ
+                throw new IllegalArgumentException("Category ID already exists");
+            }
         }
 
         return categoryRepository.save(category);
@@ -65,7 +70,7 @@ public class CategoryServiceImpl implements CategoryService {
         if(existingCategory.isPresent()) {                                // Nếu tìm thấy danh mục theo ID thì trả về danh mục đó
             return existingCategory.get();
         }
-        throw new IllegalArgumentException("ID not found");     // Nếu không tìm thấy ID nào trùng thì ném ra ngoại lệ (dùng tạm IllegalArgumentException)
+        throw new IllegalArgumentException("Category not found: " + id);     // Nếu không tìm thấy ID nào trùng thì ném ra ngoại lệ (dùng tạm IllegalArgumentException)
     }
 
     @Override
@@ -92,6 +97,12 @@ public class CategoryServiceImpl implements CategoryService {
             throw new IllegalArgumentException("Invalid ID");
         }
         getCategoryById(id);
+        List<Product> products = productRepository.findAll();
+        for (Product product : products) {
+            if(product.getCategory() != null && id.equals(product.getCategory().getId())) {
+                throw new IllegalStateException("Category is in use");
+            }
+        }
         categoryRepository.deleteById(id);
     }
 
