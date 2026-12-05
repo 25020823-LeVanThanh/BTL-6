@@ -122,7 +122,10 @@ public final class SocketRuntime {
         public void cancel(Auction auction, String reason) {
             delegate.cancel(auction, reason);
         }
-
+        @Override
+        public void cancel(Auction auction, String reason, String canceledByUserId) {
+            delegate.cancel(auction, reason, canceledByUserId);
+        }
         @Override
         public Optional<Auction> findById(String auctionId) {
             return delegate.findById(auctionId);
