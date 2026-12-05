@@ -108,6 +108,7 @@ public class AuctionServiceImpl implements AuctionService {
             manager.getLiveMap().put(live.getId(),live);
             bidService.registerLive(live);// cùng objact với liveMap
             persist(stored);
+            publisher.publishAuctionStarted(stored);
         }finally {
             manager.getLock().unlock();
         }
@@ -144,23 +145,30 @@ public class AuctionServiceImpl implements AuctionService {
         }
     }
     @Override
-    public void cancel(Auction auction){
+    public void cancel(Auction auction) {
+        cancel(auction, null);
+    }
+
+    @Override
+    public void cancel(Auction auction, String reason) {
         requireAuctionArg(auction);
         manager.getLock().lock();
-        try{
-            Auction stored= requireStore(auction.getId());
-            if("FINISHED".equals(stored.getStatus())||"PAID".equals(stored.getStatus())){
+        try {
+            Auction stored = requireStore(auction.getId());
+            if ("FINISHED".equals(stored.getStatus()) || "PAID".equals(stored.getStatus())) {
                 throw new IllegalStateException("không cancel được phiên đã kết thúc");
             }
-            List<Bid> bids=bidService.getBidHistory(stored.getId());
+            List<Bid> bids = bidService.getBidHistory(stored.getId());
             stored.setStatus("CANCELED");
-            refundAll(stored.getId(),bids,null);
+            refundAll(stored.getId(), bids, null);
             persist(stored);
-            if(manager.getLiveMap().containsKey(stored.getId())){
+            if (manager.getLiveMap().containsKey(stored.getId())) {
                 bidService.unregisterLive(stored.getId());
                 manager.getLiveMap().remove(stored.getId());
             }
-        }finally {
+            String msg = (reason == null || reason.isBlank()) ? "Phiên bị hủy" : reason;
+            publisher.publishAuctionCanceled(stored.getId(), msg, LocalDateTime.now());
+        } finally {
             manager.getLock().unlock();
         }
     }
@@ -231,4 +239,5 @@ public class AuctionServiceImpl implements AuctionService {
             manager.getLock().unlock();
         }
     }
+
 }

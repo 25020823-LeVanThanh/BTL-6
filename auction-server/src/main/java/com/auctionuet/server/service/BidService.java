@@ -5,6 +5,7 @@ import com.auctionuet.server.exception.AuctionClosedException;
 import com.auctionuet.server.exception.InvalidBidException;
 import com.auctionuet.server.model.Bid;
 import com.auctionuet.server.model.LiveAuction;
+import com.auctionuet.server.model.AutoBidConfig;
 import java.util.List;
 
 public interface BidService {
@@ -15,4 +16,8 @@ public interface BidService {
     void registerLive(LiveAuction auction);//Đưa một phiên đấu giá vừa bắt đầu (start) vào danh sách đang hoạt động trên bộ nhớ (RAM) để sẵn sàng nhận lượt trả giá.
 
     void unregisterLive(String auctionId);//Gỡ phiên đấu giá khỏi danh sách đang chạy khi phiên kết thúc (finish) hoặc bị hủy (cancel).
+
+    void setAutoBid(String auctionId, String userId, double maxBid, double increment);
+    void cancelAutoBid(String auctionId, String userId);
+    AutoBidConfig checkAutoBid(String auctionId, String userId); // null nếu chưa bật
 }
