@@ -132,8 +132,11 @@ public class AuctionServiceImpl implements AuctionService {
             stored.setCurrentPrice(finalPrice);
             stored.setStatus("FINISHED");
             refundAll(stored.getId(),bids,winner);
-            if(winner!=null){
-                settleWinner(stored,winner,finalPrice);
+            if (winner != null) {
+                stored.setStatus("WAITING_PAYMENT");
+                stored.setPaymentDeadlineAt(LocalDateTime.now().plusHours(24));
+            } else {
+                stored.setStatus("FINISHED"); // không ai thắng
             }
 
             bidService.unregisterLive(stored.getId());

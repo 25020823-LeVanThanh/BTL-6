@@ -28,6 +28,8 @@ public class Auction{
     */
     private int antiSnipingWindowSeconds;   // còn ≤ N giây cuối thì kích hoạt
     private int antiSnipingExtensionSeconds; // cộng thêm bao nhiêu giây
+    private LocalDateTime paymentDeadlineAt;
+
     public Auction(){}
     public Auction(String id,String productId,String sellerId,double startingPrice,double currentPrice,double bidIncrement
             ,String currentLeaderId,String winnerId,String status,LocalDateTime startTime,LocalDateTime endTime){
