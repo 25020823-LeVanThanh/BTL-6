@@ -16,6 +16,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -136,6 +138,80 @@ class BidServiceImplTest {
         assertThrows(AuctionClosedException.class,
                 () -> bidService.placeBid("a1", "b1", 100));
     }
+    @Test
+    void placeBid_inAntiSnipingWindow_publishesAuctionExtended() throws Exception {
+        LiveAuction live = auctionInAntiSnipingWindow();
+        LocalDateTime oldEnd = live.getEndTime();
+        bidService.registerLive(live);
+
+        bidService.placeBid("a1", "bidder1", 100);
+
+        assertTrue(live.getEndTime().isAfter(oldEnd));
+        verify(auctionService).updateEndTime(eq("a1"), any(LocalDateTime.class));
+        verify(publisher).publishAuctionExtended(eq("a1"), any(LocalDateTime.class));
+        verify(publisher).publishBidPlaced(any(Bid.class));
+    }
+
+    @Test
+    void placeBid_outsideAntiSnipingWindow_doesNotPublishExtended() throws Exception {
+        LiveAuction live = runningAuction();
+        live.setAntiSnipingWindowSeconds(60);
+        live.setAntiSnipingExtensionSeconds(120);
+        bidService.registerLive(live);
+
+        bidService.placeBid("a1", "bidder1", 100);
+
+        verify(publisher, never()).publishAuctionExtended(anyString(), any());
+        verify(publisher).publishBidPlaced(any(Bid.class));
+    }
+    @Test
+    void placeBid_triggersAutoBid_whenCompetitorHasHigherMax() throws Exception {
+        LiveAuction live = runningAuction();
+        bidService.registerLive(live);
+
+        bidService.placeBid("a1", "manualUser", 100);      // leader = manual
+        bidService.setAutoBid("a1", "autoUser", 200, 10); // chưa dẫn → có thể auto lấy 110 ngay
+
+        assertEquals("autoUser", live.getCurrentLeaderId());
+        assertEquals(110, live.getCurrentPrice());
+        verify(publisher, atLeast(2)).publishBidPlaced(any(Bid.class));
+    }
+    @Test
+    void placeBid_doesNotAutoBid_whenMaxBelowNextMin() throws Exception {
+        LiveAuction live = runningAuction();
+        bidService.registerLive(live);
+
+        bidService.placeBid("a1", "manualUser", 100);
+        bidService.setAutoBid("a1", "autoUser", 105, 10); // next min = 110 > 105 → không auto
+
+        assertEquals("manualUser", live.getCurrentLeaderId());
+        assertEquals(100, live.getCurrentPrice());
+        verify(publisher, times(1)).publishBidPlaced(any(Bid.class));
+    }
+    @Test
+    void autoBid_setsBidTypeAuto() throws Exception {
+        LiveAuction live = runningAuction();
+        bidService.registerLive(live);
+
+        bidService.placeBid("a1", "manualUser", 100);
+        bidService.setAutoBid("a1", "autoUser", 200, 10);
+
+        Bid last = live.getBidHistory().get(live.getBidHistory().size() - 1);
+        assertEquals("AUTO", last.getBidType());
+        assertEquals("autoUser", last.getBidderId());
+    }
+    @ParameterizedTest
+    @CsvSource({
+            "a1, , 100, 10",          // userId blank
+            "a1, u1, 0, 10",          // maxBid <= 0
+            "a1, u1, 100, 0"          // increment <= 0
+    })
+    void setAutoBid_rejectsInvalid(String auctionId, String userId, double max, double inc) {
+        bidService.registerLive(runningAuction());
+        String uid = "null".equals(userId) || userId == null || userId.isBlank() ? "" : userId;
+        assertThrows(IllegalArgumentException.class,
+                () -> bidService.setAutoBid(auctionId, uid, max, inc));
+    }
 
     private static LiveAuction runningAuction() {
         Auction base = new Auction();
@@ -152,6 +228,13 @@ class BidServiceImplTest {
         base.setAntiSnipingExtensionSeconds(0);
         LiveAuction live = new LiveAuction(base);
         live.setStatus("RUNNING");
+        return live;
+    }
+    private static LiveAuction auctionInAntiSnipingWindow() {
+        LiveAuction live = runningAuction();
+        live.setAntiSnipingWindowSeconds(60);
+        live.setAntiSnipingExtensionSeconds(120);
+        live.setEndTime(LocalDateTime.now().plusSeconds(30));
         return live;
     }
 }

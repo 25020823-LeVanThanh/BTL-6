@@ -5,6 +5,8 @@ import com.auctionuet.server.model.Auction;
 import com.auctionuet.server.model.Bid;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 public class ConsoleBidListener implements BidEventListener {
     @Override
@@ -19,5 +21,21 @@ public class ConsoleBidListener implements BidEventListener {
         System.out.println("[Observer] phiên xong id=" + auction.getId()
                 + " winner=" + auction.getWinnerId()
                 + " price=" + auction.getCurrentPrice());
+    }
+    @Override
+    public void onAuctionExtended(String auctionId, LocalDateTime newEndTime) {
+        System.out.println("[Observer] anti-sniping auction=" + auctionId
+                + " newEndTime=" + newEndTime);
+    }
+    @Override
+    public void onAuctionStarted(Auction auction) {
+        System.out.println("[Observer] phiên start id=" + auction.getId()
+                + " endTime=" + auction.getEndTime());
+    }
+    @Override
+    public void onAuctionCanceled(String auctionId, String reason, LocalDateTime canceledAt) {
+        System.out.println("[Observer] phiên hủy id=" + auctionId
+                + " reason=" + reason
+                + " at=" + canceledAt);
     }
 }
