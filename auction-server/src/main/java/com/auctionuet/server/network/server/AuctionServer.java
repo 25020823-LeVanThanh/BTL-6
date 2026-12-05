@@ -3,7 +3,13 @@ package com.auctionuet.server.network.server;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
+import com.auctionuet.server.service.AuctionService;
+import com.auctionuet.server.model.Auction;
+import com.auctionuet.server.model.LiveAuction;
 
+import java.time.LocalDateTime;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -14,6 +20,7 @@ import java.util.concurrent.Executors;
 
 /** Socket TCP cổng 3307: mỗi kết nối một luồng, một dòng JSON một request. */
 public final class AuctionServer {
+    private ScheduledExecutorService timer;
     private final ServerSocket serverSocket;
     private final ConnectionHub hub = new ConnectionHub();
     private final RequestRouter router;
@@ -52,6 +59,13 @@ public final class AuctionServer {
         acceptThread = new Thread(this::acceptLoop, "auction-accept");
         acceptThread.setDaemon(true);
         acceptThread.start();
+
+        timer = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "auction-timer");
+            t.setDaemon(true);
+            return t;
+        });
+        timer.scheduleWithFixedDelay(() -> tick(router.auctions()), 1, 1, TimeUnit.SECONDS);
     }
 
     public void stop() {
@@ -65,6 +79,9 @@ public final class AuctionServer {
             handler.close();
         }
         clients.shutdownNow();
+        if (timer != null) {
+            timer.shutdownNow();
+        }
         if (acceptThread != null) {
             acceptThread.interrupt();
         }
@@ -98,4 +115,43 @@ public final class AuctionServer {
             }
         }
     }
+    private void tick(AuctionService auctions) {
+        LocalDateTime now = LocalDateTime.now();
+        for (Auction a : auctions.listAll()) {
+            tryStart(auctions, a, now);
+            tryFinish(auctions, a, now);
+        }
+    }
+
+    private void tryStart(AuctionService auctions, Auction a, LocalDateTime now) {
+        if (!"OPEN".equals(a.getStatus())) {
+            return;
+        }
+        if (a.getStartTime() == null || now.isBefore(a.getStartTime())) {
+            return;
+        }
+        try {
+            auctions.start(a);
+        } catch (RuntimeException e) {
+            System.out.println("[Timer] start lỗi " + a.getId() + ": " + e.getMessage());
+        }
+    }
+
+    private void tryFinish(AuctionService auctions, Auction a, LocalDateTime now) {
+        if (!"RUNNING".equals(a.getStatus())) {
+            return;
+        }
+        LocalDateTime end = auctions.getLive(a.getId())
+                .map(LiveAuction::getEndTime)
+                .orElse(a.getEndTime());
+        if (end == null || now.isBefore(end)) {
+            return;
+        }
+        try {
+            auctions.finish(a);
+        } catch (RuntimeException e) {
+            System.out.println("[Timer] finish lỗi " + a.getId() + ": " + e.getMessage());
+        }
+    }
+
 }
