@@ -52,6 +52,7 @@ import com.auctionuet.server.model.Art;
 import com.auctionuet.server.model.Electronics;
 import com.auctionuet.server.model.Vehicle;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import java.util.ArrayList;
@@ -211,13 +212,14 @@ public final class RequestRouter {
 
     private Response cancelAuction(Request request) {
         requireAdmin(request);
+        User admin = requireUser(request);
         AdminCancelAuctionRequestDTO cancel = request.getDataAs(AdminCancelAuctionRequestDTO.class);
         AuctionManager manager = AuctionManager.getInstance();
         Auction auction = manager.findById(cancel.getAuctionId())
                 .or(() -> auctionRepository.findById(cancel.getAuctionId()))
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
         manager.getStore().putIfAbsent(auction.getId(), auction);
-        auctions.cancel(auction,cancel.getReason());
+        auctions.cancel(auction,cancel.getReason(),admin.getId());
         auctionRepository.save(manager.getStore().get(auction.getId()));
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -485,7 +487,21 @@ public final class RequestRouter {
         out.setDescription(auction.getDescription());
         out.setCurrentUserDeposited(wallet.hasHold(viewer.getId(), auction.getId()));
         attachItem(out, auction);
+        out.setPaidAt(auction.getPaidAt());
+        out.setCanceledReason(auction.getCanceledReason());
+        out.setCanceledByUserId(auction.getCanceledByUserId());
+        out.setCanceledAt(auction.getCanceledAt());
+        out.setCurrentHighestBid(resolveHighestBid(auction));
         return out;
+    }
+    private BidDTO resolveHighestBid(Auction auction) {
+        Bid best = null;
+        for (Bid b : bidService.getBidHistory(auction.getId())) {
+            if (best == null || b.getAmount() > best.getAmount()) {
+                best = b;
+            }
+        }
+        return best == null ? null : toBidDtoFromHistory(best);
     }
     private Response getMyPendingPayments(Request request) {
         User user = requireUser(request);
@@ -525,6 +541,7 @@ public final class RequestRouter {
                 auction.getCurrentPrice(),
                 0);
         auction.setStatus("PAID");
+        auction.setPaidAt(LocalDateTime.now());
         AuctionManager.getInstance().getStore().put(auction.getId(),auction);
         auctionRepository.save(auction);
         return Response.ok("PAID");
