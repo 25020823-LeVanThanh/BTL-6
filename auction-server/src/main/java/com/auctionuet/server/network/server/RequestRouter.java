@@ -45,7 +45,14 @@ import com.auctionuet.protocol.dto.response.bid.AutoBidConfigDTO;
 import com.auctionuet.protocol.enums.AutoBidStatus;
 import com.auctionuet.server.model.AutoBidConfig;
 import com.auctionuet.server.model.LiveAuction;
+import com.auctionuet.protocol.dto.response.item.ItemDTO;
+import com.auctionuet.protocol.enums.ItemType;
+import com.auctionuet.server.model.Item;
+import com.auctionuet.server.model.Art;
+import com.auctionuet.server.model.Electronics;
+import com.auctionuet.server.model.Vehicle;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -117,6 +124,9 @@ public final class RequestRouter {
             String message = e.getMessage();
             return Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
         }
+    }
+    public AuctionService auctions() {
+        return auctions;
     }
     private Response getBidHistory(Request request) {
         requireUser(request);
@@ -205,13 +215,14 @@ public final class RequestRouter {
 
     private Response cancelAuction(Request request) {
         requireAdmin(request);
+        User admin = requireUser(request);
         AdminCancelAuctionRequestDTO cancel = request.getDataAs(AdminCancelAuctionRequestDTO.class);
         AuctionManager manager = AuctionManager.getInstance();
         Auction auction = manager.findById(cancel.getAuctionId())
                 .or(() -> auctionRepository.findById(cancel.getAuctionId()))
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
         manager.getStore().putIfAbsent(auction.getId(), auction);
-        auctions.cancel(auction,cancel.getReason());
+        auctions.cancel(auction,cancel.getReason(),admin.getId());
         auctionRepository.save(manager.getStore().get(auction.getId()));
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -453,6 +464,7 @@ public final class RequestRouter {
         out.setAntiSnipingExtensionSeconds(auction.getAntiSnipingExtensionSeconds());
         out.setSeller(toUserDto(seller));
         out.setCurrentUserDeposited(false);
+        attachItem(out,auction);
         return out;
     }
     private Response startAuction(Request request) {
@@ -494,6 +506,7 @@ public final class RequestRouter {
         out.setEndTime(auction.getEndTime());
         out.setCurrentPrice(auction.getCurrentPrice());
         out.setDepositAmount(auction.getDepositAmount());
+        out.setPaymentDeadlineAt(auction.getPaymentDeadlineAt());
         out.setAntiSnipingWindowSeconds(auction.getAntiSnipingWindowSeconds());
         out.setAntiSnipingExtensionSeconds(auction.getAntiSnipingExtensionSeconds());
         if (seller != null) {
@@ -507,7 +520,22 @@ public final class RequestRouter {
         out.setTitle(auction.getTitle());
         out.setDescription(auction.getDescription());
         out.setCurrentUserDeposited(wallet.hasHold(viewer.getId(), auction.getId()));
+        attachItem(out, auction);
+        out.setPaidAt(auction.getPaidAt());
+        out.setCanceledReason(auction.getCanceledReason());
+        out.setCanceledByUserId(auction.getCanceledByUserId());
+        out.setCanceledAt(auction.getCanceledAt());
+        out.setCurrentHighestBid(resolveHighestBid(auction));
         return out;
+    }
+    private BidDTO resolveHighestBid(Auction auction) {
+        Bid best = null;
+        for (Bid b : bidService.getBidHistory(auction.getId())) {
+            if (best == null || b.getAmount() > best.getAmount()) {
+                best = b;
+            }
+        }
+        return best == null ? null : toBidDtoFromHistory(best);
     }
     private Response getMyPendingPayments(Request request) {
         User user = requireUser(request);
@@ -547,6 +575,8 @@ public final class RequestRouter {
                 auction.getCurrentPrice(),
                 0);
         auction.setStatus("PAID");
+        auction.setPaidAt(LocalDateTime.now());
+        AuctionManager.getInstance().getStore().put(auction.getId(),auction);
         auctionRepository.save(auction);
         return Response.ok("PAID");
     }
@@ -605,5 +635,58 @@ public final class RequestRouter {
             return BidType.AUTO;
         }
         return BidType.MANUAL;
+    }
+    private void attachItem(AuctionDTO out, Auction auction) {
+        if (auction.getProductId() == null) {
+            return;
+        }
+        products.findById(auction.getProductId()).ifPresent(product -> {
+            out.setItem(toItemDto(product, out.getSeller()));
+        });
+    }
+    private ItemDTO toItemDto(Product product, UserDTO sellerDto) {
+        ItemDTO dto = new ItemDTO();
+        dto.setId(product.getId());
+        dto.setStartingPrice(product.getStartingPrice() != null
+                ? product.getStartingPrice().doubleValue()
+                : 0);
+        dto.setSeller(sellerDto);
+
+        Item item = product.getItem();
+        if (item != null) {
+            dto.setName(item.getName());
+            dto.setDescription(item.getDescription());
+            dto.setType(mapItemType(item.getItemType()));
+            dto.setExtraFields(extraFieldsOf(item));
+        }
+        // condition / imageUrl / approvalStatus: model Product chưa có → để null
+        return dto;
+    }
+    private ItemType mapItemType(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return switch (raw.trim().toUpperCase()) {
+            case "ELECTRONICS" -> ItemType.ELECTRONICS;
+            case "ART" -> ItemType.ART;
+            case "VEHICLE" -> ItemType.VEHICLE;
+            default -> null;
+        };
+    }
+    private Map<String, Object> extraFieldsOf(Item item) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        if (item instanceof Electronics e) {
+            map.put("brand", e.getBrand());
+            map.put("warrantyMonths", e.getWarrantyMonths());
+        } else if (item instanceof Art a) {
+            map.put("artist", a.getArtist());
+            map.put("yearCreated", a.getYearCreated());
+            map.put("medium", a.getMedium());
+        } else if (item instanceof Vehicle v) {
+            map.put("brand", v.getBrand());
+            map.put("manufactureYear", v.getManufactureYear());
+            map.put("odo", v.getOdo());
+        }
+        return map.isEmpty() ? null : map;
     }
 }

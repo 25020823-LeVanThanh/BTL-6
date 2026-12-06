@@ -132,8 +132,11 @@ public class AuctionServiceImpl implements AuctionService {
             stored.setCurrentPrice(finalPrice);
             stored.setStatus("FINISHED");
             refundAll(stored.getId(),bids,winner);
-            if(winner!=null){
-                settleWinner(stored,winner,finalPrice);
+            if (winner != null) {
+                stored.setStatus("WAITING_PAYMENT");
+                stored.setPaymentDeadlineAt(LocalDateTime.now().plusHours(24));
+            } else {
+                stored.setStatus("FINISHED"); // không ai thắng
             }
 
             bidService.unregisterLive(stored.getId());
@@ -146,11 +149,16 @@ public class AuctionServiceImpl implements AuctionService {
     }
     @Override
     public void cancel(Auction auction) {
-        cancel(auction, null);
+        cancel(auction, null, null);
     }
 
     @Override
     public void cancel(Auction auction, String reason) {
+        cancel(auction, reason, null);
+    }
+
+    @Override
+    public void cancel(Auction auction, String reason, String canceledByUserId) {
         requireAuctionArg(auction);
         manager.getLock().lock();
         try {
@@ -159,15 +167,21 @@ public class AuctionServiceImpl implements AuctionService {
                 throw new IllegalStateException("không cancel được phiên đã kết thúc");
             }
             List<Bid> bids = bidService.getBidHistory(stored.getId());
+            String msg = (reason == null || reason.isBlank()) ? "Phiên bị hủy" : reason;
+            LocalDateTime at = LocalDateTime.now();
+
             stored.setStatus("CANCELED");
+            stored.setCanceledReason(msg);
+            stored.setCanceledAt(at);
+            stored.setCanceledByUserId(canceledByUserId);
+
             refundAll(stored.getId(), bids, null);
             persist(stored);
             if (manager.getLiveMap().containsKey(stored.getId())) {
                 bidService.unregisterLive(stored.getId());
                 manager.getLiveMap().remove(stored.getId());
             }
-            String msg = (reason == null || reason.isBlank()) ? "Phiên bị hủy" : reason;
-            publisher.publishAuctionCanceled(stored.getId(), msg, LocalDateTime.now());
+            publisher.publishAuctionCanceled(stored.getId(), msg, at);
         } finally {
             manager.getLock().unlock();
         }
@@ -187,15 +201,6 @@ public class AuctionServiceImpl implements AuctionService {
             } catch (RuntimeException e) {
                 System.out.println("[Auction] hoàn cọc lỗi " + userId + ": " + e.getMessage());
             }
-        }
-    }
-    //thanh toán cho người thắng: cọc được tính vào giá, trừ phần thiếu,seller nhận finalprice
-    private void settleWinner(Auction stored, String winner, double finalPrice){
-        try{
-            walletService.settlePayment(winner,stored.getSellerId(),stored.getId(),finalPrice,0);// 0: impl lấy cọc thật trong holds
-            stored.setStatus("PAID");
-        } catch (RuntimeException e) {
-            System.out.println("[Auction] thanh toán lỗi " + stored.getId() + ": " + e.getMessage());
         }
     }
     private void requireAuctionArg(Auction auction){
