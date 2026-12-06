@@ -14,6 +14,7 @@ public interface AuctionService {
     void finish(Auction auction);// RUNNING → FINISHED, chọn winner, unregisterLive
     void cancel(Auction auction);// hủy + unregister nếu đang live
     void cancel(Auction auction,String reason);
+    void cancel(Auction auction, String reason, String canceledByUserId);
     Optional<Auction> findById(String auctionId);
     List<Auction> listAll();// hiện toàn bộ các phiên để hiện lên tranh chủ
     Optional<LiveAuction> getLive(String auctionId);// Empty nếu k live

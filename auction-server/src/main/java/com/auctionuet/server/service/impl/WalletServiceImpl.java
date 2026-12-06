@@ -158,6 +158,19 @@ public class WalletServiceImpl implements WalletService {
             lock.unlock();
         }
     }
+    @Override
+    public double totalHeldDeposits() {
+        lock.lock();
+        try {
+            double sum = 0;
+            for (double v : holds.values()) {
+                sum += v;
+            }
+            return sum;
+        } finally {
+            lock.unlock();
+        }
+    }
     private void addBalance(String userId,double amount){
         User user= userRepository.findById(userId)
                 .orElseThrow(()-> new IllegalArgumentException("Không tìm thấy user: " + userId));
