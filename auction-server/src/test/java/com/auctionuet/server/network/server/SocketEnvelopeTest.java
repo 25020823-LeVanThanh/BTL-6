@@ -79,10 +79,10 @@ class SocketEnvelopeTest {
             assertEquals("ADMIN", data.getAsJsonObject("user").get("role").getAsString());
             assertEquals(false, data.get("mustChangePassword").getAsBoolean());
 
-            out.println(new Request(ActionType.PLACE_BID, null, data.get("token").getAsString()).toJson());
+            out.println(new Request(ActionType.GET_WALLET, null, data.get("token").getAsString()).toJson());
             JsonObject missingHandler = read(in);
             assertEquals("ERROR", missingHandler.get("status").getAsString());
-            assertTrue(missingHandler.get("message").getAsString().contains("PLACE_BID"));
+            assertTrue(missingHandler.get("message").getAsString().contains("GET_WALLET"));
         }
     }
 

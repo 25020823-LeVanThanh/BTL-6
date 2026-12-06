@@ -1,15 +1,5 @@
 // Mở ServerSocket :3307, nhận kết nối client và giao mỗi socket cho ClientHandler.
 package com.auctionuet.server.network.server;
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
-import org.springframework.stereotype.Component;
-import com.auctionuet.server.service.AuctionService;
-import com.auctionuet.server.model.Auction;
-import com.auctionuet.server.model.LiveAuction;
-
-import java.time.LocalDateTime;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -22,7 +12,7 @@ import java.util.concurrent.Executors;
 public final class AuctionServer {
     private ScheduledExecutorService timer;
     private final ServerSocket serverSocket;
-    private final ConnectionHub hub = new ConnectionHub();
+    private final ConnectionHub hub;
     private final RequestRouter router;
     private final ExecutorService clients = Executors.newCachedThreadPool(task -> {
         Thread thread = new Thread(task, "auction-client");
@@ -33,22 +23,25 @@ public final class AuctionServer {
     private volatile boolean running;
     private Thread acceptThread;
 
-    private AuctionServer(ServerSocket serverSocket) {
+    private AuctionServer(ServerSocket serverSocket, ConnectionHub hub, RequestRouter router) {
         this.serverSocket = serverSocket;
-        this.router = SocketRuntime.router(hub);
+        this.hub = hub;
+        this.router = router;
     }
 
+    /** Graph tự new, dùng cho test envelope. Không có timer Spring. */
     public static AuctionServer open(int port) throws IOException {
-        return new AuctionServer(new ServerSocket(port));
+        ConnectionHub hub = new ConnectionHub();
+        return new AuctionServer(new ServerSocket(port), hub, SocketRuntime.router(hub));
     }
 
-    public static void main(String[] args) throws Exception {
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 3307;
-        AuctionServer server = open(port);
-        server.start();
-        System.out.println("Auction socket đang nghe cổng " + server.getPort());
-        Runtime.getRuntime().addShutdownHook(new Thread(server::stop, "auction-socket-shutdown"));
-        Thread.currentThread().join();
+    /** Cùng hub và router với Spring (timer, REST, socket). */
+    public static AuctionServer open(int port, ConnectionHub hub, RequestRouter router) throws IOException {
+        return new AuctionServer(new ServerSocket(port), hub, router);
+    }
+
+    public static void main(String[] args) {
+        com.auctionuet.server.ServerApp.main(args);
     }
 
     public void start() {
