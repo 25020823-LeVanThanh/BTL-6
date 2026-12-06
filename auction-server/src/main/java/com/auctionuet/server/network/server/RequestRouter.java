@@ -55,6 +55,8 @@ import com.auctionuet.server.model.Vehicle;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -62,10 +64,11 @@ import java.util.Map;
 
 /**
  * Đổi ActionType thành lời gọi service.
- * PING, LOGIN, LOGOUT và admin hệ thống xử lý tại đây.
- * Catalog, ví và đặt giá trả ERROR cho đến khi handler của Người 1–3 được gắn.
+ * PING, LOGIN, LOGOUT, admin hệ thống, phiên đấu giá và đặt giá xử lý tại đây.
+ * Catalog và ví trả ERROR cho đến khi handler của Người 1–2 được gắn.
  */
 @AllArgsConstructor
+@Component
 public final class RequestRouter {
     private final ConnectionHub hub;
     private final AuthService auth;
@@ -238,13 +241,44 @@ public final class RequestRouter {
     private Response financialSummary(Request request) {
         requireAdmin(request);
         double available = 0;
+        double frozen = 0;
         for (User user : userService.getAllUsers()) {
             if (user.getWallet() != null) {
                 available += Math.max(0, user.getWallet().getBalance());
             }
+            if (user.getId() == null) {
+                continue;
+            }
+            for (Auction auction : auctions.listAll()) {
+                if (auction.getId() == null) {
+                    continue;
+                }
+                String status = auction.getStatus();
+                if (!"OPEN".equals(status) && !"RUNNING".equals(status)) {
+                    continue;
+                }
+                if (wallet.hasHold(user.getId(), auction.getId())) {
+                    frozen += Math.max(0, auction.getDepositAmount());
+                }
+            }
         }
-        double frozen = wallet.totalHeldDeposits();
-        return Response.ok(new FinancialSummaryDTO(available, frozen, 0));
+        double penalty = 0;
+        for (BidTransaction transaction : transactions.listAll()) {
+            if (isPenalty(transaction.getType())) {
+                penalty += Math.max(0, transaction.getAmount());
+            }
+        }
+        return Response.ok(new FinancialSummaryDTO(available, frozen, penalty));
+    }
+
+    /** Ví hiện chỉ ghi DEPOSIT/WITHDRAW/HOLD/REFUND/PAYMENT. Phạt cộng khi có dòng FORFEIT/PENALTY. */
+    private static boolean isPenalty(String type) {
+        if (type == null) {
+            return false;
+        }
+        return "FORFEIT".equalsIgnoreCase(type)
+                || "PENALTY".equalsIgnoreCase(type)
+                || "AUCTION_DEPOSIT_FORFEIT".equalsIgnoreCase(type);
     }
 
     private Response globalTransactions(Request request) {
