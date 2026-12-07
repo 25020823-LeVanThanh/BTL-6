@@ -114,6 +114,89 @@ public class CategoryServiceImplTest {
                 () -> service.getCategoryById("C001"));
     }
     @Test
+    void testGetCategoryByName() {
+        Category category = new Category(
+                "C001", "Electronics", "Thiet bi dien tu"
+        );
+
+        // Giả sử danh mục cần tìm có trong Repository.
+        when(categoryRepository.findByName("Electronics"))
+                .thenReturn(Optional.of(category));
+
+        Category result = service.getCategoryByName("Electronics");
+
+        // Kiểm tra thông tin danh mục trả về.
+        assertEquals("C001", result.getId());
+        assertEquals("Electronics", result.getName());
+        assertEquals("Thiet bi dien tu", result.getDescription());
+
+        verify(categoryRepository).findByName("Electronics");
+    }
+
+    @Test
+    void testGetCategoryByNameWithSpaces() {
+        Category category = new Category(
+                "C001", "Electronics", "Thiet bi dien tu"
+        );
+
+        // Giả sử Repository tìm thấy danh mục theo tên đã chuẩn hóa.
+        when(categoryRepository.findByName("Electronics"))
+                .thenReturn(Optional.of(category));
+
+        Category result = service.getCategoryByName(" Electronics ");
+
+        assertEquals("C001", result.getId());
+        assertEquals("Electronics", result.getName());
+
+        // Kiểm tra Service đã loại bỏ khoảng trắng thừa.
+        verify(categoryRepository).findByName("Electronics");
+    }
+
+    @Test
+    void testGetCategoryByNameNotFound() {
+        // Giả sử Repository không tìm thấy danh mục.
+        when(categoryRepository.findByName("Unknown"))
+                .thenReturn(Optional.empty());
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.getCategoryByName("Unknown")
+        );
+
+        // Kiểm tra thông báo ngoại lệ.
+        assertEquals("Category not found: Unknown", exception.getMessage());
+
+        verify(categoryRepository).findByName("Unknown");
+    }
+
+    @Test
+    void testGetCategoryByNullName() {
+        // Không được tìm kiếm khi tên bằng null.
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.getCategoryByName(null)
+        );
+
+        assertEquals("Invalid category name", exception.getMessage());
+
+        // Tên không hợp lệ thì không được truy cập Repository.
+        verify(categoryRepository, never()).findByName(any());
+    }
+
+    @Test
+    void testGetCategoryByBlankName() {
+        // Không được tìm kiếm khi tên chỉ chứa khoảng trắng.
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.getCategoryByName("   ")
+        );
+
+        assertEquals("Invalid category name", exception.getMessage());
+
+        // Tên không hợp lệ thì không được truy cập Repository.
+        verify(categoryRepository, never()).findByName(any());
+    }
+    @Test
     void testUpdateCategory() {
         Category oldCategory = new Category("C001", "Art", "Tranh");
         Category newCategory = new Category("C001", "Paintings", "Tranh son dau");

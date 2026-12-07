@@ -110,6 +110,18 @@ public class CategoryServiceImpl implements CategoryService {
     public List<Category> getAllCategories() {      // Hiển thị toàn bộ category
         return categoryRepository.findAll();
     }
+
+    @Override
+    public Category getCategoryByName(String name) {
+        if(name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Invalid category name");
+        }
+        Optional<Category> existingCategory = categoryRepository.findByName(name.trim());
+        if(existingCategory.isPresent()) {         // Nếu tìm thấy danh mục theo tên thì trả về danh mục đó
+            return existingCategory.get();
+        }
+        throw new IllegalArgumentException("Category not found: " + name.trim());
+    }
 }
 
 /* LƯU Ý:
