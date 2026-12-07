@@ -17,5 +17,6 @@ public interface CategoryService {
     Category updateCategory(String id, Category category);   // Phương thức cập nhật Category (String id là ID danh mục cần cập nhật, Category category là thông tin cập nhật)
     void deleteCategory(String id);                          // Xóa Category đã có sẵn
     List<Category> getAllCategories();                       // Trả về toàn bộ danh mục
+    void initializeDefaultCategories();                      // Khởi tạo các danh mục mặc định
 
 }

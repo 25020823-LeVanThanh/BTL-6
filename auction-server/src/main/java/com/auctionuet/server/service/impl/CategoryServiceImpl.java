@@ -122,6 +122,23 @@ public class CategoryServiceImpl implements CategoryService {
         }
         throw new IllegalArgumentException("Category not found: " + name.trim());
     }
+
+    @Override
+    public void initializeDefaultCategories() {
+        createCategoryIfAbsent("Electronics", "Thiết bị điện tử");
+        createCategoryIfAbsent("Art", "Tác phẩm nghệ thuật");
+        createCategoryIfAbsent("Vehicle", "Phương tiện giao thông");
+
+    }
+    // Chỉ tạo danh mục nếu danh mục đó chưa tồn tại.
+    private void createCategoryIfAbsent(String name, String description) {
+        Optional<Category> existingCategory =
+                categoryRepository.findByName(name);
+        if(existingCategory.isEmpty()) {
+            Category category = new Category(null, name, description);
+            createCategory(category);
+        }
+    }
 }
 
 /* LƯU Ý:
