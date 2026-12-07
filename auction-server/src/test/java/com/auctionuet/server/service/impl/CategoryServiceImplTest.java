@@ -12,17 +12,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-// Mockito: Thư viện tạo đối tượng giả lập kiểm thử
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mock;                 // Mockito: Thư viện tạo đối tượng giả lập kiểm thử
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.ArgumentMatchers.argThat;
 
 public class CategoryServiceImplTest {
     private CategoryRepository categoryRepository;
     private ProductRepository productRepository;
     private CategoryServiceImpl service;
+
 
     // Chuẩn bị lại Service và hai Repository giả trước mỗi bài test.
     @BeforeEach     // @BeforeEach yêu cầu JUnit chạy phương thức setUp() trước mỗi phương thức có annotation @Test
@@ -277,5 +279,92 @@ public class CategoryServiceImplTest {
         assertEquals("Electronics", result.get(0).getName());           // Kiểm tra tên danh mục.
 
         verify(categoryRepository).findAll();
+    }
+    @Test
+    void testInitializeDefaultCategories() {
+        // Giả sử chưa có danh mục nào trong Repository.
+        when(categoryRepository.findByName("Electronics"))
+                .thenReturn(Optional.empty());
+        when(categoryRepository.findByName("Art"))
+                .thenReturn(Optional.empty());
+        when(categoryRepository.findByName("Vehicle"))
+                .thenReturn(Optional.empty());
+
+        service.initializeDefaultCategories();
+
+        // Kiểm tra cả ba danh mục được lưu.
+        verify(categoryRepository).save(argThat(category ->
+                "Electronics".equals(category.getName())
+        ));
+
+        verify(categoryRepository).save(argThat(category ->
+                "Art".equals(category.getName())
+        ));
+
+        verify(categoryRepository).save(argThat(category ->
+                "Vehicle".equals(category.getName())
+        ));
+
+        // Kiểm tra tổng số lần lưu là 3.
+        verify(categoryRepository, times(3)).save(any());
+    }
+    @Test
+    void testInitializeExistingCategories() {
+        Category electronics = new Category(
+                "C001", "Electronics", "Thiết bị điện tử"
+        );
+        Category art = new Category(
+                "C002", "Art", "Tác phẩm nghệ thuật"
+        );
+        Category vehicle = new Category(
+                "C003", "Vehicle", "Phương tiện giao thông"
+        );
+
+        // Giả sử cả ba danh mục đã tồn tại.
+        when(categoryRepository.findByName("Electronics"))
+                .thenReturn(Optional.of(electronics));
+        when(categoryRepository.findByName("Art"))
+                .thenReturn(Optional.of(art));
+        when(categoryRepository.findByName("Vehicle"))
+                .thenReturn(Optional.of(vehicle));
+
+        service.initializeDefaultCategories();
+
+        // Không được tạo thêm hoặc ghi đè danh mục.
+        verify(categoryRepository, never()).save(any());
+    }
+    @Test
+    void testInitializeMissingCategoryTwice() {
+        Category electronics = new Category(
+                "C001", "Electronics", "Thiết bị điện tử"
+        );
+        Category art = new Category(
+                "C002", "Art", "Tác phẩm nghệ thuật"
+        );
+        Category vehicle = new Category(
+                "C003", "Vehicle", "Phương tiện giao thông"
+        );
+
+        // Giả sử Electronics và Art đã tồn tại.
+        when(categoryRepository.findByName("Electronics"))
+                .thenReturn(Optional.of(electronics));
+        when(categoryRepository.findByName("Art"))
+                .thenReturn(Optional.of(art));
+
+        // Lần đầu chưa có Vehicle, lần sau đã tồn tại.
+        when(categoryRepository.findByName("Vehicle"))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(vehicle));
+
+        // Khởi tạo hai lần.
+        service.initializeDefaultCategories();
+        service.initializeDefaultCategories();
+
+        // Chỉ được lưu danh mục Vehicle đúng một lần.
+        verify(categoryRepository).save(argThat(category ->
+                "Vehicle".equals(category.getName())
+        ));
+
+        verify(categoryRepository, times(1)).save(any());
     }
 }
