@@ -42,9 +42,10 @@ public class ProductSearchServiceImpl implements ProductSearchService {
     // Tìm kiếm sản phẩm theo tên
     @Override
     public List<Product> searchByName(String keyword) {
-        if(keyword == null || keyword.isBlank()) {          // Nếu tên sản phẩm không hợp lệ, ném ra ngoại lệ
+        if(keyword == null || keyword.isBlank()) {          // Nếu từ khóa tìm kiếm không hợp lệ, ném ra ngoại lệ
             throw new IllegalArgumentException("Invalid search keyword");
         }
+        String normalizedKeyword = keyword.trim().toLowerCase();    // Loại bỏ khoảng trắng ở hai đầu và chuyển từ khóa thành chữ thường.
         List<Product> products = productRepository.findAll();
         List<Product> results = new ArrayList<>();          // Tạo danh sách chứa kết quả có kiểu dữ liệu Product
 
@@ -55,7 +56,7 @@ public class ProductSearchServiceImpl implements ProductSearchService {
             }
             String productName = product.getItem().getName();   // Lấy đối tượng Item của sản phẩm, sau đó lấy tên của Item, lưu vào productName
             // Nếu tên sản phẩm (productName) có chứa từ đang tìm kiếm (keyword), thêm sản phẩm vào danh sách results
-            if(productName.toLowerCase().contains(keyword.toLowerCase()) ) {
+            if (productName.toLowerCase().contains(normalizedKeyword)) {
                 results.add(product);
             }
         }
