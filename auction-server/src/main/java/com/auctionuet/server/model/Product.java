@@ -13,7 +13,7 @@ public class Product {
     private String id;
     private Item item;
     private Category category;
-    private Seller seller;
+    private User seller;                    // Dùng User để nhận trực tiếp người dùng đã được xác thực từ Session.
     private BigDecimal startingPrice;       // Sử dụng BigDecimal thay vì double giúp thực hiện các phép tính thập phân chính xác hơn
     private ProductStatus status;
     private String imageUrl;
@@ -27,7 +27,11 @@ public class Product {
      */
 
     // Constructor 5 tham số tạo sản phẩm mới và tự sinh ID bằng UUID
-    public Product(Item item, Category category, Seller seller, ProductStatus status, BigDecimal startingPrice) {
+    public Product(Item item,
+                   Category category,
+                   User seller,
+                   ProductStatus status,
+                   BigDecimal startingPrice) {
         this.id = UUID.randomUUID().toString();
         setItem(item);
         setCategory(category);
@@ -46,7 +50,7 @@ public class Product {
     // Constructor 7 tham số
     public Product(Item item,
                    Category category,
-                   Seller seller,
+                   User seller,
                    ProductStatus status,
                    BigDecimal startingPrice,
                    ItemCondition condition,
@@ -84,7 +88,7 @@ public class Product {
         }
     }
 
-    public void setSeller (Seller seller) {
+    public void setSeller (User seller) {
         if (seller == null) {
             throw new IllegalArgumentException("Invalid seller");
         }
