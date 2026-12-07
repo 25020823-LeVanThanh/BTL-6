@@ -8,6 +8,8 @@ package com.auctionuet.server.network.handler;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.List;
+import java.util.ArrayList;
 import java.math.BigDecimal;
 
 import com.auctionuet.server.model.User;
@@ -110,5 +112,23 @@ public class ItemHandler {
         Product savedProduct = productService.createProduct(product);       // Lưu sản phẩm thông qua ProductService.
         ItemDTO itemDTO = ItemMapper.toDto(savedProduct);                   // Chuyển sản phẩm đã lưu thành DTO để gửi cho Client.
         return Response.ok(itemDTO);
+    }
+
+    // Lấy danh sách vật phẩm của người dùng hiện tại.
+    public Response getMyItems(Request request) {
+        if(request == null) {
+            throw new IllegalArgumentException("Invalid request");
+        }
+        // Xác thực người dùng.
+        User currentUser = authenticateUser(request.getToken());
+        // Lấy danh sách sản phẩm của người dùng.
+        List<Product> products = productService.getProductsBySellerId(currentUser.getId());
+        // Khởi tạo danh sách DTO để gửi về Client.
+        List<ItemDTO> itemDTOs = new ArrayList<>();
+        for (Product product : products) {
+            ItemDTO itemDTO = ItemMapper.toDto(product);
+            itemDTOs.add(itemDTO);
+        }
+        return Response.ok(itemDTOs);
     }
 }
