@@ -6,6 +6,8 @@ public class UserDTO {
     private String fullName;
     private String email;
     private UserRole role;
+    private String phoneNumber;
+    private String createdAt;
 
     public UserDTO() {
     }
@@ -16,6 +18,8 @@ public class UserDTO {
         this.fullName = fullName;
         this.email = email;
         this.role = role;
+        this.phoneNumber = phoneNumber;
+        this.createdAt = createdAt;
     }
 
     public String getId() {
@@ -57,4 +61,13 @@ public class UserDTO {
     public void setRole(UserRole role) {
         this.role = role;
     }
+
+    public String getPhoneNumber() { return phoneNumber; }
+
+    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+
+    public String getCreatedAt() { return createdAt; }
+
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 }
+

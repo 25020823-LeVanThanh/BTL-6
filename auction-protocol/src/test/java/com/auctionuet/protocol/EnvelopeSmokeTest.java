@@ -38,11 +38,7 @@ class EnvelopeSmokeTest {
 
     @Test
     void responseOkAndErrorUseTheSharedEnvelope() {
-        AdminUserDTO user = new AdminUserDTO();
-        user.setId("U1");
-        user.setUsername("seller01");
-        user.setRole(UserRole.SELLER);
-        user.setStatus(AccountStatus.BLOCKED);
+        AdminUserDTO user = new AdminUserDTO("U1", "seller01", UserRole.SELLER, AccountStatus.BLOCKED);
 
         Response ok = Response.ok(List.of(user));
         Response restored = gson.fromJson(ok.toJson(), Response.class);
@@ -57,11 +53,8 @@ class EnvelopeSmokeTest {
 
     @Test
     void localDateTimeIsAnIsoStringAndPushIsMarked() {
-        SystemMonitorDTO snapshot = new SystemMonitorDTO();
-        snapshot.setActiveConnectionCount(2);
-        snapshot.setLiveAuctionCount(1);
-        snapshot.setSequence(4);
-        snapshot.setCapturedAt(LocalDateTime.of(2026, 11, 30, 18, 5, 9));
+        SystemMonitorDTO snapshot = new SystemMonitorDTO(
+                2, 1, 4, LocalDateTime.of(2026, 11, 30, 18, 5, 9));
 
         String json = Response.ok(snapshot).toJson();
         assertTrue(json.contains("2026-11-30T18:05:09"));

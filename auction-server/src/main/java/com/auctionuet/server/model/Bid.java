@@ -8,6 +8,7 @@ public class Bid{
     private String bidderId;//ai đặt
     private double amount;// đặt bao nhiêu, được tạo ra để đáp ứng yêu cầu trong  BTL (3.1.3 + 3.1.5)
     private LocalDateTime timestamp;// đặt lúc nào, được tạo ra để, sx lịch sử,anti_sniping
+    private String bidType = "MANUAL"; // MANUAL | AUTO
 
     public Bid(){}
     public Bid(String id,String auctionId,String bidderId,double amount,LocalDateTime timestamp){
@@ -57,5 +58,7 @@ public class Bid{
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }
+    public String getBidType() { return bidType; }
+    public void setBidType(String bidType) { this.bidType = bidType; }
 
 }
