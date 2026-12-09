@@ -20,6 +20,7 @@ import com.auctionuet.server.service.CategoryService;
 import com.auctionuet.server.repository.CategoryRepository;
 import com.auctionuet.server.model.Product;
 import com.auctionuet.server.repository.ProductRepository;
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
@@ -124,12 +125,13 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    @PostConstruct     // Tự động khởi tạo các danh mục mặc định khi Spring khởi tạo Bean
     public void initializeDefaultCategories() {
         createCategoryIfAbsent("Electronics", "Thiết bị điện tử");
         createCategoryIfAbsent("Art", "Tác phẩm nghệ thuật");
         createCategoryIfAbsent("Vehicle", "Phương tiện giao thông");
-
     }
+
     // Chỉ tạo danh mục nếu danh mục đó chưa tồn tại.
     private void createCategoryIfAbsent(String name, String description) {
         Optional<Category> existingCategory =
