@@ -82,13 +82,7 @@ public class ItemHandlerTest {
         productService = mock(ProductService.class);
         auctionService = mock(AuctionService.class);
 
-        handler = new ItemHandler(
-                sessionService,
-                permissionService,
-                categoryService,
-                productService,
-                auctionService
-        );
+        handler = new ItemHandler(sessionService, permissionService, categoryService, productService, auctionService);
 
         seller = createUser("U001", "Seller", Role.SELLER);
         admin = createUser("U002", "Admin", Role.ADMIN);
@@ -695,5 +689,32 @@ public class ItemHandlerTest {
                 productService,
                 auctionService
         );
+    }
+
+    /// TEST 29: Không cho phép tài khoản bị khóa thực hiện yêu cầu
+    @Test
+    void testLockedAccount() {
+        // Giả lập người bán đã bị khóa tài khoản
+        seller.getAccount().setActive(false);
+
+        Request request = Request.fromDto(ActionType.CREATE_ITEM, createElectronicsDTO(), SELLER_TOKEN);
+        SecurityException exception = assertThrows(SecurityException.class, () -> handler.createItem(request));
+        assertEquals("User account is not active", exception.getMessage());
+
+        // Dừng xử lý trước khi kiểm tra quyền và gọi nghiệp vụ
+        verifyNoInteractions(permissionService, categoryService, productService, auctionService);
+    }
+
+    /// TEST 30: Không cho phép người dùng thiếu thông tin tài khoản
+    @Test
+    void testUserWithoutAccount() {
+        // Giả lập người dùng không có Account
+        seller.setAccount(null);
+
+        Request request = createRequest(ActionType.GET_MY_ITEMS, SELLER_TOKEN);
+        SecurityException exception = assertThrows(SecurityException.class, () -> handler.getMyItems(request));
+
+        assertEquals("User account is not active", exception.getMessage());
+        verifyNoInteractions(permissionService, categoryService, productService, auctionService);
     }
 }
