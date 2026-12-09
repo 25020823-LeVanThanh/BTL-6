@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.auctionuet.server.model.Product;
 import com.auctionuet.server.service.ProductService;
 import com.auctionuet.server.repository.ProductRepository;
+import com.auctionuet.server.repository.AuctionRepository;
 import com.auctionuet.server.exception.ProductNotFoundException;
 import com.auctionuet.server.model.ProductStatus;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
@@ -25,11 +26,14 @@ import java.util.Optional;
 @Service
 public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
+    private final AuctionRepository auctionRepository;
     private volatile boolean itemApprovalEnabled = true;
     // Sử dụng volatile để đồng bộ hóa khả năng quan sát của các luồng, đảm bảo các luồng đều nhìn thấy giá trị mới cập nhật
 
-    public ProductServiceImpl(ProductRepository productRepository) {        // Constructor
+    // Constructor
+    public ProductServiceImpl(ProductRepository productRepository, AuctionRepository auctionRepository) {
         this.productRepository = productRepository;
+        this.auctionRepository = auctionRepository;
     }
 
     @Override
@@ -77,6 +81,7 @@ public class ProductServiceImpl implements ProductService {
         if (isItemApprovalEnabled()) {                      // Bật xét duyệt: gán trạng thái phù hợp
             product.setApprovalStatus(ItemApprovalStatus.PENDING);
         } else {                                            // Tắt xét duyệt: tự động chấp nhận
+            product.setStatus(ProductStatus.ACTIVE);
             product.setApprovalStatus(ItemApprovalStatus.APPROVED);
         }
         return productRepository.save(product);
@@ -149,12 +154,16 @@ public class ProductServiceImpl implements ProductService {
         return productRepository.save(existingProduct);
     }
 
-    @Override          // FIXME: (HÀM CÓ THỂ CẦN XÓA SAU NÀY) Controller phải xác thực quyền ADMIN trước khi gọi.
-    public void deleteProduct(String id) {
+    @Override
+    public void deleteProduct(String id) {      // FIXME: (HÀM CÓ THỂ CẦN XÓA SAU NÀY) Controller phải xác thực quyền ADMIN trước khi gọi
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Invalid ID");
         }
         getProductById(id);
+        // Không cho phép xóa sản phẩm đã có phiên đấu giá liên quan
+        if (auctionRepository.findByProductId(id).isPresent()) {
+            throw new IllegalStateException("Product already has an auction");
+        }
         productRepository.deleteById(id);
     }
 
@@ -174,9 +183,15 @@ public class ProductServiceImpl implements ProductService {
         if(!ownerId.equals(currentUserId)) {
             throw new SecurityException("You are not the owner of this product");
         }
-        if (existingProduct.getStatus() != ProductStatus.PENDING) {
-            throw new IllegalStateException("Only pending products can be deleted");
+        // Chỉ cho phép xóa sản phẩm đang chờ duyệt hoặc đã được duyệt
+        if (existingProduct.getStatus() != ProductStatus.PENDING && existingProduct.getStatus() != ProductStatus.ACTIVE) {
+            throw new IllegalStateException("Only pending or active products can be deleted");
         }
+        // Không cho phép xóa sản phẩm đã có phiên đấu giá liên quan
+        if (auctionRepository.findByProductId(id).isPresent()) {
+            throw new IllegalStateException("Product already has an auction");
+        }
+
         productRepository.deleteById(id);
     }
 

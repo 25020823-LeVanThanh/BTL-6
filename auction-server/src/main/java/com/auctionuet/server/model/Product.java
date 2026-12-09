@@ -2,6 +2,8 @@ package com.auctionuet.server.model;
 
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import com.auctionuet.protocol.enums.ItemCondition;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
 import java.math.BigDecimal;
@@ -59,6 +61,32 @@ public class Product {
         setCondition(condition);
         setImageUrl(imageUrl);
     }
+
+    // Constructor 10 tham số dùng để khôi phục sản phẩm từ JSON
+    @JsonCreator
+    public Product(
+            @JsonProperty("id") String id,
+            @JsonProperty("item") Item item,
+            @JsonProperty("category") Category category,
+            @JsonProperty("seller") User seller,
+            @JsonProperty("startingPrice") BigDecimal startingPrice,
+            @JsonProperty("status") ProductStatus status,
+            @JsonProperty("imageUrl") String imageUrl,
+            @JsonProperty("approvalStatus") ItemApprovalStatus approvalStatus,
+            @JsonProperty("createdAt") LocalDateTime createdAt,
+            @JsonProperty("condition") ItemCondition condition) {
+        setId(id);
+        setItem(item);
+        setCategory(category);
+        setSeller(seller);
+        setStartingPrice(startingPrice);
+        setStatus(status);
+        setImageUrl(imageUrl);
+        setApprovalStatus(approvalStatus);
+        setCreatedAt(createdAt);
+        setCondition(condition);
+    }
+
 
     // Viết các hàm setter
     public void setId(String id) {

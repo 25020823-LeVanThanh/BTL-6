@@ -164,7 +164,7 @@ public class CreateItemRequestDTO implements ValidatableDTO{
             int year;       // Kiểm tra năm sản xuất
             try {
                 year = new BigDecimal(manufactureYear.toString().trim()).intValueExact();
-            } catch(NumberFormatException e) {
+            } catch(NumberFormatException | ArithmeticException e) {
                 throw new IllegalArgumentException("Invalid manufacture year", e);
             }
             if(year <= 0 || year > Year.now().getValue()) {
