@@ -60,14 +60,18 @@ public class ItemHandler {
 
     // Xác thực người dùng thông qua token
     private User authenticateUser(String token) {
-        // Kiểm tra token có hợp lệ không
         if(token == null || token.isBlank()) {
             throw new SecurityException("Invalid token");
         }
         // Tìm người dùng tương ứng với token
         Optional<User> existingUser = sessionService.getUserByToken(token);
         if(existingUser.isPresent()) {
-            return existingUser.get();
+            User currentUser = existingUser.get();
+            // Kiểm tra tài khoản có đang hoạt động không
+            if(currentUser.getAccount() == null || !currentUser.getAccount().isActive()) {
+                throw new SecurityException("User account is not active");
+            }
+            return currentUser;
         }
         else {
             throw new SecurityException("Invalid token");
