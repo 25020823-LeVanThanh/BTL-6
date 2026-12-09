@@ -5,6 +5,8 @@
 
 package com.auctionuet.server.model;
 import java.time.Year;                              // Thư viện xác định ngày giờ
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Vehicle extends Item {
 
@@ -12,8 +14,14 @@ public class Vehicle extends Item {
     private int manufactureYear;                    // Năm sản xuất
     private double odo;                             // Số km đã đi
 
-    // Constructor của lớp Vehicle
-    public Vehicle(String name, String description, String brand, int manufactureYear, double odo) {
+    // Tương tự constructor trong Electronics.java
+    @JsonCreator
+    public Vehicle (
+            @JsonProperty("name") String name,
+            @JsonProperty("description") String description,
+            @JsonProperty("brand") String brand,
+            @JsonProperty("manufactureYear") int manufactureYear,
+            @JsonProperty("odo") double odo) {
         super(name, description);
         setBrand(brand);
         setManufactureYear(manufactureYear);

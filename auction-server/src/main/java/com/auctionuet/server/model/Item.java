@@ -5,6 +5,23 @@
 
 package com.auctionuet.server.model;    // Xác định lớp Item thuộc package com.auctionuet.server.model
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+
+// Giúp Jackson xác định loại vật phẩm dựa trên thuộc tính itemType khi đọc dữ liệu từ JSON
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.EXISTING_PROPERTY,
+        property = "itemType"
+)
+
+// Khai báo các lớp con tương ứng với từng loại vật phẩm
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Electronics.class, name = "Electronics"),
+        @JsonSubTypes.Type(value = Art.class, name = "Art"),
+        @JsonSubTypes.Type(value = Vehicle.class, name = "Vehicle")
+})
+
 public abstract class Item {    // Khai báo lớp trừu tượng Item
     private String name;
     private String description;
