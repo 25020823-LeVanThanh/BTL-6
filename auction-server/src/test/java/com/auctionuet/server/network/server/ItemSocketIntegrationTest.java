@@ -7,9 +7,6 @@
 
 package com.auctionuet.server.network.server;
 
-import com.auctionuet.protocol.ActionType;
-import com.auctionuet.protocol.Request;
-
 import com.auctionuet.server.model.Role;
 import com.auctionuet.server.model.Product;
 import com.auctionuet.server.model.ProductStatus;
@@ -21,30 +18,33 @@ import com.auctionuet.server.repository.impl.ProductRepositoryImpl;
 import com.auctionuet.server.service.impl.AuthServiceImpl;
 import com.auctionuet.server.service.impl.SessionServiceImpl;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
+import com.auctionuet.protocol.ActionType;
+import com.auctionuet.protocol.Request;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
-import java.net.Socket;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+import java.net.Socket;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Chỉ chạy khi chủ động bật kiểm thử tích hợp
-@EnabledIfSystemProperty(
-        named = "item.socket.integration",
-        matches = "true"
-)
+// Kiểm thử tích hợp trong tiến trình và thư mục dữ liệu riêng
 class ItemSocketIntegrationTest {
     private AuctionServer server;
     private ProductRepositoryImpl productRepository;
@@ -52,8 +52,118 @@ class ItemSocketIntegrationTest {
     private String adminUsername;
     private static final String PASSWORD = "secret-pass";
 
+
+    // Chạy kiểm thử Socket trong một tiến trình Java riêng
+    @Test
+    void testItemSocketWorkflowInIsolatedProcess(@TempDir Path tempDir) throws Exception {
+        // Xác định đường dẫn chương trình Java đang sử dụng
+        String javaFileName;
+        if(File.separatorChar == '\\') {
+            javaFileName = "java.exe";
+        }
+        else {
+            javaFileName = "java";
+        }
+        Path javaExecutable = Path.of(System.getProperty("java.home"), "bin", javaFileName);
+        // Tạo thư mục dữ liệu riêng cho Server thử nghiệm
+        Files.createDirectories(tempDir.resolve("auction-server/data"));
+
+        // File lưu kết quả của tiến trình kiểm thử
+        Path logFile = tempDir.resolve("item-socket-test.log");
+
+        // Khởi tạo tiến trình Java riêng
+        ProcessBuilder processBuilder = new ProcessBuilder(
+                javaExecutable.toString(),
+                "-Dfile.encoding=UTF-8",
+                "-cp",
+                getAbsoluteClasspath(),
+                ItemSocketIntegrationTest.class.getName(),
+                tempDir.toAbsolutePath().toString()
+        );
+
+        // Chuyển thư mục làm việc sang thư mục tạm
+        processBuilder.directory(tempDir.toFile());
+
+        // Gộp thông báo lỗi và kết quả vào cùng một file log
+        processBuilder.redirectErrorStream(true);
+        processBuilder.redirectOutput(logFile.toFile());
+
+        Process process = processBuilder.start();
+
+        try {
+            // Không cho phép tiến trình kiểm thử chạy vô thời hạn
+            boolean completed = process.waitFor(120, TimeUnit.SECONDS);
+            assertTrue(completed, "Item Socket Integration Test timed out");
+
+            // Đọc kết quả kiểm thử từ tiến trình con
+            String output = Files.readString(logFile, StandardCharsets.UTF_8);
+
+            // Exit code 0 nghĩa là tiến trình kết thúc thành công
+            assertEquals(0, process.exitValue(), "Item Socket Integration Test failed:\n" + output);
+
+            // Kiểm tra sản phẩm được lưu trong thư mục tạm
+            assertTrue(
+                    Files.isRegularFile(
+                            tempDir.resolve(
+                                    "auction-server/data/products.json"
+                            )
+                    ),
+                    "Product data was not saved in the temporary directory"
+            );
+        }
+        finally {
+            // Dừng tiến trình nếu kiểm thử chưa kết thúc
+            if(process.isAlive()) {
+                process.destroyForcibly();
+                process.waitFor(10, TimeUnit.SECONDS);
+            }
+        }
+    }
+
+    // Chuyển các đường dẫn thư viện thành đường dẫn tuyệt đối
+    private static String getAbsoluteClasspath() {
+
+        // Ưu tiên classpath do Maven Surefire cung cấp
+        String classpath = System.getProperty("surefire.test.class.path");
+
+        // Sử dụng classpath hiện tại nếu không chạy bằng Maven
+        if(classpath == null || classpath.isBlank()) {
+            classpath = System.getProperty("java.class.path");
+        }
+        String[] entries = classpath.split(Pattern.quote(File.pathSeparator), -1);
+
+        // Chuyển từng đường dẫn thành đường dẫn tuyệt đối
+        for(int i = 0; i < entries.length; i++) {
+            entries[i] = Path.of(entries[i]).toAbsolutePath().normalize().toString();
+        }
+
+        return String.join(File.pathSeparator, entries);
+    }
+
+    // Điểm bắt đầu của tiến trình Java kiểm thử riêng
+    public static void main(String[] args) throws Exception {
+        // Đảm bảo chỉ chạy trong thư mục thử nghiệm được truyền vào
+        if(args.length != 1 || !Path.of("").toRealPath().equals(Path.of(args[0]).toRealPath())) {
+            throw new IllegalStateException("Invalid integration test working directory");
+        }
+        ItemSocketIntegrationTest test = new ItemSocketIntegrationTest();
+        try {
+            // Khởi tạo Server và dữ liệu thử nghiệm
+            test.setUp();
+
+            // Thực hiện toàn bộ luồng kiểm thử vật phẩm
+            test.testItemSocketWorkflow();
+
+            System.out.println("Item Socket Integration Test passed");
+        }
+        finally {
+            // Luôn dừng Server kể cả khi kiểm thử thất bại
+            test.tearDown();
+        }
+    }
+
+
     // Khởi tạo dữ liệu và Server trước khi chạy test
-    @BeforeEach
     void setUp() throws Exception {
         UserRepositoryImpl users = new UserRepositoryImpl();
         AuthServiceImpl auth = new AuthServiceImpl(users, new SessionServiceImpl(users));
@@ -75,7 +185,6 @@ class ItemSocketIntegrationTest {
     }
 
     // Dừng Server sau khi kiểm thử kết thúc
-    @AfterEach
     void tearDown() {
         if (server != null) {
             server.stop();
@@ -83,7 +192,6 @@ class ItemSocketIntegrationTest {
     }
 
     // Kiểm thử toàn bộ luồng quản lý và xét duyệt vật phẩm
-    @Test
     void testItemSocketWorkflow() throws Exception {
         // Tạo hai kết nối Socket riêng cho Seller và Admin
         try (
@@ -320,14 +428,13 @@ class ItemSocketIntegrationTest {
                     Map.of("enabled", true),
                     sellerToken
             );
-
-            assertEquals("ERROR", forbidden.get("status").getAsString());
+            assertEquals("UNAUTHORIZED", forbidden.get("status").getAsString());
             assertEquals("Admin permission required", forbidden.get("message").getAsString());
 
-            /// TEST 17: Không có token thì không được xem vật phẩm
+            /// TEST 17: Không có token thì không được xem vật phẩm.
             JsonObject invalidToken = seller.send(ActionType.GET_MY_ITEMS, null, null);
 
-            assertEquals("ERROR", invalidToken.get("status").getAsString());
+            assertEquals("UNAUTHORIZED", invalidToken.get("status").getAsString());
             assertEquals("Invalid token", invalidToken.get("message").getAsString());
 
             /// TEST 18: Admin bật lại chế độ xét duyệt
@@ -339,6 +446,130 @@ class ItemSocketIntegrationTest {
             ).getAsJsonObject("data");
 
             assertTrue(restored.get("enabled").getAsBoolean());
+
+            /// TEST 19: Dữ liệu vật phẩm không hợp lệ vẫn phải trả ERROR
+            JsonObject invalidItem = seller.send(
+                    ActionType.CREATE_ITEM,
+                    Map.of(
+                            "type", "ELECTRONICS",
+                            "name", "Invalid Laptop",
+                            "description", "Invalid starting price",
+                            "startingPrice", -1000000.0,
+                            "condition", "GOOD",
+                            "imageUrl", "",
+                            "extraFields", Map.of(
+                                    "brand", "Dell",
+                                    "warrantyMonths", "12"
+                            )
+                    ),
+                    sellerToken
+            );
+            assertEquals("ERROR", invalidItem.get("status").getAsString());
+
+
+            /// TEST 20: Kiểm tra lịch sử đấu giá khi vật phẩm đã có phiên đấu giá
+
+            // Xác định thời gian bắt đầu và kết thúc phiên đấu giá
+            LocalDateTime startTime = LocalDateTime.now().plusMinutes(10).withNano(0);
+            LocalDateTime endTime = startTime.plusHours(1);
+
+            // Seller tạo phiên đấu giá cho Electronics đã được Admin duyệt
+            JsonObject createdAuction = sendOk(
+                    seller,
+                    ActionType.CREATE_AUCTION,
+                    Map.of(
+                            "itemId", electronicsId,
+                            "title", "Laptop Auction Test",
+                            "description", "Integration test auction",
+                            "startTime", startTime.format(
+                                    DateTimeFormatter.ISO_LOCAL_DATE_TIME
+                            ),
+                            "endTime", endTime.format(
+                                    DateTimeFormatter.ISO_LOCAL_DATE_TIME
+                            ),
+                            "antiSnipingWindowSeconds", 30,
+                            "antiSnipingExtensionSeconds", 30
+                    ),
+                    sellerToken
+            ).getAsJsonObject("data");
+
+            // Lấy ID của phiên đấu giá vừa tạo
+            String auctionId = createdAuction.get("id").getAsString();
+            assertFalse(auctionId.isBlank());
+
+            // Kiểm tra vật phẩm trong Response tạo phiên đấu giá
+            JsonObject auctionItem = createdAuction.getAsJsonObject("item");
+
+            assertNotNull(auctionItem);
+            assertEquals(electronicsId, auctionItem.get("id").getAsString());
+
+            // Seller lấy lịch sử đấu giá của vật phẩm
+            JsonArray auctionHistory = sendOk(
+                    seller,
+                    ActionType.GET_ITEM_AUCTION_HISTORY,
+                    Map.of("itemId", electronicsId),
+                    sellerToken
+            ).getAsJsonArray("data");
+
+            // Lịch sử phải chứa đúng một phiên đấu giá
+            assertEquals(1, auctionHistory.size());
+
+            JsonObject historyAuction = auctionHistory.get(0).getAsJsonObject();
+
+            // Kiểm tra thông tin phiên đấu giá
+            assertEquals(auctionId, historyAuction.get("id").getAsString());
+            assertEquals("Laptop Auction Test", historyAuction.get("title").getAsString());
+
+            // Lấy thông tin vật phẩm bên trong phiên đấu giá
+            JsonObject historyItem = historyAuction.getAsJsonObject("item");
+
+            assertNotNull(historyItem);
+
+            // Kiểm tra thông tin cơ bản của vật phẩm
+            assertEquals(electronicsId, historyItem.get("id").getAsString());
+            assertEquals("Laptop Test", historyItem.get("name").getAsString());
+            assertEquals("ELECTRONICS", historyItem.get("type").getAsString());
+            assertEquals("Integration test item", historyItem.get("description").getAsString());
+            assertEquals(1000000.0, historyItem.get("startingPrice").getAsDouble(), 0.0001);
+
+            // Kiểm tra các thuộc tính mà Mapper cũ còn thiếu
+            assertEquals("GOOD", historyItem.get("condition").getAsString());
+            assertEquals("https://example.com/item-test.png", historyItem.get("imageUrl").getAsString());
+            assertEquals("APPROVED", historyItem.get("approvalStatus").getAsString());
+
+            // Thời điểm tạo vật phẩm phải tồn tại và không bị thay đổi
+            assertNotNull(historyItem.get("createdAt"));
+            assertFalse(historyItem.get("createdAt").isJsonNull());
+            assertFalse(historyItem.get("createdAt").getAsString().isBlank());
+            assertEquals(electronics.get("createdAt"), historyItem.get("createdAt"));
+
+            // Kiểm tra thông tin riêng của Electronics
+            JsonObject historyExtraFields = historyItem.getAsJsonObject("extraFields");
+            assertNotNull(historyExtraFields);
+            assertEquals("Dell", historyExtraFields.get("brand").getAsString());
+            assertEquals(12, historyExtraFields.get("warrantyMonths").getAsInt());
+
+            // Kiểm tra thông tin người bán của vật phẩm
+            JsonObject historySeller = historyItem.getAsJsonObject("seller");
+            assertNotNull(historySeller);
+            assertEquals(sellerUsername, historySeller.get("username").getAsString());
+
+            // Không được thay đổi ID của chủ sở hữu vật phẩm
+            assertEquals(electronics.getAsJsonObject("seller").get("id"), historySeller.get("id"));
+
+            // Kiểm tra hai Response sử dụng cùng dữ liệu vật phẩm
+            assertEquals(auctionItem, historyItem);
+
+            // Admin cũng có quyền xem lịch sử đấu giá của vật phẩm
+            JsonArray adminHistory = sendOk(
+                    admin,
+                    ActionType.GET_ITEM_AUCTION_HISTORY,
+                    Map.of("itemId", electronicsId),
+                    adminToken
+            ).getAsJsonArray("data");
+
+            assertEquals(1, adminHistory.size());
+            assertEquals(auctionId, adminHistory.get(0).getAsJsonObject().get("id").getAsString());
         }
     }
 
@@ -347,13 +578,7 @@ class ItemSocketIntegrationTest {
         JsonObject response = sendOk(
                 client,
                 ActionType.LOGIN,
-                Map.of(
-                        "username", username,
-                        "password", PASSWORD
-                ),
-                null
-        );
-
+                Map.of("username", username, "password", PASSWORD), null);
         String token = response.getAsJsonObject("data").get("token").getAsString();
         assertFalse(token.isBlank());
 
@@ -368,24 +593,16 @@ class ItemSocketIntegrationTest {
             String name,
             Map<String, Object> extraFields
     ) throws Exception {
-
         Map<String, Object> data = Map.of(
                 "type", type,
                 "name", name,
                 "description", "Integration test item",
                 "startingPrice", 1000000.0,
                 "condition", "GOOD",
-                "imageUrl", "",
+                "imageUrl", "https://example.com/item-test.png",
                 "extraFields", extraFields
         );
-
-        JsonObject result = sendOk(
-                client,
-                ActionType.CREATE_ITEM,
-                data,
-                token
-        ).getAsJsonObject("data");
-
+        JsonObject result = sendOk(client, ActionType.CREATE_ITEM, data, token).getAsJsonObject("data");
         assertFalse(result.get("id").getAsString().isBlank());
 
         return result;

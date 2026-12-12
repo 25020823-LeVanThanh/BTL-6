@@ -346,19 +346,38 @@ Việc P4 đã đóng thêm, không nằm trong bảng cũ:
 
 ---
 
+
 ### Người 2 — Catalog / Item
 
 **Protocol**
-- [ ] Đủ §4.2 — đóng G5
-- [ ] `CreateItemRequestDTO` / `ItemIdRequestDTO` là `ValidatableDTO`
+- [x] Đủ §4.2 — đóng G5
+- [x] `CreateItemRequestDTO` / `ItemIdRequestDTO` là `ValidatableDTO`
 
 **Domain**
-- [ ] `ItemFactory` · `Art.medium` · `Product.setId` · create → `PENDING`
-- [ ] Handler item + approval; `extraFields` 1–1 bảng §4.2
+- [x] `ItemFactory` · `Art.medium` · `Product.setId` · create → `PENDING` khi bật xét duyệt
+- [x] Handler item + approval; `extraFields` 1–1 bảng §4.2
+- [x] Gắn đầy đủ 8 Action của Người 2 vào `RequestRouter`
+- [x] Admin duyệt, từ chối và bật/tắt chế độ xét duyệt vật phẩm
+- [x] Kiểm tra quyền người dùng và trạng thái hoạt động của tài khoản
+- [x] Chuẩn hóa phản hồi `UNAUTHORIZED` cho lỗi bảo mật của các Action vật phẩm
+- [x] Kiểm tra quyền Admin tại `AdminProductController`
+- [x] Khởi tạo các danh mục mặc định khi Server khởi động
+- [x] Sử dụng chung `ItemMapper` khi chuyển đổi vật phẩm và dữ liệu phiên đấu giá
+- [x] Unit Test và Integration Socket Test cho các chức năng quản lý vật phẩm
+- [x] Integration Socket Test chạy mặc định với dữ liệu thử nghiệm được cách ly
+- [x] Kiểm thử lịch sử đấu giá khi vật phẩm đã có phiên đấu giá
 
-**Done:** Tạo item theo type; admin duyệt; UI extraFields khớp.
+**Lưu ý thiết kế**
+- `itemApprovalEnabled` được lưu trong RAM bằng `volatile boolean`.
+- Bật xét duyệt: `ProductStatus.PENDING` + `ItemApprovalStatus.PENDING`.
+- Tắt xét duyệt: `ProductStatus.ACTIVE` + `ItemApprovalStatus.APPROVED`.
+- Sau khi khởi động lại Server, chế độ xét duyệt mặc định được bật.
+- Không bổ sung Repository lưu cài đặt xét duyệt; giữ nguyên phạm vi phân công Người 1.
 
----
+**Done:** Đã kiểm thử thành công luồng tạo item theo type, admin duyệt và truy xuất lịch sử đấu giá qua Socket.
+
+**Chờ tích hợp:** Xác nhận UI extraFields và khả năng biên dịch toàn bộ Client sau khi xử lý các lỗi Wallet/TransactionDTO.
+
 
 ### Người 3 — Engine + anti-sniping
 
