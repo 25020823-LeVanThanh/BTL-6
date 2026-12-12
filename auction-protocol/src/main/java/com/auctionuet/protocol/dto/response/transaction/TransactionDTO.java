@@ -9,12 +9,13 @@ public class TransactionDTO {
     private TransactionType type;
     private LocalDateTime timestamp;
     private String usernameSnapshot;
+    private String description;
 
     public TransactionDTO() {
     }
 
     public TransactionDTO(String id, String userId, String auctionId, double amount,
-                          TransactionType type, LocalDateTime timestamp, String usernameSnapshot) {
+                          TransactionType type, LocalDateTime timestamp, String usernameSnapshot, String description) {
         this.id = id;
         this.userId = userId;
         this.auctionId = auctionId;
@@ -22,6 +23,7 @@ public class TransactionDTO {
         this.type = type;
         this.timestamp = timestamp;
         this.usernameSnapshot = usernameSnapshot;
+        this.description = description;
     }
 
     public String getId() {
@@ -72,6 +74,10 @@ public class TransactionDTO {
         this.timestamp = timestamp;
     }
 
+    public LocalDateTime getCreatedAt() { return timestamp; }
+
+    public void setCreatedAt(LocalDateTime createdAt) { this.timestamp = createdAt; }
+
     public String getUsernameSnapshot() {
         return usernameSnapshot;
     }
@@ -79,4 +85,6 @@ public class TransactionDTO {
     public void setUsernameSnapshot(String usernameSnapshot) {
         this.usernameSnapshot = usernameSnapshot;
     }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 }
