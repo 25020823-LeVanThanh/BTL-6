@@ -1,6 +1,6 @@
 /**
- * Observer đẩy sự kiện đấu giá qua socket tới các client đã SUBSCRIBE phiên đó.
- * Hiện mới xử lý AUCTION_EXTENDED (gia hạn anti-sniping); BID_UPDATE, AUCTION_ENDED làm sau.
+ * Observer đẩy sự kiện đấu giá qua socket tới client đã SUBSCRIBE phiên đó:
+ * BID_UPDATE, AUCTION_EXTENDED, AUCTION_STARTED, AUCTION_ENDED, AUCTION_CANCELED.
  */
 package com.auctionuet.server.event;
 
