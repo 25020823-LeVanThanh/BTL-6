@@ -1,0 +1,465 @@
+/* VAI TRÒ FILE:
+- Kiểm thử tích hợp các chức năng quản lý vật phẩm qua Socket TCP.
+- Kiểm tra sự kết nối giữa RequestRouter, ItemHandler, Service và Repository.
+- Sử dụng tài khoản Seller và Admin thử nghiệm.
+- Chỉ chạy với môi trường dữ liệu riêng.
+ */
+
+package com.auctionuet.server.network.server;
+
+import com.auctionuet.protocol.ActionType;
+import com.auctionuet.protocol.Request;
+
+import com.auctionuet.server.model.Role;
+import com.auctionuet.server.model.Product;
+import com.auctionuet.server.model.ProductStatus;
+import com.auctionuet.server.model.Electronics;
+import com.auctionuet.server.model.Art;
+import com.auctionuet.server.model.Vehicle;
+import com.auctionuet.server.repository.impl.UserRepositoryImpl;
+import com.auctionuet.server.repository.impl.ProductRepositoryImpl;
+import com.auctionuet.server.service.impl.AuthServiceImpl;
+import com.auctionuet.server.service.impl.SessionServiceImpl;
+import com.auctionuet.protocol.enums.ItemApprovalStatus;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+// Chỉ chạy khi chủ động bật kiểm thử tích hợp
+@EnabledIfSystemProperty(
+        named = "item.socket.integration",
+        matches = "true"
+)
+class ItemSocketIntegrationTest {
+    private AuctionServer server;
+    private ProductRepositoryImpl productRepository;
+    private String sellerUsername;
+    private String adminUsername;
+    private static final String PASSWORD = "secret-pass";
+
+    // Khởi tạo dữ liệu và Server trước khi chạy test
+    @BeforeEach
+    void setUp() throws Exception {
+        UserRepositoryImpl users = new UserRepositoryImpl();
+        AuthServiceImpl auth = new AuthServiceImpl(users, new SessionServiceImpl(users));
+
+        // Sinh tên tài khoản riêng để tránh trùng dữ liệu
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        sellerUsername = "p2-seller-" + suffix;
+        adminUsername = "p2-admin-" + suffix;
+
+        // Tạo tài khoản người bán
+        auth.register(sellerUsername, PASSWORD, "Seller Test", sellerUsername + "@example.com", Role.SELLER);
+        // Tạo tài khoản Admin
+        auth.register(adminUsername, PASSWORD, "Admin Test", adminUsername + "@example.com", Role.ADMIN);
+
+        productRepository = new ProductRepositoryImpl();
+        // Cổng 0 để hệ điều hành tự chọn cổng khả dụng
+        server = AuctionServer.open(0);
+        server.start();
+    }
+
+    // Dừng Server sau khi kiểm thử kết thúc
+    @AfterEach
+    void tearDown() {
+        if (server != null) {
+            server.stop();
+        }
+    }
+
+    // Kiểm thử toàn bộ luồng quản lý và xét duyệt vật phẩm
+    @Test
+    void testItemSocketWorkflow() throws Exception {
+        // Tạo hai kết nối Socket riêng cho Seller và Admin
+        try (
+                TestClient seller = new TestClient(server.getPort());
+                TestClient admin = new TestClient(server.getPort())
+        ) {
+            String sellerToken = login(seller, sellerUsername);
+            String adminToken = login(admin, adminUsername);
+
+            /// TEST 1: Bật chế độ xét duyệt vật phẩm
+            JsonObject enabled = sendOk(
+                    admin,
+                    ActionType.UPDATE_ITEM_APPROVAL_SETTINGS,
+                    Map.of("enabled", true),
+                    adminToken
+            ).getAsJsonObject("data");
+            assertTrue(enabled.get("enabled").getAsBoolean());
+
+            /// TEST 2: Kiểm tra cài đặt xét duyệt
+            JsonObject settings = sendOk(
+                    admin,
+                    ActionType.GET_ITEM_APPROVAL_SETTINGS,
+                    null,
+                    adminToken
+            ).getAsJsonObject("data");
+            assertTrue(settings.get("enabled").getAsBoolean());
+
+            /// TEST 3: Tạo vật phẩm Electronics
+            JsonObject electronics = createItem(
+                    seller,
+                    sellerToken,
+                    "ELECTRONICS",
+                    "Laptop Test",
+                    Map.of(
+                            "brand", "Dell",
+                            "warrantyMonths", "12"
+                    )
+            );
+
+            String electronicsId = electronics.get("id").getAsString();
+
+            assertEquals("ELECTRONICS", electronics.get("type").getAsString());
+            assertEquals("PENDING", electronics.get("approvalStatus").getAsString());
+            assertEquals("Dell", electronics.getAsJsonObject("extraFields").get("brand").getAsString());
+            assertEquals(12, electronics.getAsJsonObject("extraFields").get("warrantyMonths").getAsInt());
+
+            /// TEST 4: Tạo vật phẩm Art
+            JsonObject art = createItem(
+                    seller,
+                    sellerToken,
+                    "ART",
+                    "Painting Test",
+                    Map.of(
+                            "artist", "Test Artist",
+                            "yearCreated", "2020",
+                            "medium", "Oil painting"
+                    )
+            );
+            String artId = art.get("id").getAsString();
+            assertEquals("ART", art.get("type").getAsString());
+            assertEquals("PENDING", art.get("approvalStatus").getAsString());
+            assertEquals("Oil painting", art.getAsJsonObject("extraFields").get("medium").getAsString());
+
+            /// TEST 5: Tạo vật phẩm Vehicle
+            JsonObject vehicle = createItem(
+                    seller,
+                    sellerToken,
+                    "VEHICLE",
+                    "Vehicle Test",
+                    Map.of(
+                            "brand", "Toyota",
+                            "manufactureYear", "2021",
+                            "odo", "1250.75"
+                    )
+            );
+            String vehicleId = vehicle.get("id").getAsString();
+
+            assertEquals("VEHICLE", vehicle.get("type").getAsString());
+            assertEquals("PENDING", vehicle.get("approvalStatus").getAsString());
+            assertEquals(1250.75, vehicle.getAsJsonObject("extraFields").get("odo").getAsDouble(), 0.0001);
+
+            /// TEST 6: Kiểm tra Repository đã lưu đủ ba loại vật phẩm
+            Product savedElectronics = productRepository.findById(electronicsId).orElseThrow();
+            Product savedArt = productRepository.findById(artId).orElseThrow();
+            Product savedVehicle = productRepository.findById(vehicleId).orElseThrow();
+
+            assertInstanceOf(Electronics.class, savedElectronics.getItem());
+            assertInstanceOf(Art.class, savedArt.getItem());
+            assertInstanceOf(Vehicle.class, savedVehicle.getItem());
+            assertEquals(sellerUsername, savedElectronics.getSeller().getAccount().getUsername());
+
+            /// TEST 7: Seller lấy danh sách vật phẩm của mình
+            JsonArray myItems = sendOk(seller, ActionType.GET_MY_ITEMS, null, sellerToken).getAsJsonArray("data");
+
+            assertEquals(3, myItems.size());
+
+            assertTrue(containsItem(myItems, electronicsId));
+            assertTrue(containsItem(myItems, artId));
+            assertTrue(containsItem(myItems, vehicleId));
+
+            /// TEST 8: Vật phẩm mới chưa có lịch sử đấu giá
+            JsonArray history = sendOk(
+                    seller,
+                    ActionType.GET_ITEM_AUCTION_HISTORY,
+                    Map.of("itemId", electronicsId),
+                    sellerToken
+            ).getAsJsonArray("data");
+
+            assertEquals(0, history.size());
+
+            /// TEST 9: Admin lấy danh sách vật phẩm chờ duyệt
+            JsonArray pendingItems = sendOk(
+                    admin,
+                    ActionType.GET_ITEMS_FOR_APPROVAL,
+                    null,
+                    adminToken
+            ).getAsJsonArray("data");
+
+            assertTrue(containsItem(pendingItems, electronicsId));
+            assertTrue(containsItem(pendingItems, artId));
+            assertTrue(containsItem(pendingItems, vehicleId));
+
+            /// TEST 10: Admin duyệt Electronics
+            JsonObject approved = sendOk(
+                    admin,
+                    ActionType.UPDATE_ITEM_APPROVAL_STATUS,
+                    Map.of(
+                            "itemId", electronicsId,
+                            "status", "APPROVED"
+                    ),
+                    adminToken
+            ).getAsJsonObject("data");
+
+            assertEquals("APPROVED", approved.get("approvalStatus").getAsString());
+
+            // Kiểm tra trạng thái thực tế trong Repository
+            Product approvedProduct = productRepository.findById(electronicsId).orElseThrow();
+
+            assertEquals(ProductStatus.ACTIVE, approvedProduct.getStatus());
+            assertEquals(ItemApprovalStatus.APPROVED, approvedProduct.getApprovalStatus());
+
+            /// TEST 11: Admin từ chối Art
+            JsonObject rejected = sendOk(
+                    admin,
+                    ActionType.UPDATE_ITEM_APPROVAL_STATUS,
+                    Map.of(
+                            "itemId", artId,
+                            "status", "REJECTED"
+                    ),
+                    adminToken
+            ).getAsJsonObject("data");
+
+            assertEquals("REJECTED", rejected.get("approvalStatus").getAsString());
+
+            Product rejectedProduct = productRepository.findById(artId).orElseThrow();
+
+            assertEquals(ProductStatus.CANCELLED, rejectedProduct.getStatus());
+            assertEquals(ItemApprovalStatus.REJECTED, rejectedProduct.getApprovalStatus());
+
+            /// TEST 12: Danh sách chờ duyệt phải được cập nhật
+            JsonArray remainingPending = sendOk(
+                    admin,
+                    ActionType.GET_ITEMS_FOR_APPROVAL,
+                    null,
+                    adminToken
+            ).getAsJsonArray("data");
+
+            assertFalse(containsItem(remainingPending, electronicsId));
+            assertFalse(containsItem(remainingPending, artId));
+            assertTrue(containsItem(remainingPending, vehicleId));
+
+            /// TEST 13: Seller xóa Vehicle đang chờ duyệt
+            sendOk(
+                    seller,
+                    ActionType.DELETE_ITEM,
+                    Map.of("itemId", vehicleId),
+                    sellerToken
+            );
+
+            // Kiểm tra vật phẩm đã bị xóa khỏi Repository
+            assertTrue(productRepository.findById(vehicleId).isEmpty());
+
+            JsonArray updatedItems = sendOk(
+                    seller,
+                    ActionType.GET_MY_ITEMS,
+                    null,
+                    sellerToken
+            ).getAsJsonArray("data");
+
+            assertEquals(2, updatedItems.size());
+            assertFalse(containsItem(updatedItems, vehicleId));
+
+            /// TEST 14: Admin tắt chế độ xét duyệt
+            JsonObject disabled = sendOk(
+                    admin,
+                    ActionType.UPDATE_ITEM_APPROVAL_SETTINGS,
+                    Map.of("enabled", false),
+                    adminToken
+            ).getAsJsonObject("data");
+
+            assertFalse(disabled.get("enabled").getAsBoolean());
+
+            JsonObject disabledSettings = sendOk(
+                    admin,
+                    ActionType.GET_ITEM_APPROVAL_SETTINGS,
+                    null,
+                    adminToken
+            ).getAsJsonObject("data");
+
+            assertFalse(disabledSettings.get("enabled").getAsBoolean());
+
+            /// TEST 15: Vật phẩm mới được duyệt tự động
+            JsonObject autoApproved = createItem(
+                    seller,
+                    sellerToken,
+                    "ELECTRONICS",
+                    "Auto Approved Laptop",
+                    Map.of(
+                            "brand", "HP",
+                            "warrantyMonths", "6"
+                    )
+            );
+
+            assertEquals("APPROVED", autoApproved.get("approvalStatus").getAsString());
+
+            String autoApprovedId = autoApproved.get("id").getAsString();
+            Product autoApprovedProduct = productRepository.findById(autoApprovedId).orElseThrow();
+            assertEquals(ProductStatus.ACTIVE, autoApprovedProduct.getStatus());
+            assertEquals(ItemApprovalStatus.APPROVED, autoApprovedProduct.getApprovalStatus());
+
+            /// TEST 16: Seller không được thay đổi cài đặt Admin
+            JsonObject forbidden = seller.send(
+                    ActionType.UPDATE_ITEM_APPROVAL_SETTINGS,
+                    Map.of("enabled", true),
+                    sellerToken
+            );
+
+            assertEquals("ERROR", forbidden.get("status").getAsString());
+            assertEquals("Admin permission required", forbidden.get("message").getAsString());
+
+            /// TEST 17: Không có token thì không được xem vật phẩm
+            JsonObject invalidToken = seller.send(ActionType.GET_MY_ITEMS, null, null);
+
+            assertEquals("ERROR", invalidToken.get("status").getAsString());
+            assertEquals("Invalid token", invalidToken.get("message").getAsString());
+
+            /// TEST 18: Admin bật lại chế độ xét duyệt
+            JsonObject restored = sendOk(
+                    admin,
+                    ActionType.UPDATE_ITEM_APPROVAL_SETTINGS,
+                    Map.of("enabled", true),
+                    adminToken
+            ).getAsJsonObject("data");
+
+            assertTrue(restored.get("enabled").getAsBoolean());
+        }
+    }
+
+    // Đăng nhập và lấy token từ Response
+    private String login(TestClient client, String username) throws Exception {
+        JsonObject response = sendOk(
+                client,
+                ActionType.LOGIN,
+                Map.of(
+                        "username", username,
+                        "password", PASSWORD
+                ),
+                null
+        );
+
+        String token = response.getAsJsonObject("data").get("token").getAsString();
+        assertFalse(token.isBlank());
+
+        return token;
+    }
+
+    // Tạo Request đăng vật phẩm mới
+    private JsonObject createItem(
+            TestClient client,
+            String token,
+            String type,
+            String name,
+            Map<String, Object> extraFields
+    ) throws Exception {
+
+        Map<String, Object> data = Map.of(
+                "type", type,
+                "name", name,
+                "description", "Integration test item",
+                "startingPrice", 1000000.0,
+                "condition", "GOOD",
+                "imageUrl", "",
+                "extraFields", extraFields
+        );
+
+        JsonObject result = sendOk(
+                client,
+                ActionType.CREATE_ITEM,
+                data,
+                token
+        ).getAsJsonObject("data");
+
+        assertFalse(result.get("id").getAsString().isBlank());
+
+        return result;
+    }
+
+    // Kiểm tra danh sách JSON có chứa vật phẩm theo ID không
+    private boolean containsItem(JsonArray items, String itemId) {
+        for (JsonElement element : items) {
+            JsonObject item = element.getAsJsonObject();
+            if (itemId.equals(item.get("id").getAsString())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Gửi Request và kiểm tra Response thành công
+    private JsonObject sendOk(
+            TestClient client,
+            ActionType action,
+            Map<String, Object> data,
+            String token
+    ) throws Exception {
+        JsonObject response = client.send(action, data, token);
+        assertEquals("OK", response.get("status").getAsString(), action + ": " + response);
+
+        return response;
+    }
+
+    // Lớp hỗ trợ đóng vai Client gửi Request qua Socket
+    private static class TestClient implements AutoCloseable {
+        private final Socket socket;
+        private final PrintWriter out;
+        private final BufferedReader in;
+
+        public TestClient(int port) throws Exception {
+            socket = new Socket("127.0.0.1", port);
+            // Không chờ Response vô thời hạn
+            socket.setSoTimeout(5000);
+            out = new PrintWriter(
+                    new OutputStreamWriter(
+                            socket.getOutputStream(),
+                            StandardCharsets.UTF_8
+                    ),
+                    true
+            );
+            in = new BufferedReader(
+                    new InputStreamReader(
+                            socket.getInputStream(),
+                            StandardCharsets.UTF_8
+                    )
+            );
+        }
+
+        // Chuyển Request thành JSON và gửi tới Server
+        public JsonObject send(ActionType action, Map<String, Object> data, String token) throws Exception {
+            Request request = new Request(action, data, token);
+            out.println(request.toJson());
+
+            // Đọc một dòng Response từ Server
+            String line = in.readLine();
+            assertNotNull(line, "Server không trả Response");
+            assertFalse(line.isBlank());
+            JsonObject response = JsonParser.parseString(line).getAsJsonObject();
+            assertEquals("RESPONSE", response.get("type").getAsString());
+
+            return response;
+        }
+
+        // Đóng kết nối khi kết thúc khối try-with-resources
+        @Override
+        public void close() throws Exception {
+            socket.close();
+        }
+    }
+}

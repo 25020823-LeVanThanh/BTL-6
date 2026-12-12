@@ -30,6 +30,15 @@ import com.auctionuet.server.service.impl.UserServiceImpl;
 import com.auctionuet.server.service.impl.WalletServiceImpl;
 import com.auctionuet.server.repository.ProductRepository;
 import com.auctionuet.server.repository.impl.ProductRepositoryImpl;
+import com.auctionuet.server.repository.CategoryRepository;
+import com.auctionuet.server.repository.impl.CategoryRepositoryImpl;
+import com.auctionuet.server.network.handler.ItemHandler;
+
+import com.auctionuet.server.service.CategoryService;
+import com.auctionuet.server.service.ProductService;
+
+import com.auctionuet.server.service.impl.CategoryServiceImpl;
+import com.auctionuet.server.service.impl.ProductServiceImpl;
 
 
 import java.time.LocalDateTime;
@@ -63,14 +72,28 @@ public final class SocketRuntime {
 
         LateAuctionService lateAuction = new LateAuctionService();
         BidService bids = new BidServiceImpl(wallet, lateAuction, publisher, bidRepo);
-        AuctionService auctions = new AuctionServiceImpl(
-                bids, wallet, publisher, auctionRepository, bidRepo);
+        AuctionService auctions = new AuctionServiceImpl(bids, wallet, publisher, auctionRepository, bidRepo);
         lateAuction.delegate = auctions;
 
         BidSubscribeSupport bidSubscribe = new BidSubscribeSupport(auctionSubscriptions);
         ProductRepository products = new ProductRepositoryImpl();
+        CategoryRepository categories = new CategoryRepositoryImpl();
+        CategoryService categoryService = new CategoryServiceImpl(categories, products);
+        ProductService productService = new ProductServiceImpl(products, auctionRepository);
+        categoryService.initializeDefaultCategories();
+
+        // Khởi tạo Handler xử lý các yêu cầu về vật phẩm
+        ItemHandler itemHandler = new ItemHandler(
+                sessions,
+                permissions,
+                categoryService,
+                productService,
+                auctions
+        );
+
         hub.setAuctionSubscriptions(auctionSubscriptions);
         loadAuctions(auctionRepository);
+
 
         return new RequestRouter(
                 hub,
@@ -84,7 +107,9 @@ public final class SocketRuntime {
                 products,
                 bids,
                 bidSubscribe,
-                wallet);
+                wallet,
+                itemHandler);
+
     }
 
     private static void loadAuctions(AuctionRepository auctionRepository) {
