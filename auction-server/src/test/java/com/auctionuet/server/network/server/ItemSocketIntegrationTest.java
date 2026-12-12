@@ -39,6 +39,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -463,6 +465,111 @@ class ItemSocketIntegrationTest {
                     sellerToken
             );
             assertEquals("ERROR", invalidItem.get("status").getAsString());
+
+
+            /// TEST 20: Kiểm tra lịch sử đấu giá khi vật phẩm đã có phiên đấu giá
+
+            // Xác định thời gian bắt đầu và kết thúc phiên đấu giá
+            LocalDateTime startTime = LocalDateTime.now().plusMinutes(10).withNano(0);
+            LocalDateTime endTime = startTime.plusHours(1);
+
+            // Seller tạo phiên đấu giá cho Electronics đã được Admin duyệt
+            JsonObject createdAuction = sendOk(
+                    seller,
+                    ActionType.CREATE_AUCTION,
+                    Map.of(
+                            "itemId", electronicsId,
+                            "title", "Laptop Auction Test",
+                            "description", "Integration test auction",
+                            "startTime", startTime.format(
+                                    DateTimeFormatter.ISO_LOCAL_DATE_TIME
+                            ),
+                            "endTime", endTime.format(
+                                    DateTimeFormatter.ISO_LOCAL_DATE_TIME
+                            ),
+                            "antiSnipingWindowSeconds", 30,
+                            "antiSnipingExtensionSeconds", 30
+                    ),
+                    sellerToken
+            ).getAsJsonObject("data");
+
+            // Lấy ID của phiên đấu giá vừa tạo
+            String auctionId = createdAuction.get("id").getAsString();
+            assertFalse(auctionId.isBlank());
+
+            // Kiểm tra vật phẩm trong Response tạo phiên đấu giá
+            JsonObject auctionItem = createdAuction.getAsJsonObject("item");
+
+            assertNotNull(auctionItem);
+            assertEquals(electronicsId, auctionItem.get("id").getAsString());
+
+            // Seller lấy lịch sử đấu giá của vật phẩm
+            JsonArray auctionHistory = sendOk(
+                    seller,
+                    ActionType.GET_ITEM_AUCTION_HISTORY,
+                    Map.of("itemId", electronicsId),
+                    sellerToken
+            ).getAsJsonArray("data");
+
+            // Lịch sử phải chứa đúng một phiên đấu giá
+            assertEquals(1, auctionHistory.size());
+
+            JsonObject historyAuction = auctionHistory.get(0).getAsJsonObject();
+
+            // Kiểm tra thông tin phiên đấu giá
+            assertEquals(auctionId, historyAuction.get("id").getAsString());
+            assertEquals("Laptop Auction Test", historyAuction.get("title").getAsString());
+
+            // Lấy thông tin vật phẩm bên trong phiên đấu giá
+            JsonObject historyItem = historyAuction.getAsJsonObject("item");
+
+            assertNotNull(historyItem);
+
+            // Kiểm tra thông tin cơ bản của vật phẩm
+            assertEquals(electronicsId, historyItem.get("id").getAsString());
+            assertEquals("Laptop Test", historyItem.get("name").getAsString());
+            assertEquals("ELECTRONICS", historyItem.get("type").getAsString());
+            assertEquals("Integration test item", historyItem.get("description").getAsString());
+            assertEquals(1000000.0, historyItem.get("startingPrice").getAsDouble(), 0.0001);
+
+            // Kiểm tra các thuộc tính mà Mapper cũ còn thiếu
+            assertEquals("GOOD", historyItem.get("condition").getAsString());
+            assertEquals("https://example.com/item-test.png", historyItem.get("imageUrl").getAsString());
+            assertEquals("APPROVED", historyItem.get("approvalStatus").getAsString());
+
+            // Thời điểm tạo vật phẩm phải tồn tại và không bị thay đổi
+            assertNotNull(historyItem.get("createdAt"));
+            assertFalse(historyItem.get("createdAt").isJsonNull());
+            assertFalse(historyItem.get("createdAt").getAsString().isBlank());
+            assertEquals(electronics.get("createdAt"), historyItem.get("createdAt"));
+
+            // Kiểm tra thông tin riêng của Electronics
+            JsonObject historyExtraFields = historyItem.getAsJsonObject("extraFields");
+            assertNotNull(historyExtraFields);
+            assertEquals("Dell", historyExtraFields.get("brand").getAsString());
+            assertEquals(12, historyExtraFields.get("warrantyMonths").getAsInt());
+
+            // Kiểm tra thông tin người bán của vật phẩm
+            JsonObject historySeller = historyItem.getAsJsonObject("seller");
+            assertNotNull(historySeller);
+            assertEquals(sellerUsername, historySeller.get("username").getAsString());
+
+            // Không được thay đổi ID của chủ sở hữu vật phẩm
+            assertEquals(electronics.getAsJsonObject("seller").get("id"), historySeller.get("id"));
+
+            // Kiểm tra hai Response sử dụng cùng dữ liệu vật phẩm
+            assertEquals(auctionItem, historyItem);
+
+            // Admin cũng có quyền xem lịch sử đấu giá của vật phẩm
+            JsonArray adminHistory = sendOk(
+                    admin,
+                    ActionType.GET_ITEM_AUCTION_HISTORY,
+                    Map.of("itemId", electronicsId),
+                    adminToken
+            ).getAsJsonArray("data");
+
+            assertEquals(1, adminHistory.size());
+            assertEquals(auctionId, adminHistory.get(0).getAsJsonObject().get("id").getAsString());
         }
     }
 
@@ -471,13 +578,7 @@ class ItemSocketIntegrationTest {
         JsonObject response = sendOk(
                 client,
                 ActionType.LOGIN,
-                Map.of(
-                        "username", username,
-                        "password", PASSWORD
-                ),
-                null
-        );
-
+                Map.of("username", username, "password", PASSWORD), null);
         String token = response.getAsJsonObject("data").get("token").getAsString();
         assertFalse(token.isBlank());
 
@@ -492,24 +593,16 @@ class ItemSocketIntegrationTest {
             String name,
             Map<String, Object> extraFields
     ) throws Exception {
-
         Map<String, Object> data = Map.of(
                 "type", type,
                 "name", name,
                 "description", "Integration test item",
                 "startingPrice", 1000000.0,
                 "condition", "GOOD",
-                "imageUrl", "",
+                "imageUrl", "https://example.com/item-test.png",
                 "extraFields", extraFields
         );
-
-        JsonObject result = sendOk(
-                client,
-                ActionType.CREATE_ITEM,
-                data,
-                token
-        ).getAsJsonObject("data");
-
+        JsonObject result = sendOk(client, ActionType.CREATE_ITEM, data, token).getAsJsonObject("data");
         assertFalse(result.get("id").getAsString().isBlank());
 
         return result;
