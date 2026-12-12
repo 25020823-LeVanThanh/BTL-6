@@ -359,13 +359,13 @@ Khi đóng GAP: sửa hàng tương ứng thành `DONE` hoặc xóa khỏi bản
 ### Người 3 — Engine + anti-sniping
 
 **Protocol**
-- [ ] Đủ §4.3 — đóng G6, G8
-- [ ] `PushEvents` nested auction/bid đủ getter bảng §4.3
+- [x] Đủ §4.3 — đóng G6, G8
+- [x] `PushEvents` nested auction/bid đủ getter bảng §4.3
 
 **Domain**
-- [ ] Extend `endTime` → publish `AUCTION_EXTENDED` + `AuctionExtendedPush`
-- [ ] Observer → `BID_UPDATE` / `AUCTION_STARTED` / `ENDED` / `CANCELED`
-- [ ] Handler `CREATE_AUCTION` (2 field anti-sniping), `PLACE_BID`, `SUBSCRIBE`, payment, auto-bid
+- [x] Extend `endTime` → publish `AUCTION_EXTENDED` + `AuctionExtendedPush`
+- [x] Observer → `BID_UPDATE` / `AUCTION_STARTED` / `ENDED` / `CANCELED`
+- [x] Handler `CREATE_AUCTION` (2 field anti-sniping), `PLACE_BID`, `SUBSCRIBE`, payment, auto-bid
 
 **Done:** Bid cuối cửa sổ → client subscribed nhận `AUCTION_EXTENDED`; realtime không chỉ console.
 
