@@ -135,7 +135,28 @@ public final class RequestRouter {
                     : Response.error(failure.getMessage());
         } catch (IllegalArgumentException | IllegalStateException e) {
             return Response.error(e.getMessage());
-        } catch (RuntimeException e) {
+        }
+        catch (SecurityException e) {
+            String message = e.getMessage();
+            // Xử lý lỗi xác thực và phân quyền của các chức năng vật phẩm
+            return switch (request.getAction()) {
+                case CREATE_ITEM,
+                     GET_MY_ITEMS,
+                     DELETE_ITEM,
+                     GET_ITEM_AUCTION_HISTORY,
+                     GET_ITEMS_FOR_APPROVAL,
+                     UPDATE_ITEM_APPROVAL_STATUS,
+                     GET_ITEM_APPROVAL_SETTINGS,
+                     UPDATE_ITEM_APPROVAL_SETTINGS ->
+                        Response.unauthorized(
+                                message != null && !message.isBlank()
+                                        ? message : "Access denied");
+
+                // Giữ nguyên cách xử lý lỗi của các chức năng khác
+                default -> Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
+            };
+        }
+        catch (RuntimeException e) {
             String message = e.getMessage();
             return Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
         }
