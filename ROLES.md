@@ -88,8 +88,9 @@ Giữ kiến trúc **Client–Server + JavaFX** theo đề. Mỗi người chỉ
 | `auction-client/.../ui/view/AdminFinancialController.java` + `fxml/AdminFinancialView.fxml` | Kiểm toán tài chính |
 | `auction-client/.../ui/view/AdminSystemMonitorController.java` + `fxml/AdminSystemMonitorView.fxml` | Giám sát hệ thống |
 | `auction-client/.../network/*` | Kết nối socket phía client |
-| `auction-client/.../util/MockDataUtil.java` | Fake data để test UI khi backend chưa xong |
 | `README.md` | Hướng dẫn cài đặt / chạy |
+
+UI gọi socket thật qua `network/`. Không dùng `MockDataUtil`.
 
 ## File dùng chung (thống nhất nhóm trước khi sửa)
 

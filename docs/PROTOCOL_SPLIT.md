@@ -187,7 +187,7 @@ Kiểu ghi: `field: Type` · method client cần liệt kê rõ. Mọi request D
 
 #### Việc Người 4 (client) phải sửa cho khớp Người 1
 
-- [ ] `AuthClient.register`: đổi sang `RegisterRequestDTO` (không nhồi `fullName`/`email`/`role` vào `LoginRequestDTO`).
+- [x] `AuthClient.register`: đổi sang `RegisterRequestDTO` (không nhồi `fullName`/`email`/`role` vào `LoginRequestDTO`).
 
 #### Checklist grep Người 1
 
@@ -306,20 +306,24 @@ Người 4 UI (`CreateItemController`) gửi đúng key bảng trên. Người 2
 
 ---
 
-## 5. Bảng GAP hiện tại (phải đóng — cập nhật khi xong)
+## 5. Bảng GAP (cập nhật theo code hiện tại)
 
-| # | Triệu chứng | Owner sửa | Việc cụ thể |
-|---|-------------|-----------|-------------|
-| G1 | `TransactionDTO` thiếu `getDescription` / `getCreatedAt` | **P1** | Thêm field + getter/setter; map từ model/JSON |
-| G2 | `AuthClient.register` dùng `LoginRequestDTO` + setter không có | **P4** (+ P1 đủ `RegisterRequestDTO`) | Client đổi `RegisterRequestDTO`; P1 đảm bảo class + `ValidatableDTO` |
-| G3 | `LoginRequestDTO` / `UpdateProfileRequestDTO` / `AmountRequestDTO` chưa `implements ValidatableDTO` | **P1** | Impl + `validate()` |
-| G4 | Thiếu file: `LoginResponseDTO`, `WalletResponseDTO` | **P1** | Tạo đúng field §4.1 |
-| G5 | Thiếu file: `ItemDTO`, `CreateItemRequestDTO`, `ItemIdRequestDTO` | **P2** | Tạo đúng §4.2 |
-| G6 | Thiếu file: `AuctionDTO`, `BidDTO`, `AutoBidConfigDTO`, 2×`AuctionIdRequestDTO`, `PlaceBidRequestDTO`, `SetAutoBidRequestDTO` | **P3** | Tạo đúng §4.3 |
-| G7 | `UserDTO` thiếu ctor 3-arg dùng trong test | **P1** | Thêm `(id, username, role)` |
-| G8 | `PushEvents.BidUpdatePush` import `BidDTO` khi file chưa có | **P3** | Tạo `BidDTO` trước / cùng PR push |
+| # | Trạng thái | Owner | Việc còn lại |
+|---|------------|-------|----------------|
+| G1 | OPEN | **P1** | `TransactionDTO` vẫn thiếu `getDescription` / `getCreatedAt`. Client giữ nguyên lời gọi. Người 1 thêm getter sau. |
+| G2 | DONE | **P4** | `AuthClient.register` dùng `RegisterRequestDTO`. |
+| G3 | DONE | **P1** | `LoginRequestDTO`, `UpdateProfileRequestDTO`, `AmountRequestDTO` đã `implements ValidatableDTO`. |
+| G4 | PARTIAL | **P1** | Đã có `LoginResponseDTO` và `WalletResponseDTO`. Ví chưa có `getTotalBalance()`. Client giữ lời gọi đó. |
+| G5 | DONE | **P2** | Đã có `ItemDTO`, `CreateItemRequestDTO`, `ItemIdRequestDTO`. |
+| G6 | DONE | **P3** | Đã có `AuctionDTO`, `BidDTO`, `AutoBidConfigDTO`, hai `AuctionIdRequestDTO`, `PlaceBidRequestDTO`, `SetAutoBidRequestDTO`. |
+| G7 | OPEN | **P1** | `UserDTO` chưa có ctor 3-arg `(id, username, role)`. Test client giữ lời gọi đó. |
+| G8 | DONE | **P3** | `BidDTO` đã có; `PushEvents.BidUpdatePush` import được. |
 
-Khi đóng GAP: sửa hàng tương ứng thành `DONE` hoặc xóa khỏi bảng.
+Việc P4 đã đóng thêm, không nằm trong bảng cũ:
+
+- Không tạo `MockDataUtil`. `ROLES.md` không còn giao file đó.
+- `ServerApp` và `AuctionServer.main` cùng boot Spring. Socket 3307 (`SocketLifecycle`) và `AuctionTimerTask` dùng chung bean. Test envelope vẫn gọi `AuctionServer.open(port)` với graph riêng, không đụng timer.
+- `GET_FINANCIAL_SUMMARY`: số khả dụng = tổng `wallet.balance`; đóng băng = tổng `depositAmount` của cọc `WalletService.hasHold` trên phiên `OPEN`/`RUNNING`; phạt = tổng giao dịch `FORFEIT` / `PENALTY` / `AUCTION_DEPOSIT_FORFEIT`. Ba số không còn hằng `0`. Ví hiện chưa ghi loại phạt nên doanh thu phạt = 0 cho đến khi có dòng đó.
 
 ---
 
@@ -342,30 +346,49 @@ Khi đóng GAP: sửa hàng tương ứng thành `DONE` hoặc xóa khỏi bản
 
 ---
 
+
 ### Người 2 — Catalog / Item
 
 **Protocol**
-- [ ] Đủ §4.2 — đóng G5
-- [ ] `CreateItemRequestDTO` / `ItemIdRequestDTO` là `ValidatableDTO`
+- [x] Đủ §4.2 — đóng G5
+- [x] `CreateItemRequestDTO` / `ItemIdRequestDTO` là `ValidatableDTO`
 
 **Domain**
-- [ ] `ItemFactory` · `Art.medium` · `Product.setId` · create → `PENDING`
-- [ ] Handler item + approval; `extraFields` 1–1 bảng §4.2
+- [x] `ItemFactory` · `Art.medium` · `Product.setId` · create → `PENDING` khi bật xét duyệt
+- [x] Handler item + approval; `extraFields` 1–1 bảng §4.2
+- [x] Gắn đầy đủ 8 Action của Người 2 vào `RequestRouter`
+- [x] Admin duyệt, từ chối và bật/tắt chế độ xét duyệt vật phẩm
+- [x] Kiểm tra quyền người dùng và trạng thái hoạt động của tài khoản
+- [x] Chuẩn hóa phản hồi `UNAUTHORIZED` cho lỗi bảo mật của các Action vật phẩm
+- [x] Kiểm tra quyền Admin tại `AdminProductController`
+- [x] Khởi tạo các danh mục mặc định khi Server khởi động
+- [x] Sử dụng chung `ItemMapper` khi chuyển đổi vật phẩm và dữ liệu phiên đấu giá
+- [x] Unit Test và Integration Socket Test cho các chức năng quản lý vật phẩm
+- [x] Integration Socket Test chạy mặc định với dữ liệu thử nghiệm được cách ly
+- [x] Kiểm thử lịch sử đấu giá khi vật phẩm đã có phiên đấu giá
 
-**Done:** Tạo item theo type; admin duyệt; UI extraFields khớp.
+**Lưu ý thiết kế**
+- `itemApprovalEnabled` được lưu trong RAM bằng `volatile boolean`.
+- Bật xét duyệt: `ProductStatus.PENDING` + `ItemApprovalStatus.PENDING`.
+- Tắt xét duyệt: `ProductStatus.ACTIVE` + `ItemApprovalStatus.APPROVED`.
+- Sau khi khởi động lại Server, chế độ xét duyệt mặc định được bật.
+- Không bổ sung Repository lưu cài đặt xét duyệt; giữ nguyên phạm vi phân công Người 1.
 
----
+**Done:** Đã kiểm thử thành công luồng tạo item theo type, admin duyệt và truy xuất lịch sử đấu giá qua Socket.
+
+**Chờ tích hợp:** Xác nhận UI extraFields và khả năng biên dịch toàn bộ Client sau khi xử lý các lỗi Wallet/TransactionDTO.
+
 
 ### Người 3 — Engine + anti-sniping
 
 **Protocol**
-- [ ] Đủ §4.3 — đóng G6, G8
-- [ ] `PushEvents` nested auction/bid đủ getter bảng §4.3
+- [x] Đủ §4.3 — đóng G6, G8
+- [x] `PushEvents` nested auction/bid đủ getter bảng §4.3
 
 **Domain**
-- [ ] Extend `endTime` → publish `AUCTION_EXTENDED` + `AuctionExtendedPush`
-- [ ] Observer → `BID_UPDATE` / `AUCTION_STARTED` / `ENDED` / `CANCELED`
-- [ ] Handler `CREATE_AUCTION` (2 field anti-sniping), `PLACE_BID`, `SUBSCRIBE`, payment, auto-bid
+- [x] Extend `endTime` → publish `AUCTION_EXTENDED` + `AuctionExtendedPush`
+- [x] Observer → `BID_UPDATE` / `AUCTION_STARTED` / `ENDED` / `CANCELED`
+- [x] Handler `CREATE_AUCTION` (2 field anti-sniping), `PLACE_BID`, `SUBSCRIBE`, payment, auto-bid
 
 **Done:** Bid cuối cửa sổ → client subscribed nhận `AUCTION_EXTENDED`; realtime không chỉ console.
 
@@ -374,15 +397,18 @@ Khi đóng GAP: sửa hàng tương ứng thành `DONE` hoặc xóa khỏi bản
 ### Người 4 — Envelope / Admin / đóng gói / client khớp protocol
 
 **Protocol**
-- [ ] Envelope §1 giữ ổn định
-- [ ] Admin DTO §4.4
-- [ ] Đóng G2 (`AuthClient.register` → `RegisterRequestDTO`)
+- [x] Envelope §1 giữ ổn định
+- [x] Admin DTO §4.4
+- [x] Đóng G2 (`AuthClient.register` → `RegisterRequestDTO`)
 
 **Domain**
-- [ ] `AuctionServer` · `ClientHandler` · `RequestRouter`
-- [ ] README + CI + smoke test envelope
+- [x] `AuctionServer` · `ClientHandler` · `RequestRouter`
+- [x] Một entry: `ServerApp` mở socket và timer trên cùng bean
+- [x] `GET_FINANCIAL_SUMMARY` tính available / frozen / penalty
+- [x] README + CI + smoke test envelope
+- [x] Bỏ `MockDataUtil`
 
-**Done:** Client connect `:3307`; không còn gọi method không tồn tại trên DTO shared.
+**Done:** Client connect `:3307`. G1, G4 (`getTotalBalance`) và G7 để người 1 thêm DTO; client không đổi lời gọi.
 
 ---
 
@@ -416,7 +442,8 @@ P1: TransactionDTO(+description, createdAt) · LoginResponseDTO(+mustChangePassw
 P2: ItemDTO · CreateItemRequestDTO · ItemIdRequestDTO · extraFields keys khóa · ItemFactory
 P3: AuctionDTO (đủ field client) · BidDTO · AutoBidConfigDTO · PlaceBid/SetAutoBid/AuctionId*
     · PushEvents auction · AUCTION_EXTENDED
-P4: Envelope ổn · AuthClient.register → RegisterRequestDTO · router + README + CI
+P4: Envelope ổn · AuthClient.register → RegisterRequestDTO · một entry ServerApp (socket+timer)
+    · financial summary tính từ ví/cọc/phạt · không MockDataUtil
 Cấm: doc dùng "…" ; cấm client gọi getter chưa có trong §4
 ```
 

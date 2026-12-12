@@ -4,10 +4,20 @@
 
 package com.auctionuet.server.model;            // Xác định lớp Electronics thuộc package com.auctionuet.server.model
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class Electronics extends Item {
     private String brand;
     private int warrantyMonths;
-    public Electronics (String name, String description, String brand, int warrantyMonths) {
+
+    @JsonCreator       // Annotation dùng để chỉ định constructor hoặc phương thức tạo đối tượng mà Jackson có thể sử dụng khi đọc JSON
+    public Electronics (                        // Chỉ định constructor để Jackson khôi phục đối tượng từ JSON
+            // @JsonProperty giúp Jackson xác định thuộc tính nào trong JSON tương ứng với tham số nào trong constructor
+            @JsonProperty("name") String name,
+            @JsonProperty("description") String description,
+            @JsonProperty("brand") String brand,
+            @JsonProperty("warrantyMonths") int warrantyMonths) {
         super(name, description);               // Gọi constructor của lớp cha Item để khởi tạo name và description
         setBrand(brand);                        // Kiểm tra và gán thương hiệu cho thiết bị
         setWarrantyMonths(warrantyMonths);      // Thời gian bảo hành
