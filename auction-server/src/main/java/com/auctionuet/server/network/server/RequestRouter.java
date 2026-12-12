@@ -1,65 +1,61 @@
 // Điều phối theo ActionType: chọn handler/nghiệp vụ và trả Response.
 package com.auctionuet.server.network.server;
 
-import com.auctionuet.protocol.Request;
-import com.auctionuet.protocol.Response;
-import com.auctionuet.protocol.dto.request.admin.AdminCancelAuctionRequestDTO;
-import com.auctionuet.protocol.dto.request.admin.GetAllUsersRequestDTO;
-import com.auctionuet.protocol.dto.request.admin.GetGlobalTransactionsRequestDTO;
-import com.auctionuet.protocol.dto.request.admin.UpdateUserStatusRequestDTO;
-import com.auctionuet.protocol.dto.response.admin.AdminUserDTO;
-import com.auctionuet.protocol.dto.response.admin.FinancialSummaryDTO;
-import com.auctionuet.protocol.enums.AccountStatus;
-import com.auctionuet.protocol.enums.UserRole;
 import com.auctionuet.server.manager.AuctionManager;
 import com.auctionuet.server.model.Account;
 import com.auctionuet.server.model.Auction;
+import com.auctionuet.server.model.Bid;
 import com.auctionuet.server.model.BidTransaction;
 import com.auctionuet.server.model.Role;
 import com.auctionuet.server.model.Session;
 import com.auctionuet.server.model.User;
-import com.auctionuet.server.repository.AuctionRepository;
+import com.auctionuet.server.model.Product;
+import com.auctionuet.server.model.AutoBidConfig;
+import com.auctionuet.server.model.LiveAuction;
 import com.auctionuet.server.service.AuctionService;
 import com.auctionuet.server.service.AuthService;
+import com.auctionuet.server.service.BidService;
 import com.auctionuet.server.service.PermissionService;
 import com.auctionuet.server.service.SessionService;
 import com.auctionuet.server.service.TransactionService;
 import com.auctionuet.server.service.UserService;
-import com.auctionuet.protocol.dto.request.bid.PlaceBidRequestDTO;
-import com.auctionuet.protocol.dto.response.bid.BidDTO;
-import com.auctionuet.protocol.dto.response.user.UserDTO;
-import com.auctionuet.protocol.enums.BidType;
+import com.auctionuet.server.service.WalletService;
 import com.auctionuet.server.exception.AuctionClosedException;
 import com.auctionuet.server.exception.InvalidBidException;
-import com.auctionuet.server.model.Bid;
-import com.auctionuet.server.service.BidService;
-import com.auctionuet.protocol.dto.request.bid.AuctionIdRequestDTO;
-import com.auctionuet.protocol.dto.request.auction.CreateAuctionRequestDTO;
-import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
-import com.auctionuet.protocol.enums.AuctionStatus;
-import com.auctionuet.server.model.Product;
+import com.auctionuet.server.repository.AuctionRepository;
 import com.auctionuet.server.repository.ProductRepository;
-import com.auctionuet.server.service.WalletService;
-import com.auctionuet.protocol.dto.request.bid.SetAutoBidRequestDTO;
-import com.auctionuet.protocol.dto.response.bid.AutoBidConfigDTO;
-import com.auctionuet.protocol.enums.AutoBidStatus;
-import com.auctionuet.server.model.AutoBidConfig;
-import com.auctionuet.server.model.LiveAuction;
-import com.auctionuet.protocol.dto.response.item.ItemDTO;
-import com.auctionuet.protocol.enums.ItemType;
-import com.auctionuet.server.model.Item;
-import com.auctionuet.server.model.Art;
-import com.auctionuet.server.model.Electronics;
-import com.auctionuet.server.model.Vehicle;
 import com.auctionuet.server.network.handler.ItemHandler;
+import com.auctionuet.server.mapper.ItemMapper;
+
+import com.auctionuet.protocol.dto.request.auction.CreateAuctionRequestDTO;
+import com.auctionuet.protocol.dto.request.admin.AdminCancelAuctionRequestDTO;
+import com.auctionuet.protocol.dto.request.admin.GetAllUsersRequestDTO;
+import com.auctionuet.protocol.dto.request.admin.GetGlobalTransactionsRequestDTO;
+import com.auctionuet.protocol.dto.request.admin.UpdateUserStatusRequestDTO;
+import com.auctionuet.protocol.dto.request.bid.PlaceBidRequestDTO;
+import com.auctionuet.protocol.dto.request.bid.AuctionIdRequestDTO;
+import com.auctionuet.protocol.dto.request.bid.SetAutoBidRequestDTO;
+import com.auctionuet.protocol.dto.response.admin.AdminUserDTO;
+import com.auctionuet.protocol.dto.response.admin.FinancialSummaryDTO;
+import com.auctionuet.protocol.dto.response.bid.BidDTO;
+import com.auctionuet.protocol.dto.response.bid.AutoBidConfigDTO;
+import com.auctionuet.protocol.dto.response.user.UserDTO;
+import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
+import com.auctionuet.protocol.enums.BidType;
+import com.auctionuet.protocol.enums.AuctionStatus;
+import com.auctionuet.protocol.enums.AutoBidStatus;
+import com.auctionuet.protocol.enums.AccountStatus;
+import com.auctionuet.protocol.enums.UserRole;
+import com.auctionuet.protocol.Request;
+import com.auctionuet.protocol.Response;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.UUID;
 import java.util.List;
 import java.util.Map;
 
@@ -135,7 +131,28 @@ public final class RequestRouter {
                     : Response.error(failure.getMessage());
         } catch (IllegalArgumentException | IllegalStateException e) {
             return Response.error(e.getMessage());
-        } catch (RuntimeException e) {
+        }
+        catch (SecurityException e) {
+            String message = e.getMessage();
+            // Xử lý lỗi xác thực và phân quyền của các chức năng vật phẩm
+            return switch (request.getAction()) {
+                case CREATE_ITEM,
+                     GET_MY_ITEMS,
+                     DELETE_ITEM,
+                     GET_ITEM_AUCTION_HISTORY,
+                     GET_ITEMS_FOR_APPROVAL,
+                     UPDATE_ITEM_APPROVAL_STATUS,
+                     GET_ITEM_APPROVAL_SETTINGS,
+                     UPDATE_ITEM_APPROVAL_SETTINGS ->
+                        Response.unauthorized(
+                                message != null && !message.isBlank()
+                                        ? message : "Access denied");
+
+                // Giữ nguyên cách xử lý lỗi của các chức năng khác
+                default -> Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
+            };
+        }
+        catch (RuntimeException e) {
             String message = e.getMessage();
             return Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
         }
@@ -656,52 +673,9 @@ public final class RequestRouter {
             return;
         }
         products.findById(auction.getProductId()).ifPresent(product -> {
-            out.setItem(toItemDto(product, out.getSeller()));
+            out.setItem(ItemMapper.toDto(product));
         });
     }
-    private ItemDTO toItemDto(Product product, UserDTO sellerDto) {
-        ItemDTO dto = new ItemDTO();
-        dto.setId(product.getId());
-        dto.setStartingPrice(product.getStartingPrice() != null
-                ? product.getStartingPrice().doubleValue()
-                : 0);
-        dto.setSeller(sellerDto);
 
-        Item item = product.getItem();
-        if (item != null) {
-            dto.setName(item.getName());
-            dto.setDescription(item.getDescription());
-            dto.setType(mapItemType(item.getItemType()));
-            dto.setExtraFields(extraFieldsOf(item));
-        }
-        // condition / imageUrl / approvalStatus: model Product chưa có → để null
-        return dto;
-    }
-    private ItemType mapItemType(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return null;
-        }
-        return switch (raw.trim().toUpperCase()) {
-            case "ELECTRONICS" -> ItemType.ELECTRONICS;
-            case "ART" -> ItemType.ART;
-            case "VEHICLE" -> ItemType.VEHICLE;
-            default -> null;
-        };
-    }
-    private Map<String, Object> extraFieldsOf(Item item) {
-        Map<String, Object> map = new LinkedHashMap<>();
-        if (item instanceof Electronics e) {
-            map.put("brand", e.getBrand());
-            map.put("warrantyMonths", e.getWarrantyMonths());
-        } else if (item instanceof Art a) {
-            map.put("artist", a.getArtist());
-            map.put("yearCreated", a.getYearCreated());
-            map.put("medium", a.getMedium());
-        } else if (item instanceof Vehicle v) {
-            map.put("brand", v.getBrand());
-            map.put("manufactureYear", v.getManufactureYear());
-            map.put("odo", v.getOdo());
-        }
-        return map.isEmpty() ? null : map;
-    }
+
 }
