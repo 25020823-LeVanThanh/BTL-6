@@ -6,7 +6,8 @@ public class WalletResponseDTO {
     private String userId;
     private BigDecimal balance;        // Số dư khả dụng hiện tại
     private BigDecimal frozenBalance;  // Số tiền đang tạm khóa do đang đặt thầu (bid)
-    private String currency;           // VD: "VND"
+    private String currency;     // VD: "VND"
+    private String updatedAt;
 
 
     public WalletResponseDTO() {
@@ -19,6 +20,7 @@ public class WalletResponseDTO {
         this.balance = balance;
         this.frozenBalance = frozenBalance;
         this.currency = currency;
+        this.updatedAt = updatedAt;
 
     }
 
@@ -37,5 +39,23 @@ public class WalletResponseDTO {
 
     public String getCurrency() { return currency; }
     public void setCurrency(String currency) { this.currency = currency; }
+
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
+
+    public double getTotalBalance() {
+        double avail = (balance != null) ? balance.doubleValue() : 0.0;
+        double frozen = (frozenBalance != null) ? frozenBalance.doubleValue() : 0.0;
+        return avail + frozen;
+    }
+
+    // Phòng trường hợp Client gọi getAvailableBalance() / getLockedBalance() kiểu double
+    public double getAvailableBalance() {
+        return (balance != null) ? balance.doubleValue() : 0.0;
+    }
+
+    public double getLockedBalance() {
+        return (frozenBalance != null) ? frozenBalance.doubleValue() : 0.0;
+    }
 
 }
