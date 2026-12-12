@@ -51,6 +51,7 @@ import com.auctionuet.server.model.Item;
 import com.auctionuet.server.model.Art;
 import com.auctionuet.server.model.Electronics;
 import com.auctionuet.server.model.Vehicle;
+import com.auctionuet.server.network.handler.ItemHandler;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -65,8 +66,10 @@ import java.util.Map;
 /**
  * Đổi ActionType thành lời gọi service.
  * PING, LOGIN, LOGOUT, admin hệ thống, phiên đấu giá và đặt giá xử lý tại đây.
- * Catalog và ví trả ERROR cho đến khi handler của Người 1–2 được gắn.
+ * Catalog được xử lý thông qua ItemHandler.
+ * Các yêu cầu chưa được gắn handler sẽ trả ERROR.
  */
+
 @AllArgsConstructor
 @Component
 public final class RequestRouter {
@@ -82,6 +85,7 @@ public final class RequestRouter {
     private final BidService bidService;
     private final BidSubscribeSupport bidSubscribe;
     private final WalletService wallet;
+    private final ItemHandler itemHandler;
     public Response route(Request request, ClientHandler client) {
         if (request == null || request.getAction() == null) {
             return Response.error("Request không hợp lệ");
@@ -111,6 +115,17 @@ public final class RequestRouter {
                 case SET_AUTO_BID -> setAutoBid(request);
                 case CANCEL_AUTO_BID -> cancelAutoBid(request);
                 case CHECK_AUTO_BID -> checkAutoBid(request);
+                // Xử lý các yêu cầu quản lý vật phẩm
+                case CREATE_ITEM -> itemHandler.createItem(request);
+                case GET_MY_ITEMS -> itemHandler.getMyItems(request);
+                case DELETE_ITEM -> itemHandler.deleteItem(request);
+                case GET_ITEM_AUCTION_HISTORY -> itemHandler.getItemAuctionHistory(request, (auction, viewer) -> this.toAuctionDto(auction, viewer));    // Sử dụng Lambda để truyền phương thức chuyển đổi Auction thành AuctionDTO
+
+                // Xử lý các yêu cầu xét duyệt vật phẩm
+                case GET_ITEMS_FOR_APPROVAL -> itemHandler.getItemsForApproval(request);
+                case UPDATE_ITEM_APPROVAL_STATUS -> itemHandler.updateItemApprovalStatus(request);
+                case GET_ITEM_APPROVAL_SETTINGS -> itemHandler.getItemApprovalSettings(request);
+                case UPDATE_ITEM_APPROVAL_SETTINGS -> itemHandler.updateItemApprovalSettings(request);
 
                 default -> Response.error("Chưa gắn handler cho " + request.getAction().name());
             };
