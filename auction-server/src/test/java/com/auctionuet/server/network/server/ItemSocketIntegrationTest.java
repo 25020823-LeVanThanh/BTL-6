@@ -320,14 +320,13 @@ class ItemSocketIntegrationTest {
                     Map.of("enabled", true),
                     sellerToken
             );
-
-            assertEquals("ERROR", forbidden.get("status").getAsString());
+            assertEquals("UNAUTHORIZED", forbidden.get("status").getAsString());
             assertEquals("Admin permission required", forbidden.get("message").getAsString());
 
-            /// TEST 17: Không có token thì không được xem vật phẩm
+            /// TEST 17: Không có token thì không được xem vật phẩm.
             JsonObject invalidToken = seller.send(ActionType.GET_MY_ITEMS, null, null);
 
-            assertEquals("ERROR", invalidToken.get("status").getAsString());
+            assertEquals("UNAUTHORIZED", invalidToken.get("status").getAsString());
             assertEquals("Invalid token", invalidToken.get("message").getAsString());
 
             /// TEST 18: Admin bật lại chế độ xét duyệt
@@ -339,6 +338,25 @@ class ItemSocketIntegrationTest {
             ).getAsJsonObject("data");
 
             assertTrue(restored.get("enabled").getAsBoolean());
+
+            /// TEST 19: Dữ liệu vật phẩm không hợp lệ vẫn phải trả ERROR
+            JsonObject invalidItem = seller.send(
+                    ActionType.CREATE_ITEM,
+                    Map.of(
+                            "type", "ELECTRONICS",
+                            "name", "Invalid Laptop",
+                            "description", "Invalid starting price",
+                            "startingPrice", -1000000.0,
+                            "condition", "GOOD",
+                            "imageUrl", "",
+                            "extraFields", Map.of(
+                                    "brand", "Dell",
+                                    "warrantyMonths", "12"
+                            )
+                    ),
+                    sellerToken
+            );
+            assertEquals("ERROR", invalidItem.get("status").getAsString());
         }
     }
 
