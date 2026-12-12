@@ -7,9 +7,6 @@
 
 package com.auctionuet.server.network.server;
 
-import com.auctionuet.protocol.ActionType;
-import com.auctionuet.protocol.Request;
-
 import com.auctionuet.server.model.Role;
 import com.auctionuet.server.model.Product;
 import com.auctionuet.server.model.ProductStatus;
@@ -21,30 +18,31 @@ import com.auctionuet.server.repository.impl.ProductRepositoryImpl;
 import com.auctionuet.server.service.impl.AuthServiceImpl;
 import com.auctionuet.server.service.impl.SessionServiceImpl;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
+import com.auctionuet.protocol.ActionType;
+import com.auctionuet.protocol.Request;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
-import java.net.Socket;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+import java.net.Socket;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Chỉ chạy khi chủ động bật kiểm thử tích hợp
-@EnabledIfSystemProperty(
-        named = "item.socket.integration",
-        matches = "true"
-)
+// Kiểm thử tích hợp trong tiến trình và thư mục dữ liệu riêng
 class ItemSocketIntegrationTest {
     private AuctionServer server;
     private ProductRepositoryImpl productRepository;
@@ -52,8 +50,118 @@ class ItemSocketIntegrationTest {
     private String adminUsername;
     private static final String PASSWORD = "secret-pass";
 
+
+    // Chạy kiểm thử Socket trong một tiến trình Java riêng
+    @Test
+    void testItemSocketWorkflowInIsolatedProcess(@TempDir Path tempDir) throws Exception {
+        // Xác định đường dẫn chương trình Java đang sử dụng
+        String javaFileName;
+        if(File.separatorChar == '\\') {
+            javaFileName = "java.exe";
+        }
+        else {
+            javaFileName = "java";
+        }
+        Path javaExecutable = Path.of(System.getProperty("java.home"), "bin", javaFileName);
+        // Tạo thư mục dữ liệu riêng cho Server thử nghiệm
+        Files.createDirectories(tempDir.resolve("auction-server/data"));
+
+        // File lưu kết quả của tiến trình kiểm thử
+        Path logFile = tempDir.resolve("item-socket-test.log");
+
+        // Khởi tạo tiến trình Java riêng
+        ProcessBuilder processBuilder = new ProcessBuilder(
+                javaExecutable.toString(),
+                "-Dfile.encoding=UTF-8",
+                "-cp",
+                getAbsoluteClasspath(),
+                ItemSocketIntegrationTest.class.getName(),
+                tempDir.toAbsolutePath().toString()
+        );
+
+        // Chuyển thư mục làm việc sang thư mục tạm
+        processBuilder.directory(tempDir.toFile());
+
+        // Gộp thông báo lỗi và kết quả vào cùng một file log
+        processBuilder.redirectErrorStream(true);
+        processBuilder.redirectOutput(logFile.toFile());
+
+        Process process = processBuilder.start();
+
+        try {
+            // Không cho phép tiến trình kiểm thử chạy vô thời hạn
+            boolean completed = process.waitFor(120, TimeUnit.SECONDS);
+            assertTrue(completed, "Item Socket Integration Test timed out");
+
+            // Đọc kết quả kiểm thử từ tiến trình con
+            String output = Files.readString(logFile, StandardCharsets.UTF_8);
+
+            // Exit code 0 nghĩa là tiến trình kết thúc thành công
+            assertEquals(0, process.exitValue(), "Item Socket Integration Test failed:\n" + output);
+
+            // Kiểm tra sản phẩm được lưu trong thư mục tạm
+            assertTrue(
+                    Files.isRegularFile(
+                            tempDir.resolve(
+                                    "auction-server/data/products.json"
+                            )
+                    ),
+                    "Product data was not saved in the temporary directory"
+            );
+        }
+        finally {
+            // Dừng tiến trình nếu kiểm thử chưa kết thúc
+            if(process.isAlive()) {
+                process.destroyForcibly();
+                process.waitFor(10, TimeUnit.SECONDS);
+            }
+        }
+    }
+
+    // Chuyển các đường dẫn thư viện thành đường dẫn tuyệt đối
+    private static String getAbsoluteClasspath() {
+
+        // Ưu tiên classpath do Maven Surefire cung cấp
+        String classpath = System.getProperty("surefire.test.class.path");
+
+        // Sử dụng classpath hiện tại nếu không chạy bằng Maven
+        if(classpath == null || classpath.isBlank()) {
+            classpath = System.getProperty("java.class.path");
+        }
+        String[] entries = classpath.split(Pattern.quote(File.pathSeparator), -1);
+
+        // Chuyển từng đường dẫn thành đường dẫn tuyệt đối
+        for(int i = 0; i < entries.length; i++) {
+            entries[i] = Path.of(entries[i]).toAbsolutePath().normalize().toString();
+        }
+
+        return String.join(File.pathSeparator, entries);
+    }
+
+    // Điểm bắt đầu của tiến trình Java kiểm thử riêng
+    public static void main(String[] args) throws Exception {
+        // Đảm bảo chỉ chạy trong thư mục thử nghiệm được truyền vào
+        if(args.length != 1 || !Path.of("").toRealPath().equals(Path.of(args[0]).toRealPath())) {
+            throw new IllegalStateException("Invalid integration test working directory");
+        }
+        ItemSocketIntegrationTest test = new ItemSocketIntegrationTest();
+        try {
+            // Khởi tạo Server và dữ liệu thử nghiệm
+            test.setUp();
+
+            // Thực hiện toàn bộ luồng kiểm thử vật phẩm
+            test.testItemSocketWorkflow();
+
+            System.out.println("Item Socket Integration Test passed");
+        }
+        finally {
+            // Luôn dừng Server kể cả khi kiểm thử thất bại
+            test.tearDown();
+        }
+    }
+
+
     // Khởi tạo dữ liệu và Server trước khi chạy test
-    @BeforeEach
     void setUp() throws Exception {
         UserRepositoryImpl users = new UserRepositoryImpl();
         AuthServiceImpl auth = new AuthServiceImpl(users, new SessionServiceImpl(users));
@@ -75,7 +183,6 @@ class ItemSocketIntegrationTest {
     }
 
     // Dừng Server sau khi kiểm thử kết thúc
-    @AfterEach
     void tearDown() {
         if (server != null) {
             server.stop();
@@ -83,7 +190,6 @@ class ItemSocketIntegrationTest {
     }
 
     // Kiểm thử toàn bộ luồng quản lý và xét duyệt vật phẩm
-    @Test
     void testItemSocketWorkflow() throws Exception {
         // Tạo hai kết nối Socket riêng cho Seller và Admin
         try (
