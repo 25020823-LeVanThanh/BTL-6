@@ -3,16 +3,26 @@
  */
 
 package com.auctionuet.server.model;    // Xác định lớp Art thuộc package com.auctionuet.server.model
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Year;                  // Thư viện để xác định ngày giờ
 
 public class Art extends Item {
     private String artist;
     private int yearCreated;
     private String medium;
-    public Art(String name, String description, String artist, int yearCreated, String medium){
-        super(name, description);           // Gọi constructor của Item để khởi tạo name và description
-        setArtist(artist);                  // Tên nghệ sĩ của tác phẩm
-        setYearCreated(yearCreated);        // Năm tạo ra tác phẩm
+
+    // Tương tự constructor trong Electronics.java
+    @JsonCreator
+    public Art (
+            @JsonProperty("name") String name,
+            @JsonProperty("description") String description,
+            @JsonProperty("artist") String artist,
+            @JsonProperty("yearCreated") int yearCreated,
+            @JsonProperty("medium") String medium) {
+        super(name, description);
+        setArtist(artist);
+        setYearCreated(yearCreated);
         setMedium(medium);
     }
 
