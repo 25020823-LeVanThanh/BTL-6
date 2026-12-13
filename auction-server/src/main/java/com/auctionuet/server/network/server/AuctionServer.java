@@ -28,12 +28,6 @@ public final class AuctionServer {
         this.router = router;
     }
 
-    /** Graph tự new, dùng cho test envelope. Không có timer Spring. */
-    public static AuctionServer open(int port) throws IOException {
-        ConnectionHub hub = new ConnectionHub();
-        return new AuctionServer(new ServerSocket(port), hub, SocketRuntime.router(hub));
-    }
-
     /** Cùng hub và router với Spring. Không lập lịch tick; {@code AuctionTimerTask} giữ đồng hồ. */
     public static AuctionServer open(int port, ConnectionHub hub, RequestRouter router) throws IOException {
         return new AuctionServer(new ServerSocket(port), hub, router);

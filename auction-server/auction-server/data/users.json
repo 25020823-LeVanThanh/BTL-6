@@ -1,1 +1,17 @@
-[ ]
+[
+  {
+    "id": "U_25020823",
+    "fullName": "25020823",
+    "email": "25020823@uet.edu.vn",
+    "role": "ADMIN",
+    "account": {
+      "username": "25020823",
+      "passwordHash": "acdd8c48e4c8db21663c4072eb2da19fa6f8f70657f9c3c37063847cb6422e6c",
+      "active": true
+    },
+    "wallet": {
+      "walletId": "W_U_25020823",
+      "balance": 0.0
+    }
+  }
+]

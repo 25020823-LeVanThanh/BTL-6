@@ -3,19 +3,14 @@ package com.auctionuet.server;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
-import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Spring chỉ để ghép bean và chạy timer. Không mở HTTP.
- * Socket 3307 do {@code SocketLifecycle} mở trên cùng các bean đó.
- * Repo ghi JSON, không có entity JPA, nên không kéo DataSource.
+ * Spring ghép bean, timer và JPA. Không mở HTTP.
+ * Socket 3307 do {@code SocketLifecycle} mở.
+ * Hibernate ddl-auto update tạo bảng; repository nghiệp vụ ghi MySQL qua JPA.
  */
-@SpringBootApplication(exclude = {
-        DataSourceAutoConfiguration.class,
-        HibernateJpaAutoConfiguration.class
-})
+@SpringBootApplication
 @EnableScheduling
 public class ServerApp {
     public static void main(String[] args) {

@@ -3,6 +3,7 @@ package com.auctionuet.client.ui.view;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.client.network.ItemClient;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
@@ -10,6 +11,8 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ListCell;
+import javafx.util.StringConverter;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
@@ -58,6 +61,7 @@ public class CreateAuctionController {
     /** Tải vật phẩm, gắn preview theo lựa chọn và dựng bộ chọn giờ. */
     @FXML
     public void initialize() {
+        setupItemComboBox();
         renderEmptyItemPreview();
         loadMyItems();
 
@@ -71,6 +75,35 @@ public class CreateAuctionController {
         });
 
         setupTimeControls();
+    }
+
+    private void setupItemComboBox() {
+        StringConverter<ItemDTO> label = new StringConverter<>() {
+            @Override
+            public String toString(ItemDTO item) {
+                return ItemDtoLabels.auctionComboLabel(item);
+            }
+
+            @Override
+            public ItemDTO fromString(String text) {
+                return null;
+            }
+        };
+        itemComboBox.setConverter(label);
+        itemComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(ItemDTO item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : label.toString(item));
+            }
+        });
+        itemComboBox.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(ItemDTO item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : label.toString(item));
+            }
+        });
     }
 
     /** Spinner giờ/phút, radio mốc nhanh và listener tính lại thời lượng. */

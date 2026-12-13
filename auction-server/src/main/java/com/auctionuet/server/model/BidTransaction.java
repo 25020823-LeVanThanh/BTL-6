@@ -1,9 +1,19 @@
 //đại diện cho bản ghi giao dịch tài chính/nhật ký dòng tiền phát sinh từ lượt trả giá Bid
 
 package com.auctionuet.server.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "bid_transactions")
 public class BidTransaction{
+    @Id
+    @Column(nullable = false, length = 64)
     private String id;//Mã giao dịch
     private String bidId;//Liên kết tới Bid.id (giao dịch phát sinh từ bid nào; có thể null nếu chỉ nạp/hoàn)
     private String userId;//Ví của ai bị cộng/trừ

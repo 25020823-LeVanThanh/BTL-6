@@ -1,14 +1,23 @@
 /*  VAI TRÒ FILE:
 - Chia các sản phẩm thành các danh mục (Category) khác nhau để dễ quản lý
 - Giúp người dùng dễ dàng lọc ra danh mục sản phẩm mình cần (VD: Đồ điện tử, văn phòng phẩm, sách báo,...)
-- LƯU Ý: File chỉ mô tả và lưu thông tin danh mục trong Java. File chưa tạo bảng MySQL, lưu dữ liệu vào database hay tìm kiếm sản phẩm
+- LƯU Ý: Hibernate tạo bảng categories khi chạy server (ddl-auto: update).
  */
 
 package com.auctionuet.server.model;    // Package xác định lớp thuộc gói com.auctionnet.server.model
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "categories")
 public class Category {
     // KHỞI TẠO THUỘC TÍNH
     // Các thuộc tính khai báo private để đảm bảo tính đóng gói và được truy cập qua getter, setter.
+    @Id
+    @Column(nullable = false, length = 64)
     private String id;             // Mã danh mục (VD: "ABC-12345")
     // LƯU Ý: String là kiểu dữ liệu chuỗi, có thể nhận giá trị null.
     //        ID kiểu String không sử dụng phép so sánh số như <= 0.

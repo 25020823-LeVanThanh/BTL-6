@@ -41,7 +41,8 @@
 }
 
 /* --- 3. Ô NHẬP LIỆU --- */
-.text-field, .password-field, .text-area {
+.text-field, .password-field, .text-area, .text-area .content {
+    -fx-font-family: "DejaVu Sans";
     -fx-border-radius: 8;
     -fx-background-radius: 8;
     -fx-padding: 10;

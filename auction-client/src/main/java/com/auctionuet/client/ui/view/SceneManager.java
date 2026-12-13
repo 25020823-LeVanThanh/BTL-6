@@ -1,10 +1,10 @@
 package com.auctionuet.client.ui.view;
 
+import com.auctionuet.client.util.VietnameseInput;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import java.io.IOException;
 
 /**
  * Quản lý cửa sổ chính: nạp file FXML và thay nội dung Scene.
@@ -33,10 +33,11 @@ public class SceneManager {
     public void switchScene(String fxmlPath) {
         try {
             Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
-            
+
             if (primaryStage.getScene() == null) {
                 // Nếu chưa có Scene nào (lần đầu), tạo mới
                 Scene scene = new Scene(root);
+                VietnameseInput.watch(scene);
                 ThemeManager.getInstance().applyTheme(scene);
                 primaryStage.setScene(scene);
             } else {

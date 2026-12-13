@@ -1,5 +1,10 @@
 package com.auctionuet.server.model;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("BIDDER")
 public class Bidder extends User {
     private String shippingAddress;
 

@@ -1,8 +1,19 @@
 //đại diện cho lượt trả giá
 
 package com.auctionuet.server.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "bids")
 public class Bid{
+    @Id
+    @Column(nullable = false, length = 64)
     private String id;//mã lần đặt giá, giúp phân biệt các người tham gia, lưu JSON/ lịch sử, giúp tìm để debug/ test unit
     private String auctionId;//mã phiên đấu giá, được tạo ra để đáp ứng yêu cầu trong  BTL (3.1.3 + 3.1.4)
     private String bidderId;//ai đặt
