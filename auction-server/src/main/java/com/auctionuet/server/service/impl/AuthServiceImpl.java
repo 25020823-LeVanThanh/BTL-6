@@ -3,6 +3,9 @@ import com.auctionuet.server.model.Account;
 import com.auctionuet.server.model.Role;
 import com.auctionuet.server.model.Session;
 import com.auctionuet.server.model.User;
+import com.auctionuet.server.model.Admin;
+import com.auctionuet.server.model.Bidder;
+import com.auctionuet.server.model.Seller;
 import com.auctionuet.server.repository.UserRepository;
 import com.auctionuet.server.service.AuthService;
 import com.auctionuet.server.service.SessionService;
@@ -33,8 +36,11 @@ public class AuthServiceImpl implements AuthService {
 
         Account account = new Account(username.trim(), hashedPassword); // Tạo đối tượng Account chứa username và mật khẩu đã băm
         Role assignedRole = (role != null) ? role : Role.BIDDER; // Nếu không chọn quyền thì mặc định là người mua (BIDDER)
-        User newUser = new User(userId, fullName, email, assignedRole, account); // Tạo đối tượng User (tự động tạo kèm ví Wallet 0đ)
-
+        User newUser = switch (assignedRole) {
+            case SELLER -> new Seller(userId, fullName, email, account, null);
+            case ADMIN -> new Admin(userId, fullName, email, account);
+            case BIDDER -> new Bidder(userId, fullName, email, account, null);
+        };
         return userRepository.save(newUser); // Lưu người dùng mới xuống file users.json
     }
 
