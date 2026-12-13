@@ -9,6 +9,7 @@
 package com.auctionuet.server.service.impl;
 
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.auctionuet.server.model.Product;
 import com.auctionuet.server.service.ProductService;
@@ -20,20 +21,46 @@ import com.auctionuet.protocol.enums.ItemApprovalStatus;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.math.BigDecimal;
 import java.util.Optional;
+import java.util.prefs.BackingStoreException;
+import java.util.prefs.Preferences;
+import java.math.BigDecimal;
+
 
 @Service
 public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final AuctionRepository auctionRepository;
+    private static final String APPROVAL_KEY = "itemApprovalEnabled";
+    private final Preferences approvalPreferences;
+
     private volatile boolean itemApprovalEnabled = true;
     // Sử dụng volatile để đồng bộ hóa khả năng quan sát của các luồng, đảm bảo các luồng đều nhìn thấy giá trị mới cập nhật
 
     // Constructor
+    @Autowired
     public ProductServiceImpl(ProductRepository productRepository, AuctionRepository auctionRepository) {
+        this(
+                productRepository,
+                auctionRepository,
+                Preferences.userRoot().node(
+                        System.getProperty("auction.item.approval.preferences.node", "/com/auctionuet/btl6/item-approval")
+                )
+        );
+    }
+
+    // Constructor hỗ trợ truyền nơi lưu cài đặt riêng khi kiểm thử
+    ProductServiceImpl(ProductRepository productRepository, AuctionRepository auctionRepository, Preferences approvalPreferences) {
         this.productRepository = productRepository;
         this.auctionRepository = auctionRepository;
+        this.approvalPreferences = approvalPreferences;
+        try {
+            approvalPreferences.sync();
+            itemApprovalEnabled = approvalPreferences.getBoolean(APPROVAL_KEY, true);
+        }
+        catch (BackingStoreException e) {
+            throw new IllegalStateException("Cannot load item approval settings", e);
+        }
     }
 
     @Override
@@ -254,7 +281,25 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void setItemApprovalEnabled(boolean enabled) {
-        itemApprovalEnabled = enabled;
+    public synchronized void setItemApprovalEnabled(boolean enabled) {
+        boolean oldEnabled = itemApprovalEnabled;
+        try {
+            approvalPreferences.putBoolean(APPROVAL_KEY, enabled);
+            approvalPreferences.flush();
+            itemApprovalEnabled = enabled;
+        }
+        catch (BackingStoreException e) {
+            try {
+                approvalPreferences.putBoolean(APPROVAL_KEY, oldEnabled);
+                approvalPreferences.flush();
+            }
+            catch (BackingStoreException rollbackError) {
+                // Không thêm ngoại lệ nếu cả hai cùng là một đối tượng
+                if (e != rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+            }
+            throw new IllegalStateException("Cannot save item approval settings", e);
+        }
     }
 }
