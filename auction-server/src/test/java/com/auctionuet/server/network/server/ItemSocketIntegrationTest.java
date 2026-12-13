@@ -17,28 +17,37 @@ import com.auctionuet.server.repository.impl.UserRepositoryImpl;
 import com.auctionuet.server.repository.impl.ProductRepositoryImpl;
 import com.auctionuet.server.service.impl.AuthServiceImpl;
 import com.auctionuet.server.service.impl.SessionServiceImpl;
+
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import com.auctionuet.protocol.ActionType;
 import com.auctionuet.protocol.Request;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Test;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.File;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+
 import java.net.Socket;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
+import java.util.prefs.Preferences;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -53,53 +62,26 @@ class ItemSocketIntegrationTest {
     private static final String PASSWORD = "secret-pass";
 
 
+
     // Chạy kiểm thử Socket trong một tiến trình Java riêng
     @Test
     void testItemSocketWorkflowInIsolatedProcess(@TempDir Path tempDir) throws Exception {
-        // Xác định đường dẫn chương trình Java đang sử dụng
-        String javaFileName;
-        if(File.separatorChar == '\\') {
-            javaFileName = "java.exe";
-        }
-        else {
-            javaFileName = "java";
-        }
-        Path javaExecutable = Path.of(System.getProperty("java.home"), "bin", javaFileName);
         // Tạo thư mục dữ liệu riêng cho Server thử nghiệm
         Files.createDirectories(tempDir.resolve("auction-server/data"));
 
-        // File lưu kết quả của tiến trình kiểm thử
-        Path logFile = tempDir.resolve("item-socket-test.log");
-
-        // Khởi tạo tiến trình Java riêng
-        ProcessBuilder processBuilder = new ProcessBuilder(
-                javaExecutable.toString(),
-                "-Dfile.encoding=UTF-8",
-                "-cp",
-                getAbsoluteClasspath(),
-                ItemSocketIntegrationTest.class.getName(),
-                tempDir.toAbsolutePath().toString()
-        );
-
-        // Chuyển thư mục làm việc sang thư mục tạm
-        processBuilder.directory(tempDir.toFile());
-
-        // Gộp thông báo lỗi và kết quả vào cùng một file log
-        processBuilder.redirectErrorStream(true);
-        processBuilder.redirectOutput(logFile.toFile());
-
-        Process process = processBuilder.start();
+        // Tạo vùng lưu cài đặt riêng cho bài kiểm thử
+        String preferencesNode =
+                "/com/auctionuet/btl6/tests/" + UUID.randomUUID();
 
         try {
-            // Không cho phép tiến trình kiểm thử chạy vô thời hạn
-            boolean completed = process.waitFor(120, TimeUnit.SECONDS);
-            assertTrue(completed, "Item Socket Integration Test timed out");
+            // Tiến trình 1: Kiểm thử nghiệp vụ và tắt xét duyệt
+            runIsolatedProcess(tempDir, preferencesNode, "WORKFLOW");
 
-            // Đọc kết quả kiểm thử từ tiến trình con
-            String output = Files.readString(logFile, StandardCharsets.UTF_8);
+            // Tiến trình 2: Kiểm tra xét duyệt vẫn tắt và bật lại
+            runIsolatedProcess(tempDir, preferencesNode, "VERIFY_DISABLED");
 
-            // Exit code 0 nghĩa là tiến trình kết thúc thành công
-            assertEquals(0, process.exitValue(), "Item Socket Integration Test failed:\n" + output);
+            // Tiến trình 3: Kiểm tra xét duyệt vẫn được bật
+            runIsolatedProcess(tempDir, preferencesNode, "VERIFY_ENABLED");
 
             // Kiểm tra sản phẩm được lưu trong thư mục tạm
             assertTrue(
@@ -112,8 +94,57 @@ class ItemSocketIntegrationTest {
             );
         }
         finally {
-            // Dừng tiến trình nếu kiểm thử chưa kết thúc
-            if(process.isAlive()) {
+            // Xóa vùng lưu cài đặt sau khi kiểm thử kết thúc
+            Preferences preferences =
+                    Preferences.userRoot().node(preferencesNode);
+
+            Preferences parent = preferences.parent();
+            preferences.removeNode();
+            parent.flush();
+        }
+    }
+
+    // Khởi chạy một tiến trình Java với chế độ kiểm thử tương ứng
+    private void runIsolatedProcess(Path tempDir, String preferencesNode, String mode) throws Exception {
+        String javaFileName;
+        if (File.separatorChar == '\\') {
+            javaFileName = "java.exe";
+        }
+        else {
+            javaFileName = "java";
+        }
+
+        Path javaExecutable = Path.of(System.getProperty("java.home"), "bin", javaFileName);
+        Path logFile = tempDir.resolve("item-socket-test-" + mode + ".log");
+
+        ProcessBuilder processBuilder = new ProcessBuilder(
+                javaExecutable.toString(),
+                "-Dfile.encoding=UTF-8",
+                "-Dauction.item.approval.preferences.node=" + preferencesNode,
+                "-cp",
+                getAbsoluteClasspath(),
+                ItemSocketIntegrationTest.class.getName(),
+                tempDir.toAbsolutePath().toString(),
+                mode
+        );
+        processBuilder.directory(tempDir.toFile());
+
+        processBuilder.redirectErrorStream(true);
+        processBuilder.redirectOutput(logFile.toFile());
+
+        Process process = processBuilder.start();
+
+        try {
+            boolean completed = process.waitFor(
+                    120, TimeUnit.SECONDS
+            );
+            assertTrue(completed, "Item Socket Integration Test timed out: " + mode);
+
+            String output = Files.readString(logFile, StandardCharsets.UTF_8);
+            assertEquals(0, process.exitValue(), "Item Socket Integration Test failed: " + mode + "\n" + output);
+        }
+        finally {
+            if (process.isAlive()) {
                 process.destroyForcibly();
                 process.waitFor(10, TimeUnit.SECONDS);
             }
@@ -140,28 +171,45 @@ class ItemSocketIntegrationTest {
         return String.join(File.pathSeparator, entries);
     }
 
+
     // Điểm bắt đầu của tiến trình Java kiểm thử riêng
     public static void main(String[] args) throws Exception {
-        // Đảm bảo chỉ chạy trong thư mục thử nghiệm được truyền vào
-        if(args.length != 1 || !Path.of("").toRealPath().equals(Path.of(args[0]).toRealPath())) {
+        if (args.length != 2 || !Path.of("").toRealPath().equals(Path.of(args[0]).toRealPath())) {
             throw new IllegalStateException("Invalid integration test working directory");
         }
+        String preferencesNode = System.getProperty("auction.item.approval.preferences.node");
+        if (preferencesNode == null || !preferencesNode.startsWith("/com/auctionuet/btl6/tests/")) {
+            throw new IllegalStateException("Invalid integration test preferences node");
+        }
+        String mode = args[1];
         ItemSocketIntegrationTest test = new ItemSocketIntegrationTest();
         try {
-            // Khởi tạo Server và dữ liệu thử nghiệm
             test.setUp();
+            switch (mode) {
+                case "WORKFLOW":
+                    test.testItemSocketWorkflow();
+                    test.verifyAndUpdateApprovalSettings(true, false);
+                    break;
 
-            // Thực hiện toàn bộ luồng kiểm thử vật phẩm
-            test.testItemSocketWorkflow();
+                case "VERIFY_DISABLED":
+                    test.verifyAndUpdateApprovalSettings(false, true);
+                    break;
 
-            System.out.println("Item Socket Integration Test passed");
+                case "VERIFY_ENABLED":
+                    test.verifyAndUpdateApprovalSettings(true, null);
+                    break;
+
+                default:
+                    throw new IllegalArgumentException("Invalid test mode: " + mode);
+            }
+            System.out.println(
+                    "Item Socket Integration Test passed: " + mode
+            );
         }
         finally {
-            // Luôn dừng Server kể cả khi kiểm thử thất bại
             test.tearDown();
         }
     }
-
 
     // Khởi tạo dữ liệu và Server trước khi chạy test
     void setUp() throws Exception {
@@ -572,6 +620,37 @@ class ItemSocketIntegrationTest {
             assertEquals(auctionId, adminHistory.get(0).getAsJsonObject().get("id").getAsString());
         }
     }
+
+    // Kiểm tra và cập nhật cài đặt xét duyệt qua Socket
+    private void verifyAndUpdateApprovalSettings(boolean expectedEnabled, Boolean newEnabled) throws Exception {
+        try (TestClient admin = new TestClient(server.getPort())) {
+            String adminToken = login(admin, adminUsername);
+
+            // Lấy cài đặt xét duyệt hiện tại
+            JsonObject settings = sendOk(
+                    admin,
+                    ActionType.GET_ITEM_APPROVAL_SETTINGS,
+                    null,
+                    adminToken
+            ).getAsJsonObject("data");
+
+            // Kiểm tra cài đặt có đúng với giá trị mong đợi không
+            assertEquals(expectedEnabled, settings.get("enabled").getAsBoolean());
+
+            // Chỉ cập nhật nếu có giá trị mới
+            if (newEnabled != null) {
+                JsonObject updatedSettings = sendOk(
+                        admin,
+                        ActionType.UPDATE_ITEM_APPROVAL_SETTINGS,
+                        Map.of("enabled", newEnabled),
+                        adminToken
+                ).getAsJsonObject("data");
+
+                assertEquals(newEnabled.booleanValue(), updatedSettings.get("enabled").getAsBoolean());
+            }
+        }
+    }
+
 
     // Đăng nhập và lấy token từ Response
     private String login(TestClient client, String username) throws Exception {
