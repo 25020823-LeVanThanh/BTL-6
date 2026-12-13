@@ -26,20 +26,25 @@ import com.auctionuet.protocol.enums.ItemCondition;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.prefs.Preferences;
+import java.util.prefs.BackingStoreException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class ProductServiceImplTest {
-
     private ProductRepository productRepository;
     private AuctionRepository auctionRepository;
     private ProductServiceImpl service;
+    private Preferences testPreferences;
+
 
     // Chuẩn bị lại Service và hai Repository giả trước mỗi bài test
     @BeforeEach
@@ -47,11 +52,21 @@ public class ProductServiceImplTest {
         productRepository = mock(ProductRepository.class);
         auctionRepository = mock(AuctionRepository.class);
 
-        service = new ProductServiceImpl(
-                productRepository,
-                auctionRepository
-        );
+        // Tạo vùng lưu cài đặt riêng cho từng bài kiểm thử
+        testPreferences = Preferences.userRoot().node("/com/auctionuet/btl6/tests/" + UUID.randomUUID());
+        service = new ProductServiceImpl(productRepository, auctionRepository, testPreferences);
     }
+
+    // Xóa cài đặt thử nghiệm sau mỗi bài test
+    @AfterEach
+    void tearDown() throws BackingStoreException {
+        if (testPreferences != null) {
+            Preferences parent = testPreferences.parent();
+            testPreferences.removeNode();
+            parent.flush();
+        }
+    }
+
 
     // Tạo người bán mẫu để sử dụng trong các bài kiểm thử
     private User createSeller(String sellerId) {
@@ -610,12 +625,42 @@ public class ProductServiceImplTest {
 
         // Tắt chế độ xét duyệt
         service.setItemApprovalEnabled(false);
-
         assertFalse(service.isItemApprovalEnabled());
 
         // Bật lại chế độ xét duyệt
         service.setItemApprovalEnabled(true);
-
         assertTrue(service.isItemApprovalEnabled());
     }
+
+
+    /// TEST 29: Cài đặt xét duyệt được giữ lại khi khởi tạo lại Service
+    @Test
+    void testApprovalSettingsAfterServiceRestart() {
+        assertTrue(service.isItemApprovalEnabled());
+        service.setItemApprovalEnabled(false);
+        ProductServiceImpl restartedService = new ProductServiceImpl(productRepository, auctionRepository, testPreferences);
+        assertFalse(restartedService.isItemApprovalEnabled());
+        restartedService.setItemApprovalEnabled(true);
+        ProductServiceImpl secondRestartedService = new ProductServiceImpl(productRepository, auctionRepository, testPreferences);
+        assertTrue(secondRestartedService.isItemApprovalEnabled());
+    }
+
+    /// TEST 30: Không cập nhật trạng thái trong RAM nếu lưu cài đặt thất bại
+    @Test
+    void testSaveApprovalSettingsFailure() throws BackingStoreException {
+        Preferences failedPreferences = mock(Preferences.class);
+        when(failedPreferences.getBoolean("itemApprovalEnabled", true)).thenReturn(true);
+        ProductServiceImpl failedService = new ProductServiceImpl(productRepository, auctionRepository, failedPreferences);
+
+        // Giả lập lỗi khi ghi cài đặt
+        doThrow(new BackingStoreException("Storage unavailable")).when(failedPreferences).flush();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> failedService.setItemApprovalEnabled(false));
+        assertEquals("Cannot save item approval settings", exception.getMessage());
+
+        // Cài đặt trong RAM vẫn phải giữ nguyên giá trị cũ
+        assertTrue(failedService.isItemApprovalEnabled());
+    }
+
+
 }
