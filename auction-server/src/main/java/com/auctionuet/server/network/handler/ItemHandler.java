@@ -171,6 +171,29 @@ public class ItemHandler {
         return Response.ok(null);
     }
 
+    public Response updateItem(Request request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Invalid request");
+        }
+        User currentUser = authenticateUser(request.getToken());
+
+        String itemId = request.getDataString("itemId");
+        if (itemId == null || itemId.isBlank()) {
+            itemId = request.getDataString("id");
+        }
+        if (itemId == null || itemId.isBlank()) {
+            throw new IllegalArgumentException("Thiếu itemId cần cập nhật");
+        }
+
+        Product updateData = request.getDataAs(Product.class);
+        if (updateData == null) {
+            throw new IllegalArgumentException("Dữ liệu cập nhật không hợp lệ");
+        }
+
+        Product updatedProduct = productService.updateProduct(itemId, updateData, currentUser.getId());
+        return Response.ok(ItemMapper.toDto(updatedProduct));
+    }
+
     // Lấy danh sách vật phẩm đang chờ xét duyệt
     public Response getItemsForApproval(Request request) {
         if(request == null) {

@@ -138,6 +138,9 @@ public final class RequestRouter {
                 case UPDATE_ITEM_APPROVAL_STATUS -> itemHandler.updateItemApprovalStatus(request);
                 case GET_ITEM_APPROVAL_SETTINGS -> itemHandler.getItemApprovalSettings(request);
                 case UPDATE_ITEM_APPROVAL_SETTINGS -> itemHandler.updateItemApprovalSettings(request);
+                case DELETE_USER -> deleteUser(request);
+                case UPDATE_ROLE -> updateRole(request);
+                case UPDATE_ITEM -> itemHandler.updateItem(request);
 
                 default -> Response.error("Chưa gắn handler cho " + request.getAction().name());
             };
@@ -153,6 +156,7 @@ public final class RequestRouter {
             return switch (request.getAction()) {
                 case CREATE_ITEM,
                      GET_MY_ITEMS,
+                     UPDATE_ITEM,
                      DELETE_ITEM,
                      GET_ITEM_AUCTION_HISTORY,
                      GET_ITEMS_FOR_APPROVAL,
@@ -260,6 +264,56 @@ public final class RequestRouter {
         }
         account.setActive(update.getStatus() == AccountStatus.ACTIVE);
         return Response.ok(toAdminUser(userService.updateUser(user)));
+    }
+    private Response deleteUser(Request request) {
+        requireAdmin(request);
+        User currentAdmin = requireUser(request);
+
+        String targetUserId = request.getDataString("userId");
+        if (targetUserId == null || targetUserId.isBlank()) {
+            targetUserId = request.getDataString("id");
+        }
+        if (targetUserId == null || targetUserId.isBlank()) {
+            throw new IllegalArgumentException("Thiếu userId cần xóa");
+        }
+        if (targetUserId.equals(currentAdmin.getId())) {
+            throw new IllegalArgumentException("Không thể tự xóa tài khoản đang đăng nhập");
+        }
+
+        userService.getUserById(targetUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+        userService.deleteUser(targetUserId);
+        return Response.ok("Xóa người dùng thành công");
+    }
+
+    private Response updateRole(Request request) {
+        requireAdmin(request);
+        User currentAdmin = requireUser(request);
+
+        String targetUserId = request.getDataString("userId");
+        if (targetUserId == null || targetUserId.isBlank()) {
+            targetUserId = request.getDataString("id");
+        }
+        String roleStr = request.getDataString("role");
+        if (targetUserId == null || targetUserId.isBlank() || roleStr == null || roleStr.isBlank()) {
+            throw new IllegalArgumentException("Thiếu userId hoặc role mới");
+        }
+        if (targetUserId.equals(currentAdmin.getId())) {
+            throw new IllegalArgumentException("Không thể tự thay đổi vai trò của chính mình");
+        }
+
+        Role newRole;
+        try {
+            newRole = Role.valueOf(roleStr.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Vai trò không hợp lệ: " + roleStr);
+        }
+
+        User user = userService.getUserById(targetUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+        user.setRole(newRole);
+        User saved = userService.updateUser(user);
+        return Response.ok(toAdminUser(saved));
     }
 
     private Response cancelAuction(Request request) {
