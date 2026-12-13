@@ -347,6 +347,7 @@ Việc P4 đã đóng thêm, không nằm trong bảng cũ:
 ---
 
 
+
 ### Người 2 — Catalog / Item
 
 **Protocol**
@@ -366,17 +367,25 @@ Việc P4 đã đóng thêm, không nằm trong bảng cũ:
 - [x] Unit Test và Integration Socket Test cho các chức năng quản lý vật phẩm
 - [x] Integration Socket Test chạy mặc định với dữ liệu thử nghiệm được cách ly
 - [x] Kiểm thử lịch sử đấu giá khi vật phẩm đã có phiên đấu giá
+- [x] Lưu và khôi phục cài đặt xét duyệt bằng Preferences.
+- [x] Kiểm thử duy trì cài đặt xét duyệt qua các lần khởi động lại tiến trình Server.
 
 **Lưu ý thiết kế**
-- `itemApprovalEnabled` được lưu trong RAM bằng `volatile boolean`.
+- `itemApprovalEnabled` được lưu trong RAM bằng `volatile boolean` và lưu bền vững bằng `java.util.prefs.Preferences`.
 - Bật xét duyệt: `ProductStatus.PENDING` + `ItemApprovalStatus.PENDING`.
 - Tắt xét duyệt: `ProductStatus.ACTIVE` + `ItemApprovalStatus.APPROVED`.
-- Sau khi khởi động lại Server, chế độ xét duyệt mặc định được bật.
+- Server đọc lại cài đặt đã lưu khi khởi động; mặc định bật xét duyệt nếu chưa có giá trị được lưu.
+- Sử dụng `synchronized` để tránh các luồng cập nhật cài đặt đồng thời trên cùng Service.
+- Chỉ cập nhật giá trị trong RAM sau khi lưu cài đặt thành công.
 - Không bổ sung Repository lưu cài đặt xét duyệt; giữ nguyên phạm vi phân công Người 1.
+- Cài đặt được lưu theo tài khoản hệ điều hành trên máy chạy Server.
 
-**Done:** Đã kiểm thử thành công luồng tạo item theo type, admin duyệt và truy xuất lịch sử đấu giá qua Socket.
+**Done:** Đã kiểm thử thành công luồng tạo item theo type, admin duyệt, truy xuất lịch sử đấu giá và duy trì cài đặt xét duyệt qua các lần khởi động lại tiến trình Server thử nghiệm.
 
 **Chờ tích hợp:** Xác nhận UI extraFields và khả năng biên dịch toàn bộ Client sau khi xử lý các lỗi Wallet/TransactionDTO.
+
+---
+
 
 
 ### Người 3 — Engine + anti-sniping
