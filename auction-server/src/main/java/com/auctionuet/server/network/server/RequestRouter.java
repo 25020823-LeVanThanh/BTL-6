@@ -26,6 +26,13 @@ import com.auctionuet.server.repository.AuctionRepository;
 import com.auctionuet.server.repository.ProductRepository;
 import com.auctionuet.server.network.handler.ItemHandler;
 import com.auctionuet.server.mapper.ItemMapper;
+import com.auctionuet.protocol.dto.request.auth.RegisterRequestDTO;
+import com.auctionuet.protocol.dto.request.user.UpdateProfileRequestDTO;
+import com.auctionuet.protocol.dto.request.wallet.AmountRequestDTO;
+import com.auctionuet.protocol.dto.response.transaction.TransactionDTO;
+import com.auctionuet.protocol.dto.response.wallet.WalletResponseDTO;
+import com.auctionuet.protocol.enums.TransactionType;
+import com.auctionuet.server.model.Wallet;
 
 import com.auctionuet.protocol.dto.request.auction.CreateAuctionRequestDTO;
 import com.auctionuet.protocol.dto.request.admin.AdminCancelAuctionRequestDTO;
@@ -82,6 +89,7 @@ public final class RequestRouter {
     private final BidSubscribeSupport bidSubscribe;
     private final WalletService wallet;
     private final ItemHandler itemHandler;
+
     public Response route(Request request, ClientHandler client) {
         if (request == null || request.getAction() == null) {
             return Response.error("Request không hợp lệ");
@@ -90,6 +98,7 @@ public final class RequestRouter {
             return switch (request.getAction()) {
                 case PING -> Response.ok("pong");
                 case LOGIN -> login(request);
+                case REGISTER -> register(request);
                 case LOGOUT -> logout(request);
                 case GET_ALL_USERS -> listUsers(request);
                 case UPDATE_USER_STATUS -> updateUserStatus(request);
@@ -111,11 +120,18 @@ public final class RequestRouter {
                 case SET_AUTO_BID -> setAutoBid(request);
                 case CANCEL_AUTO_BID -> cancelAutoBid(request);
                 case CHECK_AUTO_BID -> checkAutoBid(request);
+                case GET_PROFILE -> getProfile(request);
+                case UPDATE_PROFILE -> updateProfile(request);
+                case GET_WALLET -> getWallet(request);
+                case DEPOSIT -> deposit(request);
+                case WITHDRAW -> withdraw(request);
+                case GET_MY_TRANSACTIONS -> getMyTransactions(request);
                 // Xử lý các yêu cầu quản lý vật phẩm
                 case CREATE_ITEM -> itemHandler.createItem(request);
                 case GET_MY_ITEMS -> itemHandler.getMyItems(request);
                 case DELETE_ITEM -> itemHandler.deleteItem(request);
-                case GET_ITEM_AUCTION_HISTORY -> itemHandler.getItemAuctionHistory(request, (auction, viewer) -> this.toAuctionDto(auction, viewer));    // Sử dụng Lambda để truyền phương thức chuyển đổi Auction thành AuctionDTO
+                case GET_ITEM_AUCTION_HISTORY ->
+                        itemHandler.getItemAuctionHistory(request, (auction, viewer) -> this.toAuctionDto(auction, viewer));    // Sử dụng Lambda để truyền phương thức chuyển đổi Auction thành AuctionDTO
 
                 // Xử lý các yêu cầu xét duyệt vật phẩm
                 case GET_ITEMS_FOR_APPROVAL -> itemHandler.getItemsForApproval(request);
@@ -131,8 +147,7 @@ public final class RequestRouter {
                     : Response.error(failure.getMessage());
         } catch (IllegalArgumentException | IllegalStateException e) {
             return Response.error(e.getMessage());
-        }
-        catch (SecurityException e) {
+        } catch (SecurityException e) {
             String message = e.getMessage();
             // Xử lý lỗi xác thực và phân quyền của các chức năng vật phẩm
             return switch (request.getAction()) {
@@ -143,23 +158,23 @@ public final class RequestRouter {
                      GET_ITEMS_FOR_APPROVAL,
                      UPDATE_ITEM_APPROVAL_STATUS,
                      GET_ITEM_APPROVAL_SETTINGS,
-                     UPDATE_ITEM_APPROVAL_SETTINGS ->
-                        Response.unauthorized(
-                                message != null && !message.isBlank()
-                                        ? message : "Access denied");
+                     UPDATE_ITEM_APPROVAL_SETTINGS -> Response.unauthorized(
+                        message != null && !message.isBlank()
+                                ? message : "Access denied");
 
                 // Giữ nguyên cách xử lý lỗi của các chức năng khác
                 default -> Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
             };
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             String message = e.getMessage();
             return Response.error(message != null && !message.isBlank() ? message : "Lỗi server");
         }
     }
+
     public AuctionService auctions() {
         return auctions;
     }
+
     private Response getBidHistory(Request request) {
         requireUser(request);
         AuctionIdRequestDTO dto = request.getDataAs(AuctionIdRequestDTO.class);
@@ -169,6 +184,7 @@ public final class RequestRouter {
         }
         return Response.ok(result);
     }
+
     private BidDTO toBidDtoFromHistory(Bid bid) {
         User bidder = userService.getUserById(bid.getBidderId()).orElse(null);
         if (bidder != null) {
@@ -182,6 +198,7 @@ public final class RequestRouter {
                 new UserDTO(bid.getBidderId(), null, null, null, null),
                 toBidType(bid));
     }
+
     private Response login(Request request) {
         try {
             Session session = auth.login(text(request, "username"), text(request, "password"));
@@ -254,7 +271,7 @@ public final class RequestRouter {
                 .or(() -> auctionRepository.findById(cancel.getAuctionId()))
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
         manager.getStore().putIfAbsent(auction.getId(), auction);
-        auctions.cancel(auction,cancel.getReason(),admin.getId());
+        auctions.cancel(auction, cancel.getReason(), admin.getId());
         auctionRepository.save(manager.getStore().get(auction.getId()));
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -303,7 +320,9 @@ public final class RequestRouter {
         return Response.ok(new FinancialSummaryDTO(available, frozen, penalty));
     }
 
-    /** Ví hiện chỉ ghi DEPOSIT/WITHDRAW/HOLD/REFUND/PAYMENT. Phạt cộng khi có dòng FORFEIT/PENALTY. */
+    /**
+     * Ví hiện chỉ ghi DEPOSIT/WITHDRAW/HOLD/REFUND/PAYMENT. Phạt cộng khi có dòng FORFEIT/PENALTY.
+     */
     private static boolean isPenalty(String type) {
         if (type == null) {
             return false;
@@ -424,6 +443,7 @@ public final class RequestRouter {
             this.unauthorized = unauthorized;
         }
     }
+
     private Response placeBid(Request request) {
         User user = requireUser(request);
         PlaceBidRequestDTO dto = request.getDataAs(PlaceBidRequestDTO.class);
@@ -454,6 +474,7 @@ public final class RequestRouter {
                 user.getEmail(),
                 role == null ? null : UserRole.valueOf(role.name()));
     }
+
     private Response createAuction(Request request) {
         User seller = requireUser(request);
         CreateAuctionRequestDTO dto = request.getDataAs(CreateAuctionRequestDTO.class);
@@ -482,6 +503,7 @@ public final class RequestRouter {
         auction.setAntiSnipingExtensionSeconds(dto.getAntiSnipingExtensionSeconds());
         return auction;
     }
+
     private AuctionDTO toAuctionDto(Auction auction, CreateAuctionRequestDTO dto, User seller) {
         AuctionDTO out = new AuctionDTO();
         out.setId(auction.getId());
@@ -496,9 +518,10 @@ public final class RequestRouter {
         out.setAntiSnipingExtensionSeconds(auction.getAntiSnipingExtensionSeconds());
         out.setSeller(toUserDto(seller));
         out.setCurrentUserDeposited(false);
-        attachItem(out,auction);
+        attachItem(out, auction);
         return out;
     }
+
     private Response startAuction(Request request) {
         User user = requireUser(request);
         var dto = request.getDataAs(
@@ -512,6 +535,7 @@ public final class RequestRouter {
         auctions.start(auction);
         return Response.ok("STARTED");
     }
+
     private Response getAuctions(Request request) {
         User viewer = requireUser(request);
         List<AuctionDTO> result = new ArrayList<>();
@@ -520,6 +544,7 @@ public final class RequestRouter {
         }
         return Response.ok(result);
     }
+
     private Response getAuctionDetail(Request request) {
         User viewer = requireUser(request);
         var dto = request.getDataAs(
@@ -529,6 +554,7 @@ public final class RequestRouter {
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
         return Response.ok(toAuctionDto(auction, viewer));
     }
+
     private AuctionDTO toAuctionDto(Auction auction, User viewer) {
         User seller = userService.getUserById(auction.getSellerId()).orElse(null);
         AuctionDTO out = new AuctionDTO();
@@ -560,6 +586,7 @@ public final class RequestRouter {
         out.setCurrentHighestBid(resolveHighestBid(auction));
         return out;
     }
+
     private BidDTO resolveHighestBid(Auction auction) {
         Bid best = null;
         for (Bid b : bidService.getBidHistory(auction.getId())) {
@@ -569,6 +596,7 @@ public final class RequestRouter {
         }
         return best == null ? null : toBidDtoFromHistory(best);
     }
+
     private Response getMyPendingPayments(Request request) {
         User user = requireUser(request);
         List<AuctionDTO> result = new ArrayList<>();
@@ -583,6 +611,7 @@ public final class RequestRouter {
         }
         return Response.ok(result);
     }
+
     private Response payAuction(Request request) {
         User user = requireUser(request);
         var dto = request.getDataAs(
@@ -608,10 +637,11 @@ public final class RequestRouter {
                 0);
         auction.setStatus("PAID");
         auction.setPaidAt(LocalDateTime.now());
-        AuctionManager.getInstance().getStore().put(auction.getId(),auction);
+        AuctionManager.getInstance().getStore().put(auction.getId(), auction);
         auctionRepository.save(auction);
         return Response.ok("PAID");
     }
+
     private Response setAutoBid(Request request) {
         User user = requireUser(request);
         SetAutoBidRequestDTO dto = request.getDataAs(SetAutoBidRequestDTO.class);
@@ -635,6 +665,7 @@ public final class RequestRouter {
         }
         return Response.ok(toAutoBidDto(cfg, user.getId()));
     }
+
     private AutoBidConfigDTO toAutoBidDto(AutoBidConfig cfg, String userId) {
         double current = 0;
         String leaderId = null;
@@ -662,12 +693,14 @@ public final class RequestRouter {
 
         return new AutoBidConfigDTO(status, cfg.getMaxBid(), cfg.getIncrement(), cfg.getMaxBid());
     }
+
     private static BidType toBidType(Bid bid) {
         if (bid.getBidType() != null && "AUTO".equalsIgnoreCase(bid.getBidType())) {
             return BidType.AUTO;
         }
         return BidType.MANUAL;
     }
+
     private void attachItem(AuctionDTO out, Auction auction) {
         if (auction.getProductId() == null) {
             return;
@@ -677,5 +710,150 @@ public final class RequestRouter {
         });
     }
 
+    private Response register(Request request) {
+        RegisterRequestDTO dto = request.getDataAs(RegisterRequestDTO.class);
+        Role role = Role.BIDDER;
+        if (dto.getRole() != null && !dto.getRole().isBlank()) {
+            try {
+                role = Role.valueOf(dto.getRole().trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Vai trò không hợp lệ: " + dto.getRole());
+            }
+        }
+        User created = auth.register(
+                dto.getUsername(),
+                dto.getPassword(),
+                dto.getFullName(),
+                dto.getEmail(),
+                role);
+        return Response.ok(toUserDto(created));
+    }
 
+    private Response getProfile(Request request) {
+        User user = requireUser(request);
+        return Response.ok(toUserDto(user));
+    }
+
+    private Response updateProfile(Request request) {
+        User currentUser = requireUser(request);
+        UpdateProfileRequestDTO dto = request.getDataAs(UpdateProfileRequestDTO.class);
+
+        if (dto.getNewPassword() != null && !dto.getNewPassword().isBlank()) {
+            auth.changePassword(currentUser.getId(), dto.getCurrentPassword(), dto.getNewPassword());
+            currentUser = userService.getUserById(currentUser.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
+        }
+
+        boolean changed = false;
+        if (dto.getUsername() != null && !dto.getUsername().isBlank()) {
+            String newUsername = dto.getUsername().trim();
+            String currentUsername = usernameOf(currentUser);
+            if (!newUsername.equalsIgnoreCase(currentUsername)) {
+                userService.getUserByUsername(newUsername).ifPresent(existing -> {
+                    throw new IllegalArgumentException("Tên đăng nhập đã tồn tại");
+                });
+                if (currentUser.getAccount() != null) {
+                    currentUser.getAccount().setUsername(newUsername);
+                    changed = true;
+                }
+            }
+        }
+
+        if (dto.getFullName() != null && !dto.getFullName().isBlank()) {
+            currentUser.setFullName(dto.getFullName().trim());
+            changed = true;
+        }
+
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
+            currentUser.setEmail(dto.getEmail().trim());
+            changed = true;
+        }
+
+        if (changed) {
+            currentUser = userService.updateUser(currentUser);
+        }
+
+        return Response.ok(toUserDto(currentUser));
+    }
+
+    private Response getWallet(Request request) {
+        User user = requireUser(request);
+        return Response.ok(buildWalletResponse(user));
+    }
+
+    private Response deposit(Request request) {
+        User user = requireUser(request);
+        AmountRequestDTO dto = request.getDataAs(AmountRequestDTO.class);
+        wallet.deposit(user.getId(), dto.getAmount());
+        User updated = userService.getUserById(user.getId()).orElse(user);
+        return Response.ok(buildWalletResponse(updated));
+    }
+
+    private Response withdraw(Request request) {
+        User user = requireUser(request);
+        AmountRequestDTO dto = request.getDataAs(AmountRequestDTO.class);
+        wallet.withdraw(user.getId(), dto.getAmount());
+        User updated = userService.getUserById(user.getId()).orElse(user);
+        return Response.ok(buildWalletResponse(updated));
+    }
+
+    private Response getMyTransactions(Request request) {
+        User user = requireUser(request);
+        String username = usernameOf(user);
+        List<TransactionDTO> result = new ArrayList<>();
+        for (BidTransaction tx : transactions.findByUser(user.getId())) {
+            TransactionType txType = null;
+            if (tx.getType() != null) {
+                try {
+                    txType = TransactionType.valueOf(tx.getType().toUpperCase());
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+            String desc = buildTransactionDescription(tx);
+            result.add(new TransactionDTO(
+                    tx.getId(),
+                    tx.getUserId(),
+                    tx.getAuctionId(),
+                    tx.getAmount(),
+                    txType,
+                    tx.getTimestamp(),
+                    tx.getTimestamp(),
+                    username,
+                    desc));
+        }
+        return Response.ok(result);
+    }
+
+    private WalletResponseDTO buildWalletResponse(User user) {
+        double available = wallet.getBalance(user.getId());
+        double frozen = 0.0;
+        for (Auction auction : auctions.listAll()) {
+            if (auction.getId() == null) {
+                continue;
+            }
+            String status = auction.getStatus();
+            if (("OPEN".equals(status) || "RUNNING".equals(status))
+                    && wallet.hasHold(user.getId(), auction.getId())) {
+                frozen += Math.max(0.0, auction.getDepositAmount());
+            }
+        }
+        Wallet w = user.getWallet();
+        String walletId = (w != null && w.getWalletId() != null) ? w.getWalletId() : ("W_" + user.getId());
+        return new WalletResponseDTO(walletId, user.getId(), available, frozen, "VND", null);
+    }
+
+    private String buildTransactionDescription(BidTransaction tx) {
+        if (tx.getType() == null) {
+            return "";
+        }
+        return switch (tx.getType().toUpperCase()) {
+            case "DEPOSIT" -> "Nạp tiền vào ví";
+            case "WITHDRAW" -> "Rút tiền từ ví";
+            case "HOLD" -> tx.getAuctionId() != null ? "Đặt cọc phiên " + tx.getAuctionId() : "Giữ tiền cọc";
+            case "REFUND" -> tx.getAuctionId() != null ? "Hoàn cọc phiên " + tx.getAuctionId() : "Hoàn tiền cọc";
+            case "PAYMENT" ->
+                    tx.getAuctionId() != null ? "Thanh toán phiên " + tx.getAuctionId() : "Thanh toán đấu giá";
+            default -> tx.getType();
+        };
+    }
 }
