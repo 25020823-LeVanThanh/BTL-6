@@ -6,10 +6,17 @@ package com.auctionuet.server.model;            // Xác định lớp Electronic
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "electronics")
 public class Electronics extends Item {
     private String brand;
     private int warrantyMonths;
+
+    protected Electronics() {
+    }
 
     @JsonCreator       // Annotation dùng để chỉ định constructor hoặc phương thức tạo đối tượng mà Jackson có thể sử dụng khi đọc JSON
     public Electronics (                        // Chỉ định constructor để Jackson khôi phục đối tượng từ JSON

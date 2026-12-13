@@ -5,12 +5,20 @@
 package com.auctionuet.server.model;    // Xác định lớp Art thuộc package com.auctionuet.server.model
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
 import java.time.Year;                  // Thư viện để xác định ngày giờ
 
+@Entity
+@Table(name = "art")
 public class Art extends Item {
     private String artist;
     private int yearCreated;
     private String medium;
+
+    protected Art() {
+    }
 
     // Tương tự constructor trong Electronics.java
     @JsonCreator

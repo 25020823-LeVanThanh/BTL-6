@@ -5,10 +5,22 @@
 
 package com.auctionuet.server.model;    // Xác định lớp Item thuộc package com.auctionuet.server.model
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
+
+import java.util.UUID;
 
 // Giúp Jackson xác định loại vật phẩm dựa trên thuộc tính itemType khi đọc dữ liệu từ JSON
+@Entity
+@Table(name = "items")
+@Inheritance(strategy = InheritanceType.JOINED)
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.EXISTING_PROPERTY,
@@ -23,8 +35,15 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 })
 
 public abstract class Item {    // Khai báo lớp trừu tượng Item
+    @Id
+    @Column(nullable = false, length = 64)
+    private String id = UUID.randomUUID().toString();
+
     private String name;
     private String description;
+
+    protected Item() {
+    }
 
     public Item (String name, String description) {
         setName(name);
@@ -32,6 +51,16 @@ public abstract class Item {    // Khai báo lớp trừu tượng Item
     }
 
     // Phần này tương tự file Category.java.
+    @JsonIgnore
+    public String getId() {
+        return id;
+    }
+
+    @JsonIgnore
+    public void setId(String id) {
+        this.id = id;
+    }
+
     public String getName() {
         return name;
     }

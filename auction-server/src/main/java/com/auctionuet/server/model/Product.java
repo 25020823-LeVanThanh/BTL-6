@@ -4,29 +4,68 @@ import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import com.auctionuet.protocol.enums.ItemCondition;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Entity
+@Table(name = "products")
 @Getter
 public class Product {
+    @Id
+    @Column(nullable = false, length = 64)
     private String id;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "item_id", nullable = false, unique = true)
     private Item item;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    @ManyToOne
+    @JoinColumn(name = "seller_id", nullable = false)
     private User seller;                    // Dùng User để nhận trực tiếp người dùng đã được xác thực từ Session.
+
+    @Column(precision = 19, scale = 2)
     private BigDecimal startingPrice;       // Sử dụng BigDecimal thay vì double giúp thực hiện các phép tính thập phân chính xác hơn
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
     private ProductStatus status;
+
     private String imageUrl;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
     private ItemApprovalStatus approvalStatus;
+
     private LocalDateTime createdAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "item_condition", length = 20)
     private ItemCondition condition;
     /* LƯU Ý:
     - double được sử dụng để biểu diễn số thực với độ chính xác hữu hạn, phục vụ các phép tính cần tốc độ cao
     - Dù không biểu diễn chính xác mọi số thập phân, độ chính xác của double vẫn đủ cho nhiều ứng dụng.
     - Với tiền tệ, ưu tiên BigDecimal để tránh sai số biểu diễn thập phân và kiểm soát quy tắc làm tròn.
      */
+
+    public Product() {
+    }
 
     // Constructor 5 tham số tạo sản phẩm mới và tự sinh ID bằng UUID
     public Product(Item item,

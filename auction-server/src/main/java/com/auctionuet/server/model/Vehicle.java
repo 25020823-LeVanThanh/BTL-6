@@ -7,12 +7,19 @@ package com.auctionuet.server.model;
 import java.time.Year;                              // Thư viện xác định ngày giờ
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "vehicles")
 public class Vehicle extends Item {
 
     private String brand;                           // Tên hãng xe
     private int manufactureYear;                    // Năm sản xuất
     private double odo;                             // Số km đã đi
+
+    protected Vehicle() {
+    }
 
     // Tương tự constructor trong Electronics.java
     @JsonCreator

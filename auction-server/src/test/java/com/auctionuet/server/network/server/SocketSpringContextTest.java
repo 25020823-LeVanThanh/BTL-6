@@ -10,10 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.NONE,
-        properties = "auction.socket.port=0"
-)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class SocketSpringContextTest {
     @Autowired
     private RequestRouter router;

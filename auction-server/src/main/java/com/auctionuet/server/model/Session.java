@@ -1,7 +1,20 @@
 package com.auctionuet.server.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "sessions")
 public class Session {
+    @Id
+    @Column(nullable = false, length = 128)
     private String token;
+
+    @Column(length = 64)
     private String userId;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
