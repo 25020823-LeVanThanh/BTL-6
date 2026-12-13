@@ -11,7 +11,9 @@ public class UserDTO {
 
     public UserDTO() {
     }
-
+    public UserDTO(String id, String username, UserRole role) {
+        this(id, username, null, null, role);
+    }
     public UserDTO(String id, String username, String fullName, String email, UserRole role) {
         this.id = id;
         this.username = username;
