@@ -39,7 +39,7 @@ public class WalletResponseDTO {
     public void setFrozenBalance(double frozenBalance) { this.frozenBalance = frozenBalance; }
 
     public double getTotalBalance() {
-        return totalBalance != 0 ? totalBalance : (balance + frozenBalance);
+        return balance + frozenBalance;
     }
     public void setTotalBalance(double totalBalance) {
         this.totalBalance = totalBalance;
