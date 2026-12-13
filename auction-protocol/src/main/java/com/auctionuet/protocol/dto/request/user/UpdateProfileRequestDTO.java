@@ -19,7 +19,8 @@ public class UpdateProfileRequestDTO implements ValidatableDTO{
     public void validate() {
         // Phải có ít nhất một thông tin cần cập nhật
         boolean hasPasswordChange = (newPassword != null && !newPassword.trim().isEmpty());
-        boolean hasProfileChange = (fullName != null && !fullName.trim().isEmpty())
+        boolean hasProfileChange = (username != null && !username.trim().isEmpty())
+                || (fullName != null && !fullName.trim().isEmpty())
                 || (email != null && !email.trim().isEmpty());
 
         if (!hasPasswordChange && !hasProfileChange) {
