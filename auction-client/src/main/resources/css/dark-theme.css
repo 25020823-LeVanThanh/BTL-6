@@ -693,42 +693,56 @@
 }
 
 .time-spinner {
-    -fx-background-color: #161616;
-    -fx-border-color: #5a4a1a;
-    -fx-border-width: 1;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-}
-
-.time-spinner:focused {
-    -fx-border-color: #D6AE58;
-    -fx-effect: dropshadow(gaussian, rgba(214,174,88,0.35), 10, 0, 0, 0);
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
 }
 
 .time-spinner .text-field {
-    -fx-background-color: transparent;
-    -fx-text-fill: #f0ebe3;
+    -fx-background-color: #161616;
+    -fx-text-fill: #f4f0e3;
+    -fx-font-weight: 700;
     -fx-alignment: center;
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -fx-padding: 10 0;
+
+    -fx-border-color: #d6ae58;
+    -fx-border-width: 1.2 0 1.2 1.2;
+    -fx-border-radius: 14 0 0 14;
+    -fx-background-radius: 14 0 0 14;
+
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+    -fx-padding: 0;
 }
 
 .time-spinner .increment-arrow-button,
 .time-spinner .decrement-arrow-button {
-    -fx-background-color: rgba(214, 174, 88, 0.16);
-    -fx-border-color: transparent;
-    -fx-padding: 6 10;
+    -fx-background-color: #2b2314;
+    -fx-border-color: #d6ae58;
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-pref-width: 30px;
+    -fx-min-width: 30px;
+    -fx-max-width: 30px;
 }
 
-.time-spinner .increment-arrow-button:hover,
-.time-spinner .decrement-arrow-button:hover {
-    -fx-background-color: rgba(214, 174, 88, 0.28);
+.time-spinner .increment-arrow-button {
+    -fx-border-width: 1.2 1.2 0.6 0;
+    -fx-background-radius: 0 14 0 0;
+    -fx-border-radius: 0 14 0 0;
+}
+
+.time-spinner .decrement-arrow-button {
+    -fx-border-width: 0.6 1.2 1.2 0;
+    -fx-background-radius: 0 0 14 0;
+    -fx-border-radius: 0 0 14 0;
 }
 
 .time-spinner .increment-arrow,
 .time-spinner .decrement-arrow {
-    -fx-background-color: #D6AE58;
+    -fx-background-color: #d6ae58;
 }
 
 .time-colon {
@@ -1137,40 +1151,241 @@
 .date-picker-popup > .month-year-pane .button:pressed {
     -fx-background-color: #514126;
 }
-/* === Loại bỏ viền thừa của ô chọn ngày === */
-
 .time-date-picker {
+    -fx-background-color: transparent;
     -fx-background-insets: 0;
-    -fx-background-radius: 10;
-    -fx-border-color: #7a622b;
-    -fx-border-width: 1;
-    -fx-border-radius: 10;
     -fx-padding: 0;
-    -fx-effect: null;
+    -fx-border-color: transparent;
 }
 
 .time-date-picker > .text-field {
+    -fx-background-color: #161616;
+    -fx-text-fill: #f3e7c3;
+    -fx-prompt-text-fill: #8f8f8f;
+
+    -fx-border-color: #d6ae58;
+    -fx-border-width: 1.2;
+    -fx-border-radius: 14 0 0 14;
+    -fx-background-radius: 14 0 0 14;
+
+    -fx-padding: 0 14 0 14;
+    -fx-pref-height: 44px;
     -fx-background-insets: 0;
-    -fx-background-radius: 9 0 0 9;
-    -fx-border-color: transparent;
-    -fx-border-width: 0;
-    -fx-effect: null;
+    -fx-border-insets: 0;
 }
 
 .time-date-picker > .arrow-button {
     -fx-background-color: #d6ae58;
+    -fx-border-color: #d6ae58;
+    -fx-border-width: 1.2 1.2 1.2 0;
+    -fx-background-radius: 0 14 14 0;
+    -fx-border-radius: 0 14 14 0;
+
+    -fx-pref-width: 46px;
+    -fx-min-width: 46px;
+    -fx-max-width: 46px;
+
+    -fx-pref-height: 44px;
+    -fx-padding: 0;
     -fx-background-insets: 0;
-    -fx-background-radius: 0 9 9 0;
+    -fx-border-insets: 0;
+}
+
+.time-date-picker > .arrow-button:hover {
+    -fx-background-color: derive(#d6ae58, 8%);
+}
+
+.time-date-picker > .arrow-button > .arrow {
+    -fx-background-color: #1a1000;
+}
+
+/* === Tiêu đề các ô nhập liệu đăng nhập === */
+.auth-field-label {
+    -fx-text-fill: #D6AE58;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+/* Tinh chỉnh nút mở lịch - Dark Mode */
+
+.time-date-picker > .arrow-button {
+    -fx-background-color: #2B2314;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 12 12 0;
+
+    -fx-border-color: #7A622B;
+    -fx-border-width: 1 1 1 0;
+    -fx-border-radius: 0 12 12 0;
+
+    -fx-padding: 0 14px;
+    -fx-min-width: 42px;
+    -fx-pref-width: 42px;
+    -fx-max-width: 42px;
+
+    -fx-alignment: center;
+    -fx-effect: null;
+}
+
+.time-date-picker > .arrow-button > .arrow {
+    -fx-background-color: #D6AE58;
+    -fx-background-insets: 0;
+    -fx-padding: 7px;
+}
+
+.time-date-picker > .arrow-button:hover {
+    -fx-background-color: #453820;
+}
+
+.time-date-picker > .arrow-button:pressed {
+    -fx-background-color: #59482B;
+}
+/* === Màu sắc thẻ vật phẩm - Dark Mode === */
+
+.my-item-card .text-accent {
+    -fx-text-fill: #D6AE58;
+}
+
+.my-item-card .status-badge-open {
+    -fx-background-color: #D6AE58;
+    -fx-text-fill: #1A1000;
+}
+/* === Viền ô chọn ngày - Dark Mode === */
+
+.date-picker.time-date-picker {
+    -fx-background-color: #161616;
+    -fx-background-radius: 12;
+    -fx-background-insets: 0;
+
+    -fx-border-color: #7A622B;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-border-insets: 0;
+
+    -fx-padding: 0;
+    -fx-effect: null;
+}
+
+/* Loại bỏ viền và ánh sáng của ô nhập ngày */
+
+.date-picker.time-date-picker > .text-field,
+.date-picker.time-date-picker > .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 11 0 0 11;
+
     -fx-border-color: transparent;
     -fx-border-width: 0;
-}
+    -fx-border-insets: 0;
 
-.time-date-picker:focused {
-    -fx-border-color: #d6ae58;
+    -fx-text-fill: #F4F0E3;
+    -fx-prompt-text-fill: #918779;
+    -fx-padding: 0 14;
     -fx-effect: null;
 }
 
-.time-date-picker > .text-field:focused {
+/* Loại bỏ viền riêng của nút lịch */
+
+.date-picker.time-date-picker > .arrow-button {
+    -fx-background-color: #2B2314;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 11 11 0;
+
     -fx-border-color: transparent;
+    -fx-border-width: 0;
+
+    -fx-padding: 0 14;
     -fx-effect: null;
+}
+
+.date-picker.time-date-picker > .arrow-button:hover {
+    -fx-background-color: #453820;
+}
+
+/* Giữ một lớp viền khi đang chọn ngày */
+
+.date-picker.time-date-picker:focused,
+.date-picker.time-date-picker:showing {
+    -fx-border-color: #D6AE58;
+    -fx-border-width: 1;
+    -fx-effect: null;
+}
+/* === Danh sách chọn loại sản phẩm và tình trạng === */
+
+.combo-box-popup .list-view .list-cell.create-item-option {
+    -fx-background-color: #161616;
+    -fx-text-fill: #D6AE58;
+}
+
+/* Khi di chuột hoặc dùng bàn phím để chọn */
+
+.combo-box-popup .list-view .list-cell.create-item-option:filled:hover,
+.combo-box-popup .list-view .list-cell.create-item-option:filled:focused {
+    -fx-background-color: #3D3120;
+    -fx-text-fill: #F5E6C8;
+}
+
+/* Lựa chọn hiện tại */
+
+.combo-box-popup .list-view .list-cell.create-item-option:filled:selected {
+    -fx-background-color: #D6AE58;
+    -fx-text-fill: #1A1000;
+}
+/* === Nút Reload - Dark Mode === */
+
+.refresh-button {
+    -fx-background-color: #161616;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+
+    -fx-border-color: #D6AE58;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-border-insets: 0;
+
+    -fx-padding: 0;
+    -fx-alignment: center;
+    -fx-effect: null;
+    -fx-cursor: hand;
+}
+
+.refresh-button .refresh-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #D6AE58;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.refresh-button:hover {
+    -fx-background-color: #2B2314;
+}
+
+.refresh-button:pressed {
+    -fx-background-color: #453820;
+}
+
+.refresh-button:disabled {
+    -fx-opacity: 1;
+}
+.refresh-button {
+    -fx-background-color: #161616;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: #d6ae58;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-border-insets: 0;
+    -fx-padding: 0;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+    -fx-text-fill: #d6ae58;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.refresh-button:hover {
+    -fx-background-color: #2b2314;
+}
+
+.refresh-button:pressed {
+    -fx-background-color: #453820;
 }

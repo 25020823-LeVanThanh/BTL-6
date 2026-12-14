@@ -118,15 +118,10 @@ public class CreateItemController {
                         .otherwise("")
         );
 
-        // Đổi màu các lựa chọn trong danh sách
+// Đổi màu các lựa chọn trong danh sách
         typeComboBox.setCellFactory(list -> {
             ListCell<String> cell = typeCell(labels);
-
-            cell.styleProperty().bind(
-                    Bindings.when(cell.selectedProperty())
-                            .then("")
-                            .otherwise("-fx-text-fill: #d6ae58;")
-            );
+            cell.getStyleClass().add("create-item-option");
             return cell;
         });
     }
@@ -166,13 +161,7 @@ public class CreateItemController {
         // Đổi màu các lựa chọn trong danh sách
         conditionComboBox.setCellFactory(list -> {
             ListCell<ItemCondition> cell = conditionCell(labels);
-
-            cell.styleProperty().bind(
-                    Bindings.when(cell.selectedProperty())
-                            .then("")
-                            .otherwise("-fx-text-fill: #d6ae58;")
-            );
-
+            cell.getStyleClass().add("create-item-option");
             return cell;
         });
     }

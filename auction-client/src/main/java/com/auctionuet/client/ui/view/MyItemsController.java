@@ -19,6 +19,8 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.control.ContentDisplay;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.RotateTransition;
@@ -49,7 +51,7 @@ public class MyItemsController {
 
     private final ItemClient itemClient = new ItemClient();
     private List<ItemCardData> allItems = new ArrayList<>();
-    private Label refreshIcon;
+    private SVGPath refreshIcon;
     private RotateTransition refreshAnimation;
 
     // Chuyển đổi giữa form đăng sản phẩm và danh sách vật phẩm
@@ -255,7 +257,7 @@ public class MyItemsController {
     private VBox createItemCard(ItemCardData data) {
         ItemDTO item = data.item();
         VBox card = new VBox(11);
-        card.getStyleClass().add("auction-card");
+        card.getStyleClass().addAll("auction-card", "my-item-card");
         card.setPrefWidth(300);
 
         Label title = new Label(item.getName());
@@ -473,19 +475,20 @@ public class MyItemsController {
 
     // Thiết lập hiệu ứng xoay cho biểu tượng làm mới
     private void setupRefreshAnimation() {
-        refreshIcon = new Label("⟳");
+        refreshIcon = new SVGPath();
 
-        refreshIcon.setStyle(
-                "-fx-text-fill: #d6ae58;"
-                        + "-fx-font-size: 20px;"
-                        + "-fx-padding: 0;"
+        refreshIcon.setContent(
+                "M 20 7 A 8 8 0 1 0 20 17 " +
+                        "M 20 2 L 20 7 L 15 7"
         );
 
+        refreshIcon.getStyleClass().add("refresh-icon");
         refreshIcon.setMouseTransparent(true);
 
         // Tách biểu tượng khỏi phần khung của nút
         btnRefresh.setText("");
         btnRefresh.setGraphic(refreshIcon);
+        btnRefresh.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
 
         refreshAnimation = new RotateTransition(
                 Duration.millis(850),
@@ -497,7 +500,6 @@ public class MyItemsController {
         refreshAnimation.setInterpolator(Interpolator.LINEAR);
         refreshAnimation.setCycleCount(Animation.INDEFINITE);
     }
-
     // Bắt đầu hiệu ứng khi tải lại danh sách
     private void startRefreshAnimation() {
         btnRefresh.setDisable(true);
