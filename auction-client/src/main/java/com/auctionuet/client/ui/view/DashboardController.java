@@ -19,6 +19,7 @@ import java.util.function.Consumer;
  */
 public class DashboardController {
     @FXML private Label userNameLabel;
+    @FXML private Label userRoleLabel;
     @FXML private StackPane contentArea;
 
     // Các nút trên Sidebar
@@ -118,14 +119,19 @@ public class DashboardController {
         }
     }
 
-    /** Hiện "username (ROLE)" trên sidebar; chưa có user thì hiện Guest. */
+    /** Hiện vai trò và tên đăng nhập của người dùng trên Header. */
     private void renderUserHeader(UserDTO currentUser) {
         if (currentUser != null) {
             String name = currentUser.getUsername();
-            String roleName = currentUser.getRole() != null ? currentUser.getRole().name() : "UNKNOWN";
-            userNameLabel.setText(name + " (" + roleName + ")");
+            String roleName = currentUser.getRole() != null
+                    ? currentUser.getRole().name()
+                    : "UNKNOWN";
+
+            userRoleLabel.setText(roleName);
+            userNameLabel.setText(name);
         } else {
-            userNameLabel.setText("Guest");
+            userRoleLabel.setText("GUEST");
+            userNameLabel.setText("Chưa đăng nhập");
         }
     }
 

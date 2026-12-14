@@ -25,9 +25,17 @@
             </children>
         </VBox>
 
-        <VBox fx:id="itemPreviewBox" spacing="10.0" styleClass="card-bg" style="-fx-border-color: #0f3460; -fx-border-radius: 8; -fx-padding: 18; -fx-background-radius: 8;">
+        <VBox fx:id="itemPreviewBox"
+              spacing="10.0"
+              styleClass="card-bg"
+              style="-fx-border-color: #d6ae58;
+             -fx-border-width: 1;
+             -fx-border-radius: 8;
+             -fx-padding: 18;
+             -fx-background-radius: 8;">
             <children>
-                <Label styleClass="text-accent" text="Thông tin sản phẩm đã chọn">
+                <Label styleClass="text-accent" text="Thông tin sản phẩm đã chọn"
+                       style="-fx-text-fill: #d6ae58;">
                     <font><Font name="System Bold" size="14.0" /></font>
                 </Label>
                 <VBox fx:id="previewContentBox" maxWidth="Infinity" spacing="9.0" />
@@ -50,41 +58,109 @@
             </children>
         </VBox>
 
-        <HBox spacing="20.0">
-            <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+        <HBox spacing="24.0">
+            <VBox spacing="12.0" styleClass="time-card" HBox.hgrow="ALWAYS">
                 <children>
-                    <Label styleClass="text-secondary" text="Thời gian bắt đầu (*)" />
-                    <HBox spacing="8.0">
-                        <RadioButton fx:id="startNowRadio" mnemonicParsing="false" text="Ngay bây giờ" />
-                        <RadioButton fx:id="startInFiveRadio" mnemonicParsing="false" text="Sau 5 phút" />
-                        <RadioButton fx:id="startCustomRadio" mnemonicParsing="false" text="Tùy chỉnh" />
-                    </HBox>
-                    <VBox fx:id="startCustomBox" managed="false" spacing="6.0" visible="false">
+                    <Label text="Thời gian bắt đầu (*)" styleClass="time-card-title" />
+
+                    <FlowPane hgap="10.0" vgap="10.0">
                         <children>
-                            <DatePicker fx:id="startDatePicker" prefWidth="150.0" promptText="Ngày" styleClass="date-picker" />
-                            <HBox spacing="8.0">
-                                <Spinner fx:id="startHourSpinner" editable="true" prefWidth="82.0" />
-                                <Spinner fx:id="startMinuteSpinner" editable="true" prefWidth="82.0" />
+                            <RadioButton fx:id="startNowRadio"
+                                         mnemonicParsing="false"
+                                         text="Ngay bây giờ"
+                                         styleClass="time-radio-button" />
+                            <RadioButton fx:id="startInFiveRadio"
+                                         mnemonicParsing="false"
+                                         text="Sau 5 phút"
+                                         styleClass="time-radio-button" />
+                            <RadioButton fx:id="startCustomRadio"
+                                         mnemonicParsing="false"
+                                         text="Tùy chỉnh"
+                                         styleClass="time-radio-button" />
+                        </children>
+                    </FlowPane>
+
+                    <VBox fx:id="startCustomBox"
+                          spacing="6.0"
+                          managed="false"
+                          visible="false">
+                        <children>
+                            <HBox spacing="10.0" styleClass="time-custom-row">
+                                <children>
+                                    <DatePicker fx:id="startDatePicker"
+                                                promptText="Chọn ngày"
+                                                prefWidth="220.0"
+                                                styleClass="time-date-picker"
+                                                HBox.hgrow="ALWAYS" />
+
+                                    <Spinner fx:id="startHourSpinner"
+                                             editable="true"
+                                             prefWidth="88.0"
+                                             styleClass="time-spinner" />
+
+                                    <Label text=":" styleClass="time-colon" />
+
+                                    <Spinner fx:id="startMinuteSpinner"
+                                             editable="true"
+                                             prefWidth="88.0"
+                                             styleClass="time-spinner" />
+                                </children>
                             </HBox>
                         </children>
                     </VBox>
                 </children>
             </VBox>
-            <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+
+            <VBox spacing="12.0" styleClass="time-card" HBox.hgrow="ALWAYS">
                 <children>
-                    <Label styleClass="text-secondary" text="Thời gian kết thúc (*)" />
-                    <HBox spacing="8.0">
-                        <RadioButton fx:id="endOneHourRadio" mnemonicParsing="false" text="Sau 1 giờ" />
-                        <RadioButton fx:id="endSixHoursRadio" mnemonicParsing="false" text="Sau 6 giờ" />
-                        <RadioButton fx:id="endOneDayRadio" mnemonicParsing="false" text="Sau 1 ngày" />
-                        <RadioButton fx:id="endCustomRadio" mnemonicParsing="false" text="Tùy chỉnh" />
-                    </HBox>
-                    <VBox fx:id="endCustomBox" managed="false" spacing="6.0" visible="false">
+                    <Label text="Thời gian kết thúc (*)" styleClass="time-card-title" />
+
+                    <FlowPane hgap="10.0" vgap="10.0">
                         <children>
-                            <DatePicker fx:id="endDatePicker" prefWidth="150.0" promptText="Ngày" styleClass="date-picker" />
-                            <HBox spacing="8.0">
-                                <Spinner fx:id="endHourSpinner" editable="true" prefWidth="82.0" />
-                                <Spinner fx:id="endMinuteSpinner" editable="true" prefWidth="82.0" />
+                            <RadioButton fx:id="endOneHourRadio"
+                                         mnemonicParsing="false"
+                                         text="Sau 1 giờ"
+                                         styleClass="time-radio-button" />
+                            <RadioButton fx:id="endSixHoursRadio"
+                                         mnemonicParsing="false"
+                                         text="Sau 6 giờ"
+                                         styleClass="time-radio-button" />
+                            <RadioButton fx:id="endOneDayRadio"
+                                         mnemonicParsing="false"
+                                         text="Sau 1 ngày"
+                                         styleClass="time-radio-button" />
+                            <RadioButton fx:id="endCustomRadio"
+                                         mnemonicParsing="false"
+                                         text="Tùy chỉnh"
+                                         styleClass="time-radio-button" />
+                        </children>
+                    </FlowPane>
+
+                    <VBox fx:id="endCustomBox"
+                          spacing="6.0"
+                          managed="false"
+                          visible="false">
+                        <children>
+                            <HBox spacing="10.0" styleClass="time-custom-row">
+                                <children>
+                                    <DatePicker fx:id="endDatePicker"
+                                                promptText="Chọn ngày"
+                                                prefWidth="220.0"
+                                                styleClass="time-date-picker"
+                                                HBox.hgrow="ALWAYS" />
+
+                                    <Spinner fx:id="endHourSpinner"
+                                             editable="true"
+                                             prefWidth="88.0"
+                                             styleClass="time-spinner" />
+
+                                    <Label text=":" styleClass="time-colon" />
+
+                                    <Spinner fx:id="endMinuteSpinner"
+                                             editable="true"
+                                             prefWidth="88.0"
+                                             styleClass="time-spinner" />
+                                </children>
                             </HBox>
                         </children>
                     </VBox>
@@ -92,7 +168,9 @@
             </VBox>
         </HBox>
 
-        <Label fx:id="durationLabel" text="⏱️ Thời lượng dự kiến: Vui lòng chọn ngày giờ" textFill="#f39c12">
+        <Label fx:id="durationLabel"
+               text="Thời lượng dự kiến: Vui lòng chọn ngày giờ"
+               styleClass="time-duration-label">
             <font><Font name="System Bold" size="13.0" /></font>
         </Label>
 

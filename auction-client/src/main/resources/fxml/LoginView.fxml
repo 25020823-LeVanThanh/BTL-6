@@ -19,7 +19,8 @@
     </padding>
     <children>
         <!-- Tiêu đề -->
-        <Label styleClass="text-heading" text="Đăng nhập">
+        <Label styleClass="text-heading" text="Đăng nhập"
+               style="-fx-text-fill: #d6ae58;">
             <font><Font name="System Bold" size="28.0" /></font>
         </Label>
         <Label styleClass="text-secondary" text="Đăng nhập để truy cập hệ thống đấu giá">
