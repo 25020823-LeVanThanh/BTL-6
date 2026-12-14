@@ -3,6 +3,7 @@ package com.auctionuet.client.ui.view;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.ItemClient;
 import com.auctionuet.client.network.ImageLoader;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.dto.response.user.UserDTO;
@@ -18,8 +19,8 @@ import javafx.scene.image.ImageView;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+
 import java.util.List;
-import java.util.Map;
 
 /**
  * Chi tiết một vật phẩm và bảng các phiên đấu giá từng gắn với nó.
@@ -57,10 +58,10 @@ public class ItemHistoryController {
 
         nameLabel.setText("Vật phẩm: " + item.getName());
         ownerLabel.setText("Chủ sở hữu: " + usernameOf(item.getSeller()));
-        typeLabel.setText("Loại: " + item.getType());
-        conditionLabel.setText("Tình trạng: " + valueOrEmpty(item.getCondition()));
+        typeLabel.setText("Loại: " + ItemDtoLabels.type(item.getType()));
+        conditionLabel.setText("Tình trạng: " + ItemDtoLabels.condition(item.getCondition()));
         descriptionLabel.setText(nullToEmpty(item.getDescription()));
-        specLabel.setText("Thông số: " + formatExtraFields(item.getExtraFields()));
+        specLabel.setText("Thông số: " + ItemDtoLabels.extraFieldsBlock(item.getExtraFields(), "--", " | "));
 
         // Tải hình ảnh sản phẩm thực tế và quản lý placeholder qua ImageLoader
         ImageLoader.loadImage(productImageView, imagePlaceholderLabel, item.getImageUrl());
@@ -119,63 +120,6 @@ public class ItemHistoryController {
             return null;
         }
         return auction.getEndTime() != null ? auction.getEndTime() : auction.getStartTime();
-    }
-
-    /** Nối extraFields thành một dòng "Tên: giá trị | Tên: giá trị". */
-    private String formatExtraFields(Map<String, Object> extraFields) {
-        if (extraFields == null || extraFields.isEmpty()) {
-            return "--";
-        }
-        StringBuilder builder = new StringBuilder();
-        for (Map.Entry<String, Object> entry : extraFields.entrySet()) {
-            if (!builder.isEmpty()) {
-                builder.append(" | ");
-            }
-            builder.append(formatExtraFieldName(entry.getKey()))
-                    .append(": ")
-                    .append(formatExtraFieldValue(entry.getValue()));
-        }
-        return builder.toString();
-    }
-
-    /** Đổi camelCase (manufactureYear) thành chữ có khoảng trắng để đọc trên UI. */
-    private String formatExtraFieldName(String key) {
-        if ("brand".equals(key)) {
-            return "Brand";
-        }
-        if ("warrantyMonths".equals(key)) {
-            return "Warranty";
-        }
-        if ("yearCreated".equals(key)) {
-            return "Year created";
-        }
-        if ("manufactureYear".equals(key)) {
-            return "Manufacture year";
-        }
-        if ("odo".equals(key)) {
-            return "Odo";
-        }
-
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < key.length(); i++) {
-            char ch = key.charAt(i);
-            if (i > 0 && Character.isUpperCase(ch)) {
-                result.append(' ');
-            }
-            result.append(i == 0 ? Character.toUpperCase(ch) : ch);
-        }
-        return result.toString();
-    }
-
-    /** Số nguyên (1.0) hiện không phần thập phân; giá trị khác giữ nguyên chuỗi. */
-    private String formatExtraFieldValue(Object value) {
-        if (value instanceof Number number) {
-            double doubleValue = number.doubleValue();
-            if (doubleValue == Math.rint(doubleValue)) {
-                return String.format("%.0f", doubleValue);
-            }
-        }
-        return value != null ? value.toString() : "";
     }
 
     /** Định dạng thời điểm phiên; null thì "Chưa rõ". */

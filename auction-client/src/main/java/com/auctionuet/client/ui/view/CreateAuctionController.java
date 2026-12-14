@@ -328,8 +328,8 @@ public class CreateAuctionController {
         List<VBox> fields = new ArrayList<>();
         fields.add(createPreviewField("Tên", item.getName(), true));
         fields.add(createPreviewMoneyField("Giá khởi điểm", item.getStartingPrice()));
-        fields.add(createPreviewField("Loại", valueOrEmpty(item.getType()), false));
-        fields.add(createPreviewField("Tình trạng", valueOrEmpty(item.getCondition()), false));
+        fields.add(createPreviewField("Loại", ItemDtoLabels.type(item.getType()), false));
+        fields.add(createPreviewField("Tình trạng", ItemDtoLabels.condition(item.getCondition()), false));
         fields.addAll(createTypeSpecificPreviewFields(item));
         addPreviewRows(fields);
 
@@ -349,18 +349,22 @@ public class CreateAuctionController {
 
         switch (item.getType()) {
             case ELECTRONICS -> {
-                result.add(createPreviewField("Brand", fieldValue(fields, "brand"), false));
-                result.add(createPreviewField("Warranty", withUnit(fieldValue(fields, "warrantyMonths"), "tháng"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("brand"), fieldValue(fields, "brand"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("warrantyMonths"),
+                        withUnit(fieldValue(fields, "warrantyMonths"), "tháng"), false));
             }
             case ART -> {
-                result.add(createPreviewField("Artist", fieldValue(fields, "artist"), false));
-                result.add(createPreviewField("Year created", fieldValue(fields, "yearCreated"), false));
-                result.add(createPreviewField("Medium", fieldValue(fields, "medium"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("artist"), fieldValue(fields, "artist"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("yearCreated"),
+                        fieldValue(fields, "yearCreated"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("medium"), fieldValue(fields, "medium"), false));
             }
             case VEHICLE -> {
-                result.add(createPreviewField("Brand", fieldValue(fields, "brand"), false));
-                result.add(createPreviewField("Manufacture year", fieldValue(fields, "manufactureYear"), false));
-                result.add(createPreviewField("Odo", withUnit(fieldValue(fields, "odo"), "km"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("brand"), fieldValue(fields, "brand"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("manufactureYear"),
+                        fieldValue(fields, "manufactureYear"), false));
+                result.add(createPreviewField(ItemDtoLabels.fieldName("odo"),
+                        withUnit(fieldValue(fields, "odo"), "km"), false));
             }
         }
         return result;

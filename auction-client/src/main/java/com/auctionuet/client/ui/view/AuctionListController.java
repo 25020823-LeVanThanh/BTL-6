@@ -247,7 +247,7 @@ public class AuctionListController {
 
         VBox infoBox = new VBox(5);
         Label timeLabel = new Label("Kết thúc: " + formatTime(item.getEndTime()));
-        Label sellerLabel = new Label("Seller: " + valueOrUnknown(item.getSeller() != null ? item.getSeller().getUsername() : null));
+        Label sellerLabel = new Label("Người bán: " + valueOrUnknown(item.getSeller() != null ? item.getSeller().getUsername() : null));
 
         String subStyle = "-fx-font-size: 13px;";
         timeLabel.setStyle(subStyle);

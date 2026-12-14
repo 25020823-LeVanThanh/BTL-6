@@ -42,7 +42,7 @@
                                     </children>
                                 </HBox>
                                 <Label fx:id="priceLabel" styleClass="approval-detail-price" text="0 VND" />
-                                <Label fx:id="sellerLabel" styleClass="text-secondary" text="Seller: --" />
+                                <Label fx:id="sellerLabel" styleClass="text-secondary" text="Người bán: --" />
                                 <Label fx:id="typeLabel" styleClass="text-secondary" text="Loại: --" />
                                 <Label fx:id="conditionLabel" styleClass="text-secondary" text="Tình trạng: --" />
                                 <Label fx:id="createdLabel" styleClass="text-secondary" text="Tạo lúc: --" />

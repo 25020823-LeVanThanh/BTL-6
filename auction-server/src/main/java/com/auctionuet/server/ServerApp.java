@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 /**
  * Spring ghép bean, timer và JPA. Không mở HTTP.
  * Socket 3307 do {@code SocketLifecycle} mở.
- * Hibernate ddl-auto update tạo bảng; repository nghiệp vụ ghi MySQL qua JPA.
+ * Hibernate ddl-auto update tạo bảng; repository nghiệp vụ chỉ ghi MySQL (DataGrip).
  */
 @SpringBootApplication
 @EnableScheduling

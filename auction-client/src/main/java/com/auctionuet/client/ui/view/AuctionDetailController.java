@@ -6,6 +6,7 @@ import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.client.network.ImageLoader;
 import com.auctionuet.client.network.BidClient;
 import com.auctionuet.client.network.ServerConnection;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.PushActionType;
 import com.auctionuet.protocol.PushMessage;
 import com.auctionuet.protocol.dto.push.PushEvents;
@@ -138,7 +139,7 @@ public class AuctionDetailController {
     private void updateUI(AuctionDTO dto) {
         this.currentAuction = dto;
         nameLabel.setText(dto.getTitle());
-        sellerLabel.setText("Seller: " + usernameOf(dto.getSeller()));
+        sellerLabel.setText("Người bán: " + usernameOf(dto.getSeller()));
         CurrencyFormatter.setMoneyText(currentPriceLabel, "Giá hiện tại: ", dto.getCurrentPrice());
 
         AuctionStatus status = dto.getStatus();
@@ -159,8 +160,8 @@ public class AuctionDetailController {
         renderCancellationInfo(dto);
 
         if (dto.getItem() != null) {
-            typeLabel.setText(valueOrEmpty(dto.getItem().getType()));
-            conditionLabel.setText("Tình trạng: " + valueOrEmpty(dto.getItem().getCondition()));
+            typeLabel.setText(ItemDtoLabels.type(dto.getItem().getType()));
+            conditionLabel.setText("Tình trạng: " + ItemDtoLabels.condition(dto.getItem().getCondition()));
             descriptionLabel.setText(nullToEmpty(dto.getItem().getDescription()));
             renderExtraFields(dto.getItem().getExtraFields());
 
@@ -623,41 +624,11 @@ public class AuctionDetailController {
         }
 
         for (Map.Entry<String, Object> entry : extraFields.entrySet()) {
-            Label label = new Label(formatExtraFieldName(entry.getKey()) + ": "
-                    + formatExtraFieldValue(entry.getValue()));
+            Label label = new Label(ItemDtoLabels.fieldLine(entry.getKey(), formatExtraFieldValue(entry.getValue())));
             label.getStyleClass().add("text-detail");
             label.setWrapText(true);
             specBox.getChildren().add(label);
         }
-    }
-
-    /** camelCase thành nhãn; vài key có tên cố định. */
-    private String formatExtraFieldName(String key) {
-        if ("brand".equals(key)) {
-            return "Brand";
-        }
-        if ("warrantyMonths".equals(key)) {
-            return "Warranty";
-        }
-        if ("yearCreated".equals(key)) {
-            return "Year created";
-        }
-        if ("manufactureYear".equals(key)) {
-            return "Manufacture year";
-        }
-        if ("odo".equals(key)) {
-            return "Odo";
-        }
-
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < key.length(); i++) {
-            char ch = key.charAt(i);
-            if (i > 0 && Character.isUpperCase(ch)) {
-                result.append(' ');
-            }
-            result.append(i == 0 ? Character.toUpperCase(ch) : ch);
-        }
-        return result.toString();
     }
 
     /** Số nguyên bỏ phần .0. */

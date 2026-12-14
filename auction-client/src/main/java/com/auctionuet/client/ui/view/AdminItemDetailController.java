@@ -3,6 +3,7 @@ package com.auctionuet.client.ui.view;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
 import com.auctionuet.client.network.ImageLoader;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import javafx.application.Platform;
@@ -17,7 +18,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 
 /**
  * Admin xem một sản phẩm chờ duyệt: thông tin, ảnh, thông số và nút Duyệt / Từ chối.
@@ -80,13 +80,14 @@ public class AdminItemDetailController {
             return;
         }
         nameLabel.setText(currentItem.getName());
-        sellerLabel.setText("Seller: " + currentItem.getSeller().getUsername());
-        typeLabel.setText("Loại: " + currentItem.getType());
-        conditionLabel.setText("Tình trạng: " + currentItem.getCondition());
+        sellerLabel.setText("Người bán: " + currentItem.getSeller().getUsername());
+        typeLabel.setText("Loại: " + ItemDtoLabels.type(currentItem.getType()));
+        conditionLabel.setText("Tình trạng: " + ItemDtoLabels.condition(currentItem.getCondition()));
         priceLabel.setText(CurrencyFormatter.format(currentItem.getStartingPrice()));
         createdLabel.setText("Tạo lúc: " + formatCreatedAt());
         descriptionLabel.setText(valueOrDefault(currentItem.getDescription(), "Không có mô tả."));
-        specificationsLabel.setText(formatExtraFields(currentItem.getExtraFields()));
+        specificationsLabel.setText(ItemDtoLabels.extraFieldsBlock(
+                currentItem.getExtraFields(), "Không có thông số bổ sung.", "\n"));
         updateApprovalBadge(currentItem.getApprovalStatus());
         // Chỉ sản phẩm chờ duyệt mới hiện nút Duyệt / Từ chối.
         boolean pending = currentItem.getApprovalStatus() == ItemApprovalStatus.PENDING;
@@ -156,36 +157,6 @@ public class AdminItemDetailController {
         return currentItem.getCreatedAt() != null
                 ? currentItem.getCreatedAt().format(DATE_FORMAT)
                 : "Chưa rõ";
-    }
-
-    /** Mỗi thông số phụ một dòng "Tên: giá trị". */
-    private String formatExtraFields(Map<String, Object> extraFields) {
-        if (extraFields == null || extraFields.isEmpty()) {
-            return "Không có thông số bổ sung.";
-        }
-        StringBuilder values = new StringBuilder();
-        for (Map.Entry<String, Object> field : extraFields.entrySet()) {
-            if (!values.isEmpty()) {
-                values.append("\n");
-            }
-            values.append(formatFieldName(field.getKey()))
-                    .append(": ")
-                    .append(field.getValue());
-        }
-        return values.toString();
-    }
-
-    /** Đổi camelCase thành nhãn đọc được, ví dụ warrantyMonths -> Warranty Months. */
-    private String formatFieldName(String key) {
-        StringBuilder text = new StringBuilder();
-        for (int index = 0; index < key.length(); index++) {
-            char value = key.charAt(index);
-            if (index > 0 && Character.isUpperCase(value)) {
-                text.append(' ');
-            }
-            text.append(index == 0 ? Character.toUpperCase(value) : value);
-        }
-        return text.toString();
     }
 
     /** Chuỗi trống dùng câu mặc định, ví dụ "Không có mô tả." */

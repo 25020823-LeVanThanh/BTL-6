@@ -172,7 +172,7 @@ public class BiddingController {
                 AuctionDTO auction = auctionClient.getAuctionDetail(token, currentAuctionId);
                 Platform.runLater(() -> {
                     titleLabel.setText(auction.getTitle());
-                    sellerLabel.setText("Seller: " + usernameOf(auction.getSeller()));
+                    sellerLabel.setText("Người bán: " + usernameOf(auction.getSeller()));
                     CurrencyFormatter.setMoneyText(priceLabel, auction.getCurrentPrice());
                     auctionDescription = auction.getDescription();
                     // Server chưa gửi số cọc thì lấy 10% giá khởi điểm.

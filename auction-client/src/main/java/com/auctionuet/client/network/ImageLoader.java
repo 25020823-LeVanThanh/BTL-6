@@ -128,7 +128,7 @@ public class ImageLoader {
             Group imageGroup = new Group(largeImageView);
             StackPane centeringPane = new StackPane(imageGroup);
             centeringPane.setAlignment(Pos.CENTER);
-            centeringPane.setStyle("-fx-background-color: #1a1a2e;");
+            centeringPane.setStyle("-fx-background-color: #0a0a0a;");
 
             // ScrollPane cho phép kéo thả di chuyển góc nhìn (Panning) khi zoom lớn
             ScrollPane scrollPane = new ScrollPane();
@@ -138,7 +138,7 @@ public class ImageLoader {
             scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
             scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
             scrollPane.setContent(centeringPane);
-            scrollPane.setStyle("-fx-background: #1a1a2e; -fx-border-color: transparent;");
+            scrollPane.setStyle("-fx-background: #0a0a0a; -fx-border-color: transparent;");
 
             // Tự động điều chỉnh kích thước ImageView theo kích thước cửa sổ hiển thị ban đầu
             largeImage.progressProperty().addListener((obs, oldVal, newVal) -> {
@@ -187,10 +187,10 @@ public class ImageLoader {
             HBox toolbar = new HBox(15);
             toolbar.setAlignment(Pos.CENTER);
             toolbar.setPadding(new Insets(12));
-            toolbar.setStyle("-fx-background-color: #0f3460;");
+            toolbar.setStyle("-fx-background-color: #141414; -fx-border-color: #3d3420;");
 
             Button btnZoomIn = new Button("Phóng to 🔍+");
-            btnZoomIn.setStyle("-fx-background-color: #e94560; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+            btnZoomIn.setStyle("-fx-background-color: #d4af37; -fx-text-fill: #0a0a0a; -fx-font-weight: bold; -fx-cursor: hand;");
             btnZoomIn.setOnAction(e -> {
                 double newScaleX = largeImageView.getScaleX() * 1.25;
                 double newScaleY = largeImageView.getScaleY() * 1.25;
@@ -201,7 +201,7 @@ public class ImageLoader {
             });
 
             Button btnZoomOut = new Button("Thu nhỏ 🔍-");
-            btnZoomOut.setStyle("-fx-background-color: #162447; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+            btnZoomOut.setStyle("-fx-background-color: #1f1c16; -fx-text-fill: #f0d78c; -fx-font-weight: bold; -fx-cursor: hand; -fx-border-color: #3d3420;");
             btnZoomOut.setOnAction(e -> {
                 double newScaleX = largeImageView.getScaleX() * 0.8;
                 double newScaleY = largeImageView.getScaleY() * 0.8;
@@ -212,7 +212,7 @@ public class ImageLoader {
             });
 
             Button btnReset = new Button("Mặc định 🔄");
-            btnReset.setStyle("-fx-background-color: #1f4068; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+            btnReset.setStyle("-fx-background-color: #1f1c16; -fx-text-fill: #f0d78c; -fx-font-weight: bold; -fx-cursor: hand; -fx-border-color: #3d3420;");
             btnReset.setOnAction(e -> {
                 largeImageView.setScaleX(1.0);
                 largeImageView.setScaleY(1.0);
