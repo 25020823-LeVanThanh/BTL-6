@@ -87,8 +87,10 @@
                     
                     <!-- Thông tin user -->
                     <VBox alignment="CENTER_RIGHT" spacing="2.0">
-                        <Label fx:id="userNameLabel" text="◎ Đang tải..." styleClass="text-heading">
-                            <font><Font name="System Bold" size="15.0" /></font>
+                        <Label fx:id="userNameLabel" text="Đang tải..."
+                               styleClass="text-heading"
+                               style="-fx-text-fill: #d6ae58; -fx-font-size: 18px;">
+                            <font><Font name="System Bold" size="18.0" /></font>
                         </Label>
                     </VBox>
                 </children>
