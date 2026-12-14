@@ -12,67 +12,136 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane prefHeight="650.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.auctionuet.client.ui.view.MyItemsController">
+<StackPane prefHeight="650.0"
+           prefWidth="900.0"
+           xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.auctionuet.client.ui.view.MyItemsController">
+
     <children>
-        <ScrollPane fitToWidth="true" styleClass="dark-bg-scroll" style="-fx-border-color: transparent;">
+        <ScrollPane fitToWidth="true"
+                    styleClass="dark-bg-scroll"
+                    style="-fx-border-color: transparent;">
+
             <content>
                 <VBox spacing="20.0" styleClass="dark-bg">
+
                     <padding>
-                        <Insets bottom="95.0" left="30.0" right="30.0" top="20.0" />
+                        <Insets bottom="95.0"
+                                left="30.0"
+                                right="30.0"
+                                top="20.0" />
                     </padding>
+
                     <children>
+
                         <HBox alignment="CENTER_LEFT" spacing="15.0">
-                            <Label styleClass="text-heading" text="📦 Vật phẩm của tôi">
-                                <font><Font name="System Bold" size="24.0" /></font>
+
+                            <Label styleClass="text-heading"
+                                   text="📦 Vật phẩm của tôi">
+                                <font>
+                                    <Font name="System Bold" size="24.0" />
+                                </font>
                             </Label>
+
                             <Region HBox.hgrow="ALWAYS" />
+
                             <Button fx:id="btnRefresh"
                                     mnemonicParsing="false"
-                                    minWidth="36.0" prefWidth="36.0" maxWidth="36.0"
-                                    minHeight="36.0" prefHeight="36.0" maxHeight="36.0"
+                                    minWidth="36.0"
+                                    prefWidth="36.0"
+                                    maxWidth="36.0"
+                                    minHeight="36.0"
+                                    prefHeight="36.0"
+                                    maxHeight="36.0"
                                     style="-fx-background-color: #161616;
-               -fx-text-fill: #d6ae58;
-               -fx-border-color: #d6ae58;
-               -fx-border-radius: 8;
-               -fx-background-radius: 8;
-               -fx-font-size: 20px;
-               -fx-padding: 0;
-               -fx-alignment: center;"
+                                           -fx-text-fill: #d6ae58;
+                                           -fx-border-color: #d6ae58;
+                                           -fx-border-radius: 8;
+                                           -fx-background-radius: 8;
+                                           -fx-font-size: 20px;
+                                           -fx-padding: 0;
+                                           -fx-alignment: center;"
                                     text="⟳" />
+
                         </HBox>
 
-                        <VBox fx:id="createItemHost" managed="false" visible="false" />
+                        <VBox fx:id="createItemHost"
+                              managed="false"
+                              visible="false" />
 
-                        <HBox alignment="CENTER_LEFT" spacing="10.0">
-                            <TextField fx:id="searchField"
-                                       promptText="Tìm kiếm vật phẩm..."
-                                       styleClass="text-field"
-                                       minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
-                                       HBox.hgrow="ALWAYS" />
+                        <VBox fx:id="itemListBox" spacing="20.0">
+                            <children>
 
-                            <Button mnemonicParsing="false"
-                                    onAction="#handleSearch"
-                                    minWidth="90.0" prefWidth="90.0" maxWidth="90.0"
-                                    minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
-                                    style="-fx-background-color: #d6ae58;
-                   -fx-text-fill: #1a1000;
-                   -fx-font-size: 14px;
-                   -fx-font-weight: bold;
-                   -fx-background-radius: 8;
-                   -fx-padding: 0 12;"
-                                    text="🔍 Tìm" />
-                        </HBox>
+                                <HBox alignment="CENTER_LEFT"
+                                      spacing="10.0">
 
-                        <Label fx:id="statusLabel" styleClass="text-secondary" text="Đang tải danh sách..." />
-                        <FlowPane fx:id="itemGrid" hgap="20.0" vgap="20.0" />
+                                    <TextField fx:id="searchField"
+                                               promptText="Tìm kiếm vật phẩm..."
+                                               styleClass="text-field"
+                                               minHeight="42.0"
+                                               prefHeight="42.0"
+                                               maxHeight="42.0"
+                                               HBox.hgrow="ALWAYS" />
+
+                                    <Button mnemonicParsing="false"
+                                            onAction="#handleSearch"
+                                            minWidth="90.0"
+                                            prefWidth="90.0"
+                                            maxWidth="90.0"
+                                            minHeight="42.0"
+                                            prefHeight="42.0"
+                                            maxHeight="42.0"
+                                            style="-fx-background-color: #d6ae58;
+                                                   -fx-text-fill: #1a1000;
+                                                   -fx-font-size: 14px;
+                                                   -fx-font-weight: bold;
+                                                   -fx-background-radius: 8;
+                                                   -fx-padding: 0 12;"
+                                            text="🔍 Tìm" />
+
+                                </HBox>
+
+                                <Label fx:id="statusLabel"
+                                       styleClass="text-secondary"
+                                       text="Đang tải danh sách..." />
+
+                                <FlowPane fx:id="itemGrid"
+                                          hgap="20.0"
+                                          vgap="20.0" />
+
+                            </children>
+                        </VBox>
+
                     </children>
                 </VBox>
             </content>
+
         </ScrollPane>
-        <Button fx:id="btnToggleCreate" mnemonicParsing="false" style="-fx-background-color: white; -fx-text-fill: #111827; -fx-font-size: 16px; -fx-background-radius: 10; -fx-padding: 14 22; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 2);" text="+  New" StackPane.alignment="BOTTOM_RIGHT">
+
+        <Button fx:id="btnToggleCreate"
+                mnemonicParsing="false"
+                minWidth="100.0"
+                prefWidth="100.0"
+                maxWidth="100.0"
+                minHeight="44.0"
+                prefHeight="44.0"
+                maxHeight="44.0"
+                style="-fx-background-color: #d6ae58;
+                       -fx-text-fill: #1a1000;
+                       -fx-font-size: 14px;
+                       -fx-font-weight: bold;
+                       -fx-background-radius: 10;
+                       -fx-padding: 0 14;
+                       -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 8, 0, 0, 2);"
+                text="+ New"
+                StackPane.alignment="BOTTOM_RIGHT">
+
             <StackPane.margin>
                 <Insets bottom="24.0" right="28.0" />
             </StackPane.margin>
+
         </Button>
+
     </children>
 </StackPane>
