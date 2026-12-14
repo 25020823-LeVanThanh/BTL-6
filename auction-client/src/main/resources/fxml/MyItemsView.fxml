@@ -26,14 +26,41 @@
                                 <font><Font name="System Bold" size="24.0" /></font>
                             </Label>
                             <Region HBox.hgrow="ALWAYS" />
-                            <Button fx:id="btnRefresh" mnemonicParsing="false" style="-fx-background-color: #3b3148; -fx-text-fill: white; -fx-font-size: 22px; -fx-background-radius: 8; -fx-min-width: 42; -fx-min-height: 42;" text="⟳" />
+                            <Button fx:id="btnRefresh"
+                                    mnemonicParsing="false"
+                                    minWidth="36.0" prefWidth="36.0" maxWidth="36.0"
+                                    minHeight="36.0" prefHeight="36.0" maxHeight="36.0"
+                                    style="-fx-background-color: #161616;
+               -fx-text-fill: #d6ae58;
+               -fx-border-color: #d6ae58;
+               -fx-border-radius: 8;
+               -fx-background-radius: 8;
+               -fx-font-size: 20px;
+               -fx-padding: 0;
+               -fx-alignment: center;"
+                                    text="⟳" />
                         </HBox>
 
                         <VBox fx:id="createItemHost" managed="false" visible="false" />
 
-                        <HBox alignment="CENTER_LEFT" spacing="15.0">
-                            <TextField fx:id="searchField" promptText="Tìm kiếm vật phẩm..." styleClass="text-field" HBox.hgrow="ALWAYS" />
-                            <Button mnemonicParsing="false" onAction="#handleSearch" style="-fx-background-color: #d6ae58; -fx-text-fill: #1a1000;" text="🔍 Tìm" />
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <TextField fx:id="searchField"
+                                       promptText="Tìm kiếm vật phẩm..."
+                                       styleClass="text-field"
+                                       minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                                       HBox.hgrow="ALWAYS" />
+
+                            <Button mnemonicParsing="false"
+                                    onAction="#handleSearch"
+                                    minWidth="90.0" prefWidth="90.0" maxWidth="90.0"
+                                    minHeight="42.0" prefHeight="42.0" maxHeight="42.0"
+                                    style="-fx-background-color: #d6ae58;
+                   -fx-text-fill: #1a1000;
+                   -fx-font-size: 14px;
+                   -fx-font-weight: bold;
+                   -fx-background-radius: 8;
+                   -fx-padding: 0 12;"
+                                    text="🔍 Tìm" />
                         </HBox>
 
                         <Label fx:id="statusLabel" styleClass="text-secondary" text="Đang tải danh sách..." />

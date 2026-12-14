@@ -27,21 +27,48 @@
                 <VBox spacing="15.0" styleClass="card-bg wallet-card">
                     <children>
                         <HBox spacing="20.0" alignment="CENTER_LEFT">
-                            <Label styleClass="text-secondary" text="Số dư khả dụng:" prefWidth="120.0" />
-                            <Label fx:id="balanceLabel" styleClass="text-primary" text="0 VNĐ">
-                                <font><Font name="System Bold" size="18.0" /></font>
+                            <Label styleClass="text-secondary"
+                                   text="Số dư khả dụng:"
+                                   minWidth="160.0" prefWidth="160.0" maxWidth="160.0" />
+
+                            <Label fx:id="balanceLabel"
+                                   text="0 VND"
+                                   style="-fx-text-fill: #D6AE58;
+              -fx-font-size: 20px;
+              -fx-font-weight: bold;">
+                                <font>
+                                    <Font name="System Bold" size="20.0" />
+                                </font>
                             </Label>
                         </HBox>
+
                         <HBox spacing="20.0" alignment="CENTER_LEFT">
-                            <Label styleClass="text-secondary" text="Tổng tiền đang cọc:" prefWidth="140.0" />
-                            <Label fx:id="frozenLabel" styleClass="text-secondary" text="0 VNĐ">
-                                <font><Font size="16.0" /></font>
+                            <Label styleClass="text-secondary"
+                                   text="Tổng tiền đang cọc:"
+                                   minWidth="160.0" prefWidth="160.0" maxWidth="160.0" />
+
+                            <Label fx:id="frozenLabel"
+                                   styleClass="text-primary"
+                                   text="0 VNĐ"
+                                   style="-fx-text-fill: #d6ae58;
+                                          -fx-font-size: 20px;
+                                          -fx-font-weight: bold;">
+                                <font><Font name="System Bold" size="20.0" /></font>
                             </Label>
                         </HBox>
-                        <VBox style="-fx-border-color: #c7cdd1; -fx-border-width: 1 0 0 0; -fx-padding: 10 0 0 0;">
+
+                        <VBox style="-fx-border-color: #c7cdd1;
+                     -fx-border-width: 1 0 0 0;
+                     -fx-padding: 10 0 0 0;">
                             <HBox spacing="20.0" alignment="CENTER_LEFT">
-                                <Label styleClass="text-secondary" text="Tổng tài sản:" prefWidth="120.0" />
-                                <Label fx:id="totalLabel" styleClass="text-accent" text="0 VNĐ">
+                                <Label styleClass="text-secondary"
+                                       text="Tổng tài sản:"
+                                       minWidth="160.0" prefWidth="160.0" maxWidth="160.0" />
+
+                                <Label fx:id="totalLabel"
+                                       styleClass="text-accent"
+                                       text="0 VNĐ"
+                                       style="-fx-text-fill: #d6ae58;">
                                     <font><Font name="System Bold" size="20.0" /></font>
                                 </Label>
                             </HBox>
@@ -50,32 +77,61 @@
                 </VBox>
 
                 <!-- NẠP TIỀN -->
-                <VBox spacing="15.0" styleClass="card-bg wallet-card">
-                    <children>
-                        <Label styleClass="text-primary" text="NẠP TIỀN">
-                            <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
-                        <HBox spacing="15.0" alignment="CENTER_LEFT">
-                            <Label styleClass="text-secondary" text="Số tiền:" />
-                            <TextField fx:id="depositAmountField" promptText="Nhập số tiền..." styleClass="text-field" prefWidth="250.0" />
-                            <Button fx:id="depositBtn" mnemonicParsing="false" styleClass="button" text="Nạp tiền" onAction="#handleOpenDepositPopup" />
-                        </HBox>
-                    </children>
-                </VBox>
+                <HBox spacing="15.0" alignment="CENTER_LEFT">
+                    <Label styleClass="text-secondary" text="Số tiền:" />
+
+                    <TextField fx:id="depositAmountField"
+                               promptText="Nhập số tiền..."
+                               styleClass="text-field"
+                               prefWidth="250.0"
+                               minHeight="42.0"
+                               prefHeight="42.0"
+                               maxHeight="42.0" />
+
+                    <Button fx:id="depositBtn"
+                            mnemonicParsing="false"
+                            styleClass="button"
+                            minWidth="110.0"
+                            prefWidth="110.0"
+                            maxWidth="110.0"
+                            minHeight="42.0"
+                            prefHeight="42.0"
+                            maxHeight="42.0"
+                            style="-fx-background-color: #d6ae58;
+                   -fx-text-fill: #1a1000;
+                   -fx-font-size: 14px;
+                   -fx-padding: 0 12;"
+                            text="Nạp tiền"
+                            onAction="#handleOpenDepositPopup" />
+                </HBox>
 
                 <!-- RÚT TIỀN -->
-                <VBox spacing="15.0" styleClass="card-bg wallet-card">
-                    <children>
-                        <Label styleClass="text-primary" text="RÚT TIỀN">
-                            <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
-                        <HBox spacing="15.0" alignment="CENTER_LEFT">
-                            <Label styleClass="text-secondary" text="Số tiền:" />
-                            <TextField fx:id="withdrawAmountField" promptText="Nhập số tiền..." styleClass="text-field" prefWidth="250.0" />
-                            <Button mnemonicParsing="false" styleClass="button" style="-fx-background-color: #e94560;" text="Rút tiền" onAction="#handleWithdraw" />
-                        </HBox>
-                    </children>
-                </VBox>
+                <HBox spacing="15.0" alignment="CENTER_LEFT">
+                    <Label styleClass="text-secondary" text="Số tiền:" />
+
+                    <TextField fx:id="withdrawAmountField"
+                               promptText="Nhập số tiền..."
+                               styleClass="text-field"
+                               prefWidth="250.0"
+                               minHeight="42.0"
+                               prefHeight="42.0"
+                               maxHeight="42.0" />
+
+                    <Button mnemonicParsing="false"
+                            styleClass="button"
+                            minWidth="110.0"
+                            prefWidth="110.0"
+                            maxWidth="110.0"
+                            minHeight="42.0"
+                            prefHeight="42.0"
+                            maxHeight="42.0"
+                            style="-fx-background-color: #e94560;
+                   -fx-text-fill: #1a1000;
+                   -fx-font-size: 14px;
+                   -fx-padding: 0 12;"
+                            text="Rút tiền"
+                            onAction="#handleWithdraw" />
+                </HBox>
                 
                 <Label fx:id="statusLabel" styleClass="error-label" text="" />
 
