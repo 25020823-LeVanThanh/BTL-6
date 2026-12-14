@@ -20,7 +20,7 @@
                     <children>
                         <VBox alignment="CENTER" spacing="15.0">
                             <children>
-                                <Label text="🔥💲 Đấu Giá UET - Bước Đệm Đến Thành Công💲🔥" textFill="WHITE" styleClass="text-title-large">
+                                <Label text="Đấu Giá UET - Bước Đệm Đến Thành Công" textFill="WHITE" styleClass="text-title-large">
                                     <font><Font name="System Bold" size="29.0" /></font>
                                 </Label>
                                 <Label text="Hàng nghìn sản phẩm đang chờ bạn khám phá. Đừng bỏ lỡ!" textFill="#e0e0e0">

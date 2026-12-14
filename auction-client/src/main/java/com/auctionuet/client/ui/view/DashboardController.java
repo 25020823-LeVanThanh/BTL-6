@@ -118,14 +118,14 @@ public class DashboardController {
         }
     }
 
-    /** Hiện "◎ username (ROLE)" trên sidebar; chưa có user thì hiện Guest. */
+    /** Hiện "username (ROLE)" trên sidebar; chưa có user thì hiện Guest. */
     private void renderUserHeader(UserDTO currentUser) {
         if (currentUser != null) {
             String name = currentUser.getUsername();
             String roleName = currentUser.getRole() != null ? currentUser.getRole().name() : "UNKNOWN";
-            userNameLabel.setText("◎ " + name + " (" + roleName + ")");
+            userNameLabel.setText(name + " (" + roleName + ")");
         } else {
-            userNameLabel.setText("◎ Guest");
+            userNameLabel.setText("Guest");
         }
     }
 
