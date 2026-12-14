@@ -2,6 +2,7 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import javafx.application.Platform;
@@ -156,8 +157,8 @@ public class AdminItemsController {
         title.getStyleClass().add("approval-card-title");
         title.setWrapText(true);
 
-        Label seller = createDetailLabel("Seller: " + item.getSeller().getUsername());
-        Label type = createDetailLabel("Loại: " + item.getType());
+        Label seller = createDetailLabel("Người bán: " + item.getSeller().getUsername());
+        Label type = createDetailLabel("Loại: " + ItemDtoLabels.type(item.getType()));
         Label price = new Label(CurrencyFormatter.format(item.getStartingPrice()));
         price.getStyleClass().add("approval-card-price");
         Label created = createDetailLabel("Tạo lúc: " + formatCreatedAt(item));

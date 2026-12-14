@@ -22,6 +22,10 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import com.auctionuet.client.util.CurrencyInputHelper;
+import com.auctionuet.client.util.ItemDtoLabels;
+import javafx.scene.control.ListCell;
+import javafx.util.StringConverter;
+
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
@@ -63,6 +67,8 @@ public class CreateItemController {
             typeComboBox.getItems().add(type.name());
         }
         conditionComboBox.getItems().addAll(ItemCondition.values());
+        setupTypeComboLabels();
+        setupConditionComboLabels();
 
         typeComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             switchDynamicForm(newValue);
@@ -75,6 +81,60 @@ public class CreateItemController {
 
         // Cài đặt định dạng số tiền cho priceField
         CurrencyInputHelper.setupCurrencyInput(priceField);
+    }
+
+    private void setupTypeComboLabels() {
+        StringConverter<String> labels = new StringConverter<>() {
+            @Override
+            public String toString(String value) {
+                return ItemDtoLabels.type(value);
+            }
+
+            @Override
+            public String fromString(String text) {
+                return text;
+            }
+        };
+        typeComboBox.setConverter(labels);
+        typeComboBox.setButtonCell(typeCell(labels));
+        typeComboBox.setCellFactory(list -> typeCell(labels));
+    }
+
+    private ListCell<String> typeCell(StringConverter<String> labels) {
+        return new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : labels.toString(item));
+            }
+        };
+    }
+
+    private void setupConditionComboLabels() {
+        StringConverter<ItemCondition> labels = new StringConverter<>() {
+            @Override
+            public String toString(ItemCondition value) {
+                return ItemDtoLabels.condition(value);
+            }
+
+            @Override
+            public ItemCondition fromString(String text) {
+                return null;
+            }
+        };
+        conditionComboBox.setConverter(labels);
+        conditionComboBox.setButtonCell(conditionCell(labels));
+        conditionComboBox.setCellFactory(list -> conditionCell(labels));
+    }
+
+    private ListCell<ItemCondition> conditionCell(StringConverter<ItemCondition> labels) {
+        return new ListCell<>() {
+            @Override
+            protected void updateItem(ItemCondition item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : labels.toString(item));
+            }
+        };
     }
 
     /** Chỉ hiện khối thông số đúng loại sản phẩm; ẩn bằng cả visible và managed để không chừa khoảng trống. */

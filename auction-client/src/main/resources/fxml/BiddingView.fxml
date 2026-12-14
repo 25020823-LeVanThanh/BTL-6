@@ -37,7 +37,7 @@
                             <Label fx:id="statusBadge" styleClass="status-badge-running" style="-fx-background-radius: 20; -fx-padding: 5 15;" text="🟢 ĐANG DIỄN RA" />
                         </HBox>
                         <HBox alignment="CENTER_LEFT" spacing="20.0">
-                            <Label fx:id="sellerLabel" styleClass="text-secondary" text="👤 Seller: đang tải..." />
+                            <Label fx:id="sellerLabel" styleClass="text-secondary" text="👤 Người bán: đang tải..." />
                             <Region HBox.hgrow="ALWAYS" />
                             <Label fx:id="timeLeftLabel" styleClass="text-accent" text="⏰ Còn: 00:00:00">
                                 <font><Font name="System Bold" size="18.0" /></font>
@@ -87,7 +87,7 @@
                                 <TextField fx:id="bidAmountField" promptText="Nhập số tiền..." styleClass="text-field" prefWidth="200.0" HBox.hgrow="ALWAYS" />
                                 <Button fx:id="btnMic" mnemonicParsing="false" styleClass="btn-mic" text="Nói" onAction="#handleMicClicked" />
                                 <Button fx:id="btnVoiceSettings" mnemonicParsing="false" styleClass="btn-settings" text="⚙" onAction="#handleVoiceSettingsClicked" />
-                                <Button fx:id="placeBidBtn" mnemonicParsing="false" styleClass="button" style="-fx-background-color: #e94560;" text="🔨 Đặt giá" onAction="#handlePlaceBid" />
+                                <Button fx:id="placeBidBtn" mnemonicParsing="false" styleClass="button" style="-fx-background-color: #d6ae58; -fx-text-fill: #1a1000;" text="🔨 Đặt giá" onAction="#handlePlaceBid" />
                             </HBox>
                             <Label fx:id="voiceBidStatusLabel" styleClass="text-accent" style="-fx-font-size: 13px;" text="" />
                             <Label fx:id="bidStatusLabel" styleClass="error-label" text="" />

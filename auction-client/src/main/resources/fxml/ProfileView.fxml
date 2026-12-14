@@ -20,7 +20,7 @@
     <children>
         <VBox alignment="TOP_CENTER" prefWidth="300.0" spacing="15.0" styleClass="card-bg" style="-fx-background-radius: 15; -fx-padding: 40 20; -fx-border-color: #0f3460; -fx-border-radius: 15; -fx-border-width: 2;">
             <children>
-                <Circle fx:id="avatarCircle" fill="#4ecdc4" radius="65.0" stroke="#1a1a2e" strokeType="INSIDE" strokeWidth="4.0" />
+                <Circle fx:id="avatarCircle" fill="#ffd700" radius="65.0" stroke="#0a0a0a" strokeType="INSIDE" strokeWidth="4.0" />
                 <Label fx:id="usernameLabel" styleClass="text-primary" text="\@nguyencaocong">
                     <font><Font name="System Bold" size="22.0" /></font>
                     <VBox.margin><Insets top="10.0" /></VBox.margin>
@@ -32,7 +32,7 @@
                     <VBox.margin><Insets top="15.0" /></VBox.margin>
                     <font><Font size="14.0" /></font>
                 </Label>
-                <Button fx:id="btnToggleEditProfile" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleToggleEditProfile" style="-fx-background-color: transparent; -fx-border-color: #4ecdc4; -fx-border-radius: 25; -fx-text-fill: #4ecdc4; -fx-padding: 10; -fx-font-weight: bold;" text="Chỉnh sửa Profile">
+                <Button fx:id="btnToggleEditProfile" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleToggleEditProfile" style="-fx-background-color: transparent; -fx-border-color: #ffd700; -fx-border-radius: 25; -fx-text-fill: #ffd700; -fx-padding: 10; -fx-font-weight: bold;" text="Chỉnh sửa Profile">
                     <VBox.margin><Insets top="30.0" /></VBox.margin>
                     <font><Font size="14.0" /></font>
                 </Button>
@@ -40,8 +40,8 @@
                     <children>
                         <HBox spacing="8.0">
                             <children>
-                                <Button fx:id="btnChooseUsernameEdit" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleChooseUsernameEdit" style="-fx-background-color: transparent; -fx-border-color: #4ecdc4; -fx-border-radius: 8; -fx-text-fill: #4ecdc4; -fx-padding: 8; -fx-font-weight: bold;" text="Đổi tên" HBox.hgrow="ALWAYS" />
-                                <Button fx:id="btnChoosePasswordEdit" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleChoosePasswordEdit" style="-fx-background-color: transparent; -fx-border-color: #4ecdc4; -fx-border-radius: 8; -fx-text-fill: #4ecdc4; -fx-padding: 8; -fx-font-weight: bold;" text="Đổi mật khẩu" HBox.hgrow="ALWAYS" />
+                                <Button fx:id="btnChooseUsernameEdit" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleChooseUsernameEdit" style="-fx-background-color: transparent; -fx-border-color: #ffd700; -fx-border-radius: 8; -fx-text-fill: #ffd700; -fx-padding: 8; -fx-font-weight: bold;" text="Đổi tên" HBox.hgrow="ALWAYS" />
+                                <Button fx:id="btnChoosePasswordEdit" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleChoosePasswordEdit" style="-fx-background-color: transparent; -fx-border-color: #ffd700; -fx-border-radius: 8; -fx-text-fill: #ffd700; -fx-padding: 8; -fx-font-weight: bold;" text="Đổi mật khẩu" HBox.hgrow="ALWAYS" />
                             </children>
                         </HBox>
                         <VBox fx:id="usernameEditBox" managed="false" spacing="8.0" visible="false">
@@ -56,7 +56,7 @@
                                 <PasswordField fx:id="confirmPasswordField" promptText="Xác nhận mật khẩu mới" />
                             </children>
                         </VBox>
-                        <Button fx:id="btnSaveProfile" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleSaveProfile" style="-fx-background-color: #4ecdc4; -fx-text-fill: #1a1a2e; -fx-padding: 10; -fx-font-weight: bold; -fx-background-radius: 8;" text="Lưu thay đổi" />
+                        <Button fx:id="btnSaveProfile" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleSaveProfile" style="-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-padding: 10; -fx-font-weight: bold; -fx-background-radius: 8;" text="Lưu thay đổi" />
                         <Label fx:id="profileMessageLabel" text="" wrapText="true" />
                     </children>
                 </VBox>

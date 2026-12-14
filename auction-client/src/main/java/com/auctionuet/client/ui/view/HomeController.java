@@ -119,7 +119,7 @@ public class HomeController {
         card.setStyle(
             "-fx-background-radius: 12; " +
             "-fx-padding: 20; " +
-            "-fx-border-color: #0f3460; " +
+            "-fx-border-color: #3d3420; " +
             "-fx-border-radius: 12; " +
             "-fx-border-width: 1;"
         );
@@ -139,7 +139,7 @@ public class HomeController {
         timeLabel.getStyleClass().add("text-detail");
 
         String seller = auction.getSeller() != null ? auction.getSeller().getUsername() : "Chưa rõ";
-        Label sellerLabel = new Label("Seller: " + seller);
+        Label sellerLabel = new Label("Người bán: " + seller);
         sellerLabel.setStyle("-fx-font-size: 13px;");
         sellerLabel.getStyleClass().add("text-secondary");
 
@@ -150,8 +150,8 @@ public class HomeController {
             Button btnDetail = new Button("Xem chi tiết");
             btnDetail.setMaxWidth(Double.MAX_VALUE);
             btnDetail.setStyle(
-                "-fx-background-color: #4ecdc4; " +
-                "-fx-text-fill: #1a1a2e; " +
+                "-fx-background-color: #d6ae58; " +
+                "-fx-text-fill: #1a1000; " +
                 "-fx-font-weight: bold; " +
                 "-fx-background-radius: 8; " +
                 "-fx-padding: 8 16; " +
@@ -179,7 +179,7 @@ public class HomeController {
 
         Hyperlink detailLink = new Hyperlink("Xem chi tiết thông tin");
         detailLink.setStyle(
-                "-fx-text-fill: #14b8a6; " +
+                "-fx-text-fill: #ffd700; " +
                 "-fx-font-weight: bold; " +
                 "-fx-border-color: transparent; " +
                 "-fx-padding: 0;");

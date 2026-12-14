@@ -41,12 +41,12 @@ public class AuthServiceImpl implements AuthService {
             case ADMIN -> new Admin(userId, fullName, email, account);
             case BIDDER -> new Bidder(userId, fullName, email, account, null);
         };
-        return userRepository.save(newUser); // Lưu người dùng mới xuống file users.json
+        return userRepository.save(newUser);
     }
 
     public Session login(String username, String rawPassword) {
-        User user = userRepository.findByUsername(username) // Tìm user trong file JSON theo username
-                .orElseThrow(() -> new IllegalArgumentException("Sai tên đăng nhập hoặc mật khẩu")); // Báo lỗi chung để tránh lộ thông tin tài khoản tồn tại
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("Sai tên đăng nhập hoặc mật khẩu"));
 
         Account account = user.getAccount();
         // Kiểm tra mật khẩu người dùng nhập vào có khớp với chuỗi đã băm trong Account không
@@ -71,6 +71,6 @@ public class AuthServiceImpl implements AuthService {
         }
 
         account.setPasswordHash(PasswordUtils.hashPassword(newPassword)); // Băm mật khẩu mới và cập nhật vào Account
-        userRepository.save(user); // Lưu lại thông tin mới xuống file users.json
+        userRepository.save(user);
     }
 }

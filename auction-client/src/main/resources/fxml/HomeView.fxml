@@ -9,9 +9,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<ScrollPane fitToWidth="true" styleClass="dark-bg-scroll" style="-fx-border-color: transparent;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.auctionuet.client.ui.view.HomeController">
+<ScrollPane fitToWidth="true" fitToHeight="true" styleClass="dark-bg-scroll, gold-veins-bg" style="-fx-border-color: transparent; -fx-background-color: transparent;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.auctionuet.client.ui.view.HomeController">
     <content>
-        <VBox spacing="25.0" styleClass="dark-bg">
+        <VBox spacing="25.0" styleClass="dark-bg, gold-veins-bg" minHeight="900.0" maxWidth="Infinity">
             <padding>
                 <Insets bottom="40.0" left="40.0" right="40.0" top="30.0" />
             </padding>
@@ -26,7 +26,7 @@
                                 <Label text="Hàng nghìn sản phẩm đang chờ bạn khám phá. Đừng bỏ lỡ!" textFill="#e0e0e0">
                                     <font><Font size="16.0" /></font>
                                 </Label>
-                                <Button fx:id="btnExplore" mnemonicParsing="false" style="-fx-background-color: #4ecdc4; -fx-text-fill: #1a1a2e; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 12 30; -fx-font-size: 16px;" text="Khám phá ngay" />
+                                <Button fx:id="btnExplore" mnemonicParsing="false" style="-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 12 30; -fx-font-size: 16px;" text="Khám phá ngay" />
                             </children>
                         </VBox>
                     </children>
@@ -69,7 +69,7 @@
                     <VBox.margin><Insets top="20.0" /></VBox.margin>
                 </Label>
 
-                <HBox fx:id="endingSoonBox" spacing="20.0" styleClass="card-bg" style="-fx-padding: 30; -fx-background-radius: 12; -fx-border-color: #0f3460; -fx-border-radius: 12;">
+                <HBox fx:id="endingSoonBox" spacing="20.0" styleClass="card-bg" style="-fx-padding: 30; -fx-background-radius: 12; -fx-border-color: #5a4a1a; -fx-border-radius: 12;">
                     <children>
                         <Label fx:id="endingSoonPlaceholder" styleClass="text-secondary" text="Đang tải dữ liệu..." style="-fx-font-style: italic;">
                             <font><Font size="16.0" /></font>

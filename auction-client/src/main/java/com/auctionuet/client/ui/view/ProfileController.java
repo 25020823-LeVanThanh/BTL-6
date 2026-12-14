@@ -76,9 +76,9 @@ public class ProfileController {
             roleLabel.setText(role);
 
             if ("SELLER".equals(role)) {
-                roleLabel.setStyle("-fx-background-color: #e94560; -fx-background-radius: 10; -fx-padding: 6 18;");
+                roleLabel.setStyle("-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-background-radius: 10; -fx-padding: 6 18;");
             } else {
-                roleLabel.setStyle("-fx-background-color: #3498db; -fx-background-radius: 10; -fx-padding: 6 18;");
+                roleLabel.setStyle("-fx-background-color: #1a1810; -fx-text-fill: #ffd700; -fx-background-radius: 10; -fx-padding: 6 18; -fx-border-color: #ffd700;");
             }
             statSecondTitleLabel.setText(getSecondStatTitle(currentUser));
 
@@ -395,12 +395,14 @@ public class ProfileController {
         setChoiceButtonActive(btnChoosePasswordEdit, visible);
     }
 
-    /** Nút đang chọn có nền teal, nút kia chỉ viền. */
+    /** Nút đang chọn nền vàng kim, nút kia chỉ viền. */
     private void setChoiceButtonActive(Button button, boolean active) {
-        String color = active ? "#4ecdc4" : "transparent";
-        String textColor = active ? "#1a1a2e" : "#4ecdc4";
+        String color = active
+                ? "#d6ae58"
+                : "transparent";
+        String textColor = active ? "#1a1000" : "#ffd700";
         button.setStyle("-fx-background-color: " + color
-                + "; -fx-border-color: #4ecdc4; -fx-border-radius: 8; -fx-background-radius: 8;"
+                + "; -fx-border-color: #ffd700; -fx-border-radius: 8; -fx-background-radius: 8;"
                 + " -fx-text-fill: " + textColor + "; -fx-padding: 8; -fx-font-weight: bold;");
     }
 

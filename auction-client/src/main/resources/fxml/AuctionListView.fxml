@@ -23,7 +23,7 @@
             <children>
                 <Button fx:id="btnMyAuctions" mnemonicParsing="false" prefWidth="135.0" styleClass="payment-filter-chip" text="My Auctions" />
                 <TextField fx:id="searchField" promptText="Tìm kiếm tên sản phẩm..." styleClass="text-field" HBox.hgrow="ALWAYS" />
-                <Button mnemonicParsing="false" onAction="#handleSearch" style="-fx-background-color: #4ecdc4; -fx-text-fill: #1a1a2e;" text="🔍 Tìm" />
+                <Button mnemonicParsing="false" onAction="#handleSearch" style="-fx-background-color: #d6ae58; -fx-text-fill: #1a1000;" text="🔍 Tìm" />
             </children>
         </HBox>
 

@@ -2,6 +2,7 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.ItemClient;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.AuctionStatus;
@@ -213,12 +214,12 @@ public class MyItemsController {
         price.getStyleClass().add("text-accent");
         price.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
 
-        Label type = new Label("Loại: " + item.getType());
+        Label type = new Label("Loại: " + ItemDtoLabels.type(item.getType()));
         type.getStyleClass().add("text-secondary");
         type.setWrapText(true);
         type.setStyle("-fx-font-size: 13px;");
 
-        Label condition = new Label("Tình trạng: " + item.getCondition());
+        Label condition = new Label("Tình trạng: " + ItemDtoLabels.condition(item.getCondition()));
         condition.getStyleClass().add("text-secondary");
         condition.setWrapText(true);
         condition.setStyle("-fx-font-size: 13px;");
@@ -324,41 +325,13 @@ public class MyItemsController {
         }
 
         for (Map.Entry<String, Object> entry : extraFields.entrySet()) {
-            Label label = new Label(formatExtraFieldName(entry.getKey()) + ": " + formatExtraFieldValue(entry.getValue()));
+            Label label = new Label(ItemDtoLabels.fieldLine(entry.getKey(), formatExtraFieldValue(entry.getValue())));
             label.getStyleClass().add("text-detail");
             label.setWrapText(true);
             label.setStyle("-fx-font-size: 12px;");
             labels.add(label);
         }
         return labels;
-    }
-
-    /** Đổi key camelCase thành nhãn đọc được; vài key có tên cố định. */
-    private String formatExtraFieldName(String key) {
-        if ("brand".equals(key)) {
-            return "Brand";
-        }
-        if ("warrantyMonths".equals(key)) {
-            return "Warranty";
-        }
-        if ("yearCreated".equals(key)) {
-            return "Year created";
-        }
-        if ("manufactureYear".equals(key)) {
-            return "Manufacture year";
-        }
-        if ("odo".equals(key)) {
-            return "Odo";
-        }
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < key.length(); i++) {
-            char ch = key.charAt(i);
-            if (i > 0 && Character.isUpperCase(ch)) {
-                result.append(' ');
-            }
-            result.append(i == 0 ? Character.toUpperCase(ch) : ch);
-        }
-        return result.toString();
     }
 
     /** Số nguyên bỏ phần .0. */
