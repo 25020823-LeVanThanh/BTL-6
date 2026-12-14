@@ -18,8 +18,7 @@
     <content>
         <HBox spacing="40.0" styleClass="dark-bg" style="-fx-padding: 40;">
     <children>
-        <VBox alignment="TOP_CENTER" prefWidth="300.0" spacing="15.0" styleClass="card-bg" style="-fx-background-radius: 15; -fx-padding: 40 20; -fx-border-color: #0f3460; -fx-border-radius: 15; -fx-border-width: 2;">
-            <children>
+        <VBox alignment="TOP_CENTER" prefWidth="300.0" spacing="15.0" styleClass="card-bg" style="-fx-background-radius: 15; -fx-padding: 40 20; -fx-border-color: #d6ae58; -fx-border-radius: 15; -fx-border-width: 2;">            <children>
                 <Circle fx:id="avatarCircle" fill="#ffd700" radius="65.0" stroke="#0a0a0a" strokeType="INSIDE" strokeWidth="4.0" />
                 <Label fx:id="usernameLabel" styleClass="text-primary" text="\@nguyencaocong">
                     <font><Font name="System Bold" size="22.0" /></font>
@@ -46,12 +45,54 @@
                     <VBox.margin><Insets top="30.0" /></VBox.margin>
                     <font><Font size="14.0" /></font>
                 </Button>
-                <VBox fx:id="editProfileBox" managed="false" spacing="10.0" visible="false" style="-fx-padding: 10 0 0 0;">
+                <VBox fx:id="editProfileBox"
+                      managed="false"
+                      spacing="15.0"
+                      visible="false">
                     <children>
-                        <HBox spacing="8.0">
+                        <HBox alignment="CENTER" spacing="10.0">
                             <children>
-                                <Button fx:id="btnChooseUsernameEdit" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleChooseUsernameEdit" style="-fx-background-color: transparent; -fx-border-color: #ffd700; -fx-border-radius: 8; -fx-text-fill: #ffd700; -fx-padding: 8; -fx-font-weight: bold;" text="Đổi tên" HBox.hgrow="ALWAYS" />
-                                <Button fx:id="btnChoosePasswordEdit" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleChoosePasswordEdit" style="-fx-background-color: transparent; -fx-border-color: #ffd700; -fx-border-radius: 8; -fx-text-fill: #ffd700; -fx-padding: 8; -fx-font-weight: bold;" text="Đổi mật khẩu" HBox.hgrow="ALWAYS" />
+                                <Button fx:id="btnChooseUsernameEdit"
+                                        mnemonicParsing="false"
+                                        onAction="#handleChooseUsernameEdit"
+                                        minWidth="0.0"
+                                        prefWidth="120.0"
+                                        maxWidth="Infinity"
+                                        minHeight="42.0"
+                                        prefHeight="42.0"
+                                        maxHeight="42.0"
+                                        style="-fx-background-color: transparent;
+                       -fx-border-color: #d6ae58;
+                       -fx-border-width: 1;
+                       -fx-border-radius: 8;
+                       -fx-background-radius: 8;
+                       -fx-text-fill: #d6ae58;
+                       -fx-font-size: 14px;
+                       -fx-padding: 0 8;
+                       -fx-font-weight: bold;"
+                                        text="Đổi tên"
+                                        HBox.hgrow="ALWAYS" />
+
+                                <Button fx:id="btnChoosePasswordEdit"
+                                        mnemonicParsing="false"
+                                        onAction="#handleChoosePasswordEdit"
+                                        minWidth="0.0"
+                                        prefWidth="120.0"
+                                        maxWidth="Infinity"
+                                        minHeight="42.0"
+                                        prefHeight="42.0"
+                                        maxHeight="42.0"
+                                        style="-fx-background-color: transparent;
+                       -fx-border-color: #d6ae58;
+                       -fx-border-width: 1;
+                       -fx-border-radius: 8;
+                       -fx-background-radius: 8;
+                       -fx-text-fill: #d6ae58;
+                       -fx-font-size: 14px;
+                       -fx-padding: 0 8;
+                       -fx-font-weight: bold;"
+                                        text="Đổi mật khẩu"
+                                        HBox.hgrow="ALWAYS" />
                             </children>
                         </HBox>
                         <VBox fx:id="usernameEditBox" managed="false" spacing="8.0" visible="false">
@@ -79,8 +120,7 @@
                     <font><Font name="System Bold" size="26.0" /></font>
                 </Label>
 
-                <HBox fx:id="balanceSummaryBox" alignment="CENTER_LEFT" spacing="20.0" styleClass="card-bg" style="-fx-background-radius: 12; -fx-padding: 25; -fx-border-color: #0f3460; -fx-border-radius: 12;">
-                    <children>
+                <HBox fx:id="balanceSummaryBox" alignment="CENTER_LEFT" spacing="20.0" styleClass="card-bg" style="-fx-background-radius: 12; -fx-padding: 25; -fx-border-color: #d6ae58; -fx-border-radius: 12;">                    <children>
                         <VBox spacing="8.0">
                             <children>
                                 <Label styleClass="text-secondary" text="Số dư khả dụng">

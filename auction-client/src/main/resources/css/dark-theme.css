@@ -624,24 +624,37 @@
     -fx-text-fill: #fff2cb;
 }
 
-.time-radio-button .radio {
+.time-radio-button > .radio {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
     -fx-border-color: #8d7542;
     -fx-border-width: 1.4;
-    -fx-border-radius: 50%;
-    -fx-padding: 4;
+    -fx-border-radius: 999;
+
+    -fx-min-width: 20px;
+    -fx-pref-width: 20px;
+    -fx-max-width: 20px;
+
+    -fx-min-height: 20px;
+    -fx-pref-height: 20px;
+    -fx-max-height: 20px;
+
+    -fx-padding: 0;
 }
 
-.time-radio-button:selected .radio {
-    -fx-border-color: #D6AE58;
+.time-radio-button:selected > .radio {
+    -fx-border-color: #d6ae58;
+    -fx-background-color: #d6ae58;
+    -fx-background-insets: 5;
+    -fx-background-radius: 999;
 }
 
-.time-radio-button .dot {
+.time-radio-button > .radio > .dot,
+.time-radio-button:selected > .radio > .dot {
     -fx-background-color: transparent;
-}
-
-.time-radio-button:selected .dot {
-    -fx-background-color: #D6AE58;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
 }
 
 .time-custom-row {

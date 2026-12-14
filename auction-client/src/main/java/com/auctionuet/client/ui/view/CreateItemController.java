@@ -9,6 +9,7 @@ import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemCondition;
 import com.auctionuet.protocol.enums.ItemType;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -44,6 +45,7 @@ public class CreateItemController {
     @FXML private Label statusLabel;
     @FXML private Button submitBtn;
     @FXML private Button uploadBtn;
+    @FXML private Button cancelBtn;
     @FXML private ImageView previewImageView;
     @FXML private StackPane previewContainer;
 
@@ -59,6 +61,17 @@ public class CreateItemController {
     public void setSuccessCallback(Runnable successCallback) {
         this.successCallback = successCallback;
     }
+    // Thiết lập chức năng cho nút Hủy
+    public void setCancelCallback(Runnable cancelCallback) {
+        cancelBtn.setVisible(true);
+        cancelBtn.setManaged(true);
+
+        cancelBtn.setOnAction(e -> cancelCallback.run());
+
+        // Không cho hủy khi đang gửi sản phẩm lên Server
+        cancelBtn.disableProperty().bind(submitBtn.disableProperty());
+    }
+
 
     /** Điền loại sản phẩm, tình trạng, đổi form phụ theo loại và xem trước ảnh khi URL đổi. */
     @FXML
@@ -97,7 +110,25 @@ public class CreateItemController {
         };
         typeComboBox.setConverter(labels);
         typeComboBox.setButtonCell(typeCell(labels));
-        typeComboBox.setCellFactory(list -> typeCell(labels));
+
+        // Đổi màu chữ khi chưa chọn loại sản phẩm
+        typeComboBox.getButtonCell().styleProperty().bind(
+                Bindings.when(typeComboBox.valueProperty().isNull())
+                        .then("-fx-text-fill: #8a8274;")
+                        .otherwise("")
+        );
+
+        // Đổi màu các lựa chọn trong danh sách
+        typeComboBox.setCellFactory(list -> {
+            ListCell<String> cell = typeCell(labels);
+
+            cell.styleProperty().bind(
+                    Bindings.when(cell.selectedProperty())
+                            .then("")
+                            .otherwise("-fx-text-fill: #d6ae58;")
+            );
+            return cell;
+        });
     }
 
     private ListCell<String> typeCell(StringConverter<String> labels) {
@@ -124,7 +155,26 @@ public class CreateItemController {
         };
         conditionComboBox.setConverter(labels);
         conditionComboBox.setButtonCell(conditionCell(labels));
-        conditionComboBox.setCellFactory(list -> conditionCell(labels));
+
+        // Đổi màu chữ khi chưa chọn tình trạng
+        conditionComboBox.getButtonCell().styleProperty().bind(
+                Bindings.when(conditionComboBox.valueProperty().isNull())
+                        .then("-fx-text-fill: #8a8274;")
+                        .otherwise("")
+        );
+
+        // Đổi màu các lựa chọn trong danh sách
+        conditionComboBox.setCellFactory(list -> {
+            ListCell<ItemCondition> cell = conditionCell(labels);
+
+            cell.styleProperty().bind(
+                    Bindings.when(cell.selectedProperty())
+                            .then("")
+                            .otherwise("-fx-text-fill: #d6ae58;")
+            );
+
+            return cell;
+        });
     }
 
     private ListCell<ItemCondition> conditionCell(StringConverter<ItemCondition> labels) {

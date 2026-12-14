@@ -17,6 +17,12 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.Node;
+import javafx.scene.control.ScrollPane;
+import javafx.animation.Animation;
+import javafx.animation.Interpolator;
+import javafx.animation.RotateTransition;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +34,7 @@ import java.util.Map;
  * Seller tạo mới, gỡ, hoặc mở form tạo phiên khi sản phẩm đã duyệt và chưa có phiên đang chiếm.
  * Mỗi thẻ hiện trạng thái duyệt và trạng thái phiên mới nhất của vật phẩm.
  */
+
 public class MyItemsController {
     /** Vật phẩm chưa từng gắn phiên nào. */
     private static final String NO_AUCTION_STATUS = "NOT_AUCTIONS";
@@ -37,19 +44,45 @@ public class MyItemsController {
     @FXML private Button btnToggleCreate;
     @FXML private Button btnRefresh;
     @FXML private VBox createItemHost;
+    @FXML private VBox itemListBox;
     @FXML private TextField searchField;
 
     private final ItemClient itemClient = new ItemClient();
     private List<ItemCardData> allItems = new ArrayList<>();
+    private Label refreshIcon;
+    private RotateTransition refreshAnimation;
+
+    // Chuyển đổi giữa form đăng sản phẩm và danh sách vật phẩm
+    private void setCreateFormVisible(boolean visible) {
+        createItemHost.setVisible(visible);
+        createItemHost.setManaged(visible);
+
+        itemListBox.setVisible(!visible);
+        itemListBox.setManaged(!visible);
+
+        btnRefresh.setVisible(!visible);
+        btnRefresh.setManaged(!visible);
+
+        // Chỉ hiện nút New khi seller đang xem danh sách
+        boolean showNew = !visible && ClientSession.getInstance().isSeller();
+
+        btnToggleCreate.setVisible(showNew);
+        btnToggleCreate.setManaged(showNew);
+        btnToggleCreate.setText("+ New");
+    }
 
     /** Chỉ seller thấy nút tạo mới. Mở màn là tải danh sách vật phẩm. */
     @FXML
     public void initialize() {
         boolean seller = ClientSession.getInstance().isSeller();
+
         btnToggleCreate.setVisible(seller);
         btnToggleCreate.setManaged(seller);
         btnToggleCreate.setOnAction(e -> toggleCreateItemForm());
-        btnRefresh.setOnAction(e -> loadMyItems());
+
+        setupRefreshAnimation();
+        btnRefresh.setOnAction(e -> loadMyItems(true));
+
         setupFilters();
         loadMyItems();
     }
@@ -65,20 +98,29 @@ public class MyItemsController {
         if (createItemHost.getChildren().isEmpty()) {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/CreateItemView.fxml"));
+
                 Parent form = loader.load();
                 CreateItemController controller = loader.getController();
                 controller.setSuccessCallback(this::handleItemCreated);
-                createItemHost.getChildren().setAll(form);
+                controller.setCancelCallback(this::hideCreateItemForm);
+
+                // Tránh lồng hai ScrollPane vào nhau
+                if (form instanceof ScrollPane scrollPane) {
+                    Node content = scrollPane.getContent();
+                    scrollPane.setContent(null);
+                    createItemHost.getChildren().setAll(content);
+                }
+                else {
+                    createItemHost.getChildren().setAll(form);
+                }
+
             } catch (Exception e) {
                 statusLabel.setText("Lỗi mở form tạo vật phẩm: " + e.getMessage());
                 return;
             }
         }
-
         boolean visible = !createItemHost.isVisible();
-        createItemHost.setVisible(visible);
-        createItemHost.setManaged(visible);
-        btnToggleCreate.setText(visible ? "Ẩn" : "+  New");
+        setCreateFormVisible(visible);
     }
 
     /** Tạo xong thì đóng form và tải lại lưới. */
@@ -90,29 +132,41 @@ public class MyItemsController {
 
     /** Ẩn form tạo và trả chữ nút về "+  New". */
     private void hideCreateItemForm() {
-        createItemHost.setVisible(false);
-        createItemHost.setManaged(false);
-        btnToggleCreate.setText("+  New");
+        setCreateFormVisible(false);
     }
 
     /** Lấy vật phẩm của user rồi gắn trạng thái phiên mới nhất cho từng thẻ. */
     private void loadMyItems() {
+        loadMyItems(false);
+    }
+
+    private void loadMyItems(boolean animate) {
         String token = ClientSession.getInstance().getToken();
+
         if (token == null) {
             statusLabel.setText("Bạn chưa đăng nhập.");
             return;
+        }
+
+        if (animate) {
+            startRefreshAnimation();
+            statusLabel.setText("Đang tải danh sách...");
         }
 
         new Thread(() -> {
             try {
                 List<ItemDTO> items = itemClient.getMyItems(token);
                 List<ItemCardData> loadedItems = loadItemCardData(token, items);
-                Platform.runLater(() -> {
-                    allItems = loadedItems;
-                    applyFilters();
-                });
-            } catch (Exception e) {
+
+                Platform.runLater(() -> {allItems = loadedItems;applyFilters();});
+            }
+            catch (Exception e) {
                 Platform.runLater(() -> statusLabel.setText("Lỗi tải vật phẩm: " + e.getMessage()));
+
+            } finally {
+                if (animate) {
+                    Platform.runLater(this::stopRefreshAnimation);
+                }
             }
         }).start();
     }
@@ -415,5 +469,45 @@ public class MyItemsController {
 
     /** Dữ liệu một thẻ: vật phẩm và mã trạng thái phiên đại diện. */
     private record ItemCardData(ItemDTO item, String auctionStatus) {
+    }
+
+    // Thiết lập hiệu ứng xoay cho biểu tượng làm mới
+    private void setupRefreshAnimation() {
+        refreshIcon = new Label("⟳");
+
+        refreshIcon.setStyle(
+                "-fx-text-fill: #d6ae58;"
+                        + "-fx-font-size: 20px;"
+                        + "-fx-padding: 0;"
+        );
+
+        refreshIcon.setMouseTransparent(true);
+
+        // Tách biểu tượng khỏi phần khung của nút
+        btnRefresh.setText("");
+        btnRefresh.setGraphic(refreshIcon);
+
+        refreshAnimation = new RotateTransition(
+                Duration.millis(850),
+                refreshIcon
+        );
+
+        refreshAnimation.setFromAngle(0);
+        refreshAnimation.setToAngle(360);
+        refreshAnimation.setInterpolator(Interpolator.LINEAR);
+        refreshAnimation.setCycleCount(Animation.INDEFINITE);
+    }
+
+    // Bắt đầu hiệu ứng khi tải lại danh sách
+    private void startRefreshAnimation() {
+        btnRefresh.setDisable(true);
+        refreshAnimation.playFromStart();
+    }
+
+    // Dừng hiệu ứng sau khi tải xong danh sách
+    private void stopRefreshAnimation() {
+        refreshAnimation.stop();
+        refreshIcon.setRotate(0);
+        btnRefresh.setDisable(false);
     }
 }

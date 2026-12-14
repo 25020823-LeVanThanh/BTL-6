@@ -42,7 +42,7 @@ public class DashboardController {
         // 3. Tài khoản dùng mật khẩu mặc định phải đổi mật khẩu trước.
         loadView(ClientSession.getInstance().isMustChangePassword()
                 ? "/fxml/ProfileView.fxml"
-                : "/fxml/AuctionListView.fxml");
+                : "/fxml/HomeView.fxml");
 
         // 4. Gắn sự kiện cho các nút (Bấm vào đâu thì sáng nút đó)
         btnHome.setOnAction(e -> {
@@ -111,7 +111,7 @@ public class DashboardController {
 
         btnLogout.setOnAction(e -> handleLogout());
 
-        setActiveButton(ClientSession.getInstance().isMustChangePassword() ? btnProfile : btnAuctionList);
+        setActiveButton(ClientSession.getInstance().isMustChangePassword() ? btnProfile : btnHome);
 
         // 5. Cập nhật icon nút toggle theme theo trạng thái hiện tại
         if (btnToggleTheme != null) {
