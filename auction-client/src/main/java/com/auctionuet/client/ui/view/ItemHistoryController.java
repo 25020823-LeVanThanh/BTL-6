@@ -15,6 +15,11 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -33,6 +38,7 @@ public class ItemHistoryController {
     @FXML private ImageView productImageView;
     @FXML private TableView<AuctionDTO> auctionHistoryTable;
     @FXML private TableColumn<AuctionDTO, String> titleCol, priceCol, statusCol, timeCol;
+    @FXML private javafx.scene.control.Button btnBack;
 
     private final ItemClient itemClient = new ItemClient();
     private ItemDTO currentItem;
@@ -49,6 +55,23 @@ public class ItemHistoryController {
         loadAuctionHistory();
     }
 
+    @FXML
+    private void handleBack() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/MyItemsView.fxml"));
+            Parent root = loader.load();
+
+            Parent currentRoot = btnBack.getScene().getRoot();
+            if (currentRoot instanceof HBox) {
+                VBox mainCard = (VBox) ((HBox) currentRoot).getChildren().get(1);
+                StackPane contentArea = (StackPane) mainCard.getChildren().get(1);
+                contentArea.getChildren().setAll(root);
+            }
+        } catch (Exception e) {
+            statusLabel.setText("Lỗi quay lại danh sách vật phẩm: " + e.getMessage());
+        }
+    }
+
     /** Điền tên, chủ sở hữu, loại, tình trạng, mô tả, thông số và ảnh. */
     private void updateItemInfo(ItemDTO item) {
         if (item == null) {
@@ -60,8 +83,10 @@ public class ItemHistoryController {
         ownerLabel.setText("Chủ sở hữu: " + usernameOf(item.getSeller()));
         typeLabel.setText("Loại: " + ItemDtoLabels.type(item.getType()));
         conditionLabel.setText("Tình trạng: " + ItemDtoLabels.condition(item.getCondition()));
-        descriptionLabel.setText(nullToEmpty(item.getDescription()));
-        specLabel.setText("Thông số: " + ItemDtoLabels.extraFieldsBlock(item.getExtraFields(), "--", " | "));
+        descriptionLabel.setText("Mô tả: " + (item.getDescription() == null || item.getDescription().isBlank()
+                ? "--"
+                : item.getDescription()));
+        specLabel.setText(buildSpecsText(item));
 
         // Tải hình ảnh sản phẩm thực tế và quản lý placeholder qua ImageLoader
         ImageLoader.loadImage(productImageView, imagePlaceholderLabel, item.getImageUrl());
@@ -145,5 +170,31 @@ public class ItemHistoryController {
     /** Lấy username của seller; thiếu user thì "Chưa rõ". */
     private String usernameOf(UserDTO user) {
         return user != null ? user.getUsername() : "Chưa rõ";
+    }
+
+    private String buildSpecsText(ItemDTO item) {
+        if (item == null || item.getExtraFields() == null || item.getExtraFields().isEmpty()) {
+            return "Thông số: --";
+        }
+
+        StringBuilder sb = new StringBuilder("Thông số:");
+        item.getExtraFields().forEach((key, value) -> {
+            sb.append("\n• ")
+                    .append(ItemDtoLabels.fieldName(key))
+                    .append(": ")
+                    .append(formatExtraValue(value));
+        });
+
+        return sb.toString();
+    }
+
+    private String formatExtraValue(Object value) {
+        if (value instanceof Number number) {
+            double d = number.doubleValue();
+            if (d == Math.rint(d)) {
+                return String.format("%.0f", d); // bỏ .0
+            }
+        }
+        return value != null ? value.toString() : "--";
     }
 }

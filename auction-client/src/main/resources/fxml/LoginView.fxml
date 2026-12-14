@@ -30,12 +30,12 @@
 
         <!-- Form fields -->
         <VBox spacing="5.0">
-            <Label styleClass="text-secondary" text="Tên đăng nhập" />
+            <Label styleClass="auth-field-label" text="Tên đăng nhập" />
             <TextField fx:id="usernameField" promptText="Nhập tên đăng nhập..." />
         </VBox>
 
         <VBox spacing="5.0">
-            <Label styleClass="text-secondary" text="Mật khẩu" />
+            <Label styleClass="auth-field-label" text="Mật khẩu" />
             <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu..." />
         </VBox>
 

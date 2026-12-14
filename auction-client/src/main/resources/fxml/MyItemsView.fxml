@@ -54,16 +54,7 @@
                                     minHeight="36.0"
                                     prefHeight="36.0"
                                     maxHeight="36.0"
-                                    style="-fx-background-color: #161616;
-                                           -fx-text-fill: #d6ae58;
-                                           -fx-border-color: #d6ae58;
-                                           -fx-border-radius: 8;
-                                           -fx-background-radius: 8;
-                                           -fx-font-size: 20px;
-                                           -fx-padding: 0;
-                                           -fx-alignment: center;"
-                                    text="⟳" />
-
+                                    styleClass="refresh-button" />
                         </HBox>
 
                         <VBox fx:id="createItemHost"
@@ -140,8 +131,6 @@
             <StackPane.margin>
                 <Insets bottom="24.0" right="28.0" />
             </StackPane.margin>
-
         </Button>
-
     </children>
 </StackPane>
