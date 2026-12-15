@@ -94,8 +94,11 @@ public class ItemHistoryController {
     private void styleTab(Button tab, boolean active) {
         tab.getStyleClass().removeAll("history-tab-active", "history-tab-inactive");
         tab.getStyleClass().add(active ? "history-tab-active" : "history-tab-inactive");
-        tab.setScaleX(active ? 1.04 : 1.0);
-        tab.setScaleY(active ? 1.08 : 1.0);
+
+        // Giữ animation nhưng không làm 2 tab lệch bề ngang
+        tab.setScaleX(1.0);
+        tab.setScaleY(active ? 1.04 : 1.0);
+        tab.setTranslateY(active ? -1.0 : 0.0);
     }
 
     private void showOnly(Node shown, Node hidden) {
