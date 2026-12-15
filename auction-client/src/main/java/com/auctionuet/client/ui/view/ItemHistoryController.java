@@ -117,7 +117,7 @@ public class ItemHistoryController {
         priceCol.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(CurrencyFormatter.format(cell.getValue().getCurrentPrice())));
         statusCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(
-                cell.getValue().getStatus() != null ? cell.getValue().getStatus().name() : "UNKNOWN"));
+                ItemDtoLabels.auctionStatus(cell.getValue().getStatus())));
         timeCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(formatTime(cell.getValue().getEndTime())));
     }
 

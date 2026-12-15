@@ -16,6 +16,8 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.geometry.Pos;
+import javafx.scene.control.ContentDisplay;
 
 import java.util.List;
 
@@ -41,6 +43,21 @@ public class AdminUsersController {
     public void initialize() {
         roleFilter.setItems(FXCollections.observableArrayList("Tất cả", "BIDDER", "SELLER", "ADMIN"));
         statusFilter.setItems(FXCollections.observableArrayList("Tất cả", "ACTIVE", "BLOCKED"));
+        // Tự động phân bổ chiều rộng các cột.
+        usersTable.setColumnResizePolicy(features -> {
+            if (features.getColumn() != null) {
+                return false;
+            }
+
+            return TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
+                    .call(features);
+        });
+
+        // Căn giữa và khóa vị trí toàn bộ các cột.
+        usersTable.getColumns().forEach(column -> {
+            column.setReorderable(false);
+            column.setStyle("-fx-alignment: CENTER;");
+        });
         roleFilter.setValue("Tất cả");
         statusFilter.setValue("Tất cả");
 
@@ -50,9 +67,11 @@ public class AdminUsersController {
         // Mỗi dòng bảng tự tạo nút Khóa/Mở khóa theo trạng thái hiện tại.
         actionColumn.setCellFactory(column -> new TableCell<>() {
             private final Button actionButton = new Button();
-
             {
                 actionButton.getStyleClass().add("table-action-button");
+                setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+                setAlignment(Pos.CENTER);
+
                 actionButton.setOnAction(event -> {
                     AdminUserDTO user = getTableView().getItems().get(getIndex());
                     AccountStatus nextStatus = user.getStatus() == AccountStatus.ACTIVE
@@ -75,7 +94,6 @@ public class AdminUsersController {
                 setGraphic(actionButton);
             }
         });
-
         refreshUsers();
     }
 

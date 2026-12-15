@@ -2,6 +2,7 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AuctionClient;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.enums.AuctionStatus;
 import javafx.application.Platform;
@@ -75,11 +76,19 @@ public class AuctionListController {
         }
 
         double width = viewportBounds.getWidth();
+
+        // Trừ khoảng đệm hai bên trước khi tính chiều rộng thẻ
+        double availableWidth = Math.max(3, width
+                - auctionGrid.getPadding().getLeft()
+                - auctionGrid.getPadding().getRight());
+
         auctionGrid.setMinWidth(width);
         auctionGrid.setPrefWidth(width);
         auctionGrid.setMaxWidth(width);
-        auctionGrid.setPrefWrapLength(width);
-        currentCardWidth = calculateCardWidth(width);
+        auctionGrid.setPrefWrapLength(availableWidth);
+
+        currentCardWidth = calculateCardWidth(availableWidth);
+
         auctionGrid.getChildren().forEach(node -> {
             if (node instanceof Region region) {
                 applyCardWidth(region);
@@ -220,22 +229,10 @@ public class AuctionListController {
         Label price = new Label();
         CurrencyFormatter.setMoneyText(price, item.getCurrentPrice());
         price.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
-        price.getStyleClass().add("text-accent");
+        price.getStyleClass().add("auction-list-price");
 
         AuctionStatus status = item.getStatus();
-        String statusStr = status != null ? status.name() : "UNKNOWN";
-        if (status == AuctionStatus.OPEN) {
-            statusStr = "SẮP DIỄN RA (OPEN)";
-        } else if (status == AuctionStatus.RUNNING) {
-            statusStr = "ĐANG DIỄN RA (RUNNING)";
-        } else if (status == AuctionStatus.FINISHED) {
-            statusStr = "ĐÃ KẾT THÚC (FINISHED)";
-        } else if (status == AuctionStatus.PAID) {
-            statusStr = "ĐÃ THANH TOÁN (PAID)";
-        } else if (status == AuctionStatus.CANCELED) {
-            statusStr = "ĐÃ HỦY (CANCELED)";
-        }
-        Label statusBadge = new Label(statusStr);
+        Label statusBadge = new Label(ItemDtoLabels.auctionStatus(status));
 
         if (status == AuctionStatus.RUNNING) {
             statusBadge.getStyleClass().add("status-badge-running");
@@ -289,11 +286,7 @@ public class AuctionListController {
         registerButton.setOnAction(e -> openBiddingView(registerButton, item));
 
         Hyperlink detailLink = new Hyperlink("Xem chi tiết thông tin");
-        detailLink.setStyle(
-                "-fx-text-fill: #14b8a6; " +
-                "-fx-font-weight: bold; " +
-                "-fx-border-color: transparent; " +
-                "-fx-padding: 0;");
+        detailLink.getStyleClass().add("auction-detail-link");
         detailLink.setOnAction(e -> openAuctionDetail(detailLink, item));
 
         HBox detailLinkBox = new HBox(detailLink);

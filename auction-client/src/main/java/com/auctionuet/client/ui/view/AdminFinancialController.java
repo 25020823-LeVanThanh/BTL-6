@@ -48,6 +48,20 @@ public class AdminFinancialController {
     /** Gắn cột, bộ lọc loại giao dịch và converter của combo user, rồi tải tổng quan. */
     @FXML
     public void initialize() {
+        // Tự động phân bổ chiều rộng và khóa resize thủ công.
+        transactionTable.setColumnResizePolicy(features -> {
+            if (features.getColumn() != null) {
+                return false;
+            }
+
+            return TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
+                    .call(features);
+        });
+        // Khóa vị trí và căn giữa toàn bộ các cột.
+        transactionTable.getColumns().forEach(column -> {
+            column.setReorderable(false);
+            column.setStyle("-fx-alignment: CENTER;");
+        });
         List<String> types = new ArrayList<>();
         types.add(ALL_TYPES);
         Arrays.stream(TransactionType.values()).map(Enum::name).forEach(types::add);

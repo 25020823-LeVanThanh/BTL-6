@@ -3,6 +3,7 @@ package com.auctionuet.client.util;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemCondition;
 import com.auctionuet.protocol.enums.ItemType;
+import com.auctionuet.protocol.enums.AuctionStatus;
 
 import java.util.Map;
 
@@ -85,6 +86,22 @@ public final class ItemDtoLabels {
             case "manufactureYear" -> "Năm sản xuất";
             case "odo" -> "Số km đã đi";
             default -> splitCamel(key);
+        };
+    }
+
+    /** Nhãn tiếng Việt của trạng thái phiên đấu giá. */
+    public static String auctionStatus(AuctionStatus status) {
+        if (status == null) {
+            return "Chưa rõ";
+        }
+
+        return switch (status) {
+            case OPEN -> "Sắp diễn ra";
+            case RUNNING -> "Đang diễn ra";
+            case WAITING_PAYMENT -> "Chờ thanh toán";
+            case FINISHED -> "Đã kết thúc";
+            case PAID -> "Đã thanh toán";
+            case CANCELED -> "Đã hủy";
         };
     }
 

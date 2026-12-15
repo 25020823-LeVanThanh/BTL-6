@@ -323,7 +323,9 @@ public class PaymentController {
                 paid ? "Đã thanh toán: " : (expired ? "Quá hạn: " : "Phải trả: "),
                 auction.getCurrentPrice());
         price.getStyleClass().add("text-accent");
-        price.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        price.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+        price.setWrapText(true);
+        price.setMaxWidth(Double.MAX_VALUE);
 
         Label total = new Label(paid || expired
                 ? "Giá thắng: " + CurrencyFormatter.format(auction.getCurrentPrice())
@@ -341,23 +343,47 @@ public class PaymentController {
         Label state = new Label(expired ? "Đã quá hạn thanh toán" : (paid ? "Đã thanh toán" : "Chưa thanh toán"));
         state.getStyleClass().add(expired ? "status-badge-canceled" : (paid ? "status-badge-finished" : "status-badge-open"));
 
-        Label time = new Label(paid
-                ? "Thanh toán: " + formatTime(paidTimeOf(auction))
-                : expired
-                        ? "Kết thúc: " + formatTime(auction.getEndTime())
-                        : "Hạn: " + formatTime(auction.getPaymentDeadlineAt()));
+        Label time = new Label(expired
+                ? "Kết thúc: " + formatTime(auction.getEndTime())
+                : "Hạn: " + formatTime(auction.getPaymentDeadlineAt()));
+
         time.getStyleClass().add("text-secondary");
+        time.setWrapText(true);
+
+        time.setVisible(!paid);
+        time.setManaged(!paid);
 
         Button payButton = new Button(paid || expired ? "Xem chi tiết" : "Thanh toán");
         payButton.getStyleClass().add("button");
-        payButton.setMaxWidth(Double.MAX_VALUE);
+
+        if (paid || expired) {
+            payButton.setStyle(
+                    "-fx-font-size: 13px;" +
+                            "-fx-padding: 7 12;" +
+                            "-fx-font-weight: bold;"
+            );
+            payButton.setMinWidth(0);
+            payButton.setPrefWidth(125);
+            payButton.setMaxWidth(125);
+        } else {
+            payButton.setMaxWidth(Double.MAX_VALUE);
+        }
+
         if (auction.getStatus() == AuctionStatus.WAITING_PAYMENT) {
             payButton.setOnAction(e -> payAuctionFromWallet(payButton, auction));
         } else {
             payButton.setOnAction(e -> openAuctionDetail(payButton, auction.getId()));
         }
 
-        card.getChildren().addAll(title, price, state, total, time, payButton);
+        if (paid || expired) {
+            HBox buttonBox = new HBox(payButton);
+            buttonBox.setAlignment(javafx.geometry.Pos.CENTER);
+            buttonBox.setMaxWidth(Double.MAX_VALUE);
+
+            card.getChildren().addAll(title, price, state, total, buttonBox);
+        } else {
+            card.getChildren().addAll(title, price, state, total, time, payButton);
+        }
         return card;
     }
 

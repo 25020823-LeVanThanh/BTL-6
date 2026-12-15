@@ -33,6 +33,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.Node;
 
 import com.auctionuet.client.util.CurrencyInputHelper;
 import java.time.LocalDateTime;
@@ -60,6 +61,7 @@ public class AuctionDetailController {
     @FXML private LineChart<Number, Number> bidPriceChart;
 
     @FXML private Button btnStartAuction;
+    @FXML private Button btnBack;
     @FXML private HBox actionArea;
     @FXML private HBox biddingArea;
     @FXML private VBox specBox;
@@ -87,9 +89,22 @@ public class AuctionDetailController {
     public void initialize() {
         btnPlaceBid.setOnAction(e -> handlePlaceBid());
         btnPayAuction.setOnAction(e -> handlePayAuction());
+        bidHistoryTable.setColumnResizePolicy(features -> {
+            if (features.getColumn() != null) {
+                return false;
+            }
+            return TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
+                    .call(features);
+        });
+
+        bidHistoryTable.getColumns().forEach(column -> {
+            column.setReorderable(false);
+        });
         setupBidHistoryTable();
         setupBidPriceChart();
         CurrencyInputHelper.setupCurrencyInput(bidAmountField);
+        adminCancelErrorLabel.setVisible(false);
+        adminCancelErrorLabel.setManaged(false);
     }
 
     /** Màn danh sách truyền id vào sau khi FXML load xong. */
@@ -110,7 +125,7 @@ public class AuctionDetailController {
         adminCancelArea.setVisible(false);
         adminCancelArea.setManaged(false);
         btnAdminCancelAuction.setDisable(false);
-        adminCancelErrorLabel.setText("");
+        showAdminCancelError("");
         cancelReasonLabel.setVisible(false);
         cancelReasonLabel.setManaged(false);
         specBox.getChildren().clear();
@@ -519,7 +534,10 @@ public class AuctionDetailController {
 
     /** Hiện thông báo lỗi hoặc trạng thái trên khu vực hủy của admin. */
     private void showAdminCancelError(String message) {
-        adminCancelErrorLabel.setText(message);
+        boolean hasMessage = message != null && !message.isBlank();
+        adminCancelErrorLabel.setText(hasMessage ? message : "");
+        adminCancelErrorLabel.setVisible(hasMessage);
+        adminCancelErrorLabel.setManaged(hasMessage);
     }
 
     /** Hiện lý do hủy khi phiên CANCELED có canceledReason. */
@@ -530,6 +548,17 @@ public class AuctionDetailController {
         cancelReasonLabel.setVisible(canceled);
         cancelReasonLabel.setManaged(canceled);
         cancelReasonLabel.setText(canceled ? "Lý do hủy: " + dto.getCanceledReason() : "");
+    }
+
+    // Quay lại danh sách phiên đấu giá
+    @FXML
+    private void handleBack() {
+        Node node = btnBack.getScene().lookup("#btnAuctionList");
+
+        if (node instanceof Button auctionListButton) {
+            cleanup();
+            auctionListButton.fire();
+        }
     }
 
     /** Hủy subscribe của màn chi tiết rồi thay nội dung bằng phòng đặt giá. */
@@ -581,21 +610,9 @@ public class AuctionDetailController {
     private void renderStatusBadge(AuctionStatus status) {
         clearStatusBadgeStyle();
         statusLabel.setTextFill(null);
-        
-        String statusText = status != null ? status.name() : "UNKNOWN";
-        if (status == AuctionStatus.OPEN) {
-            statusText = "SẮP DIỄN RA (OPEN)";
-        } else if (status == AuctionStatus.RUNNING) {
-            statusText = "ĐANG DIỄN RA (RUNNING)";
-        } else if (status == AuctionStatus.FINISHED) {
-            statusText = "ĐÃ KẾT THÚC (FINISHED)";
-        } else if (status == AuctionStatus.PAID) {
-            statusText = "ĐÃ THANH TOÁN (PAID)";
-        } else if (status == AuctionStatus.CANCELED) {
-            statusText = "ĐÃ HỦY (CANCELED)";
-        }
-        statusLabel.setText(statusText);
-        
+
+        statusLabel.setText(ItemDtoLabels.auctionStatus(status));
+
         if (status == AuctionStatus.RUNNING) {
             statusLabel.getStyleClass().add("status-badge-running");
         } else if (status == AuctionStatus.FINISHED || status == AuctionStatus.PAID) {
