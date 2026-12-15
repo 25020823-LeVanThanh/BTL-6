@@ -18,18 +18,51 @@
         <Label styleClass="text-secondary" text="Số liệu runtime được cập nhật trực tiếp qua socket." />
 
         <HBox spacing="16.0">
-            <VBox spacing="10.0" styleClass="card-bg wallet-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="text-secondary" text="Kết nối client đang hoạt động" />
-                <Label fx:id="activeConnectionLabel" styleClass="text-primary" text="0">
-                    <font><Font name="System Bold" size="36.0" /></font>
-                </Label>
+
+            <VBox spacing="10.0"
+                  styleClass="card-bg wallet-card"
+                  HBox.hgrow="ALWAYS">
+
+                <HBox alignment="CENTER_LEFT">
+                    <VBox alignment="CENTER" spacing="12.0">
+
+                        <Label styleClass="text-secondary"
+                               text="Kết nối client đang hoạt động" />
+
+                        <Label fx:id="activeConnectionLabel"
+                               alignment="CENTER"
+                               styleClass="text-accent"
+                               text="0"
+                               style="-fx-font-size: 36px;
+                              -fx-font-weight: bold;" />
+
+                    </VBox>
+                </HBox>
+
             </VBox>
-            <VBox spacing="10.0" styleClass="card-bg wallet-card" HBox.hgrow="ALWAYS">
-                <Label styleClass="text-secondary" text="Phiên đấu giá đang chạy trong RAM" />
-                <Label fx:id="liveAuctionLabel" styleClass="text-accent" text="0">
-                    <font><Font name="System Bold" size="36.0" /></font>
-                </Label>
+
+            <VBox spacing="10.0"
+                  styleClass="card-bg wallet-card"
+                  HBox.hgrow="ALWAYS">
+
+                <HBox alignment="CENTER_LEFT">
+                    <VBox alignment="CENTER" spacing="12.0">
+
+                        <Label styleClass="text-secondary"
+                               text="Phiên đấu giá đang chạy trong RAM" />
+
+                        <Label fx:id="liveAuctionLabel"
+                               alignment="CENTER"
+                               styleClass="text-accent"
+                               text="0"
+                               style="-fx-font-size: 36px;
+                              -fx-font-weight: bold;" />
+
+                    </VBox>
+                </HBox>
+
             </VBox>
+
         </HBox>
 
         <VBox spacing="12.0" styleClass="card-bg wallet-card">

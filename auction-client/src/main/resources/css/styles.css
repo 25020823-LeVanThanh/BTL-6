@@ -398,6 +398,22 @@
     -fx-pref-width: 88;
     -fx-max-width: 96;
 }
+/* === BẢNG KIỂM TOÁN TÀI CHÍNH VÀ LỊCH SỬ ĐẤU GIÁ === */
+
+/* Căn giữa tiêu đề các cột */
+#transactionTable .column-header .label,
+#bidHistoryTable .column-header .label {
+    -fx-alignment: CENTER;
+    -fx-padding: 0 8;
+    -fx-font-weight: bold;
+}
+
+/* Căn giữa dữ liệu trong bảng */
+#transactionTable .table-cell,
+#bidHistoryTable .table-cell {
+    -fx-alignment: CENTER;
+    -fx-padding: 8 6;
+}
 
 /* --- 16. DANH SÁCH (LIST VIEWS) --- */
 .list-view {
@@ -437,4 +453,223 @@
     -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
+/* === BIDDING SUMMARY === */
 
+.bid-info-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+}
+
+.bid-current-price {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+
+.bid-info-value {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.bid-wallet-summary {
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 16 0 0 0;
+}
+/* === BIDDING ACTION BUTTONS === */
+
+.button.bid-action-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+
+    -fx-padding: 0 14;
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-alignment: center;
+}
+/* === GIAO DIỆN QUẢN TRỊ === */
+
+/* Các nút thao tác của Admin */
+.button.admin-compact-button {
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
+
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-alignment: center;
+}
+
+/* Ô tìm kiếm và bộ lọc */
+.text-field.admin-filter-input,
+.combo-box.admin-filter-input {
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-max-height: 40px;
+
+    -fx-font-size: 13px;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+/* Nút khóa và mở khóa tài khoản */
+#usersTable .table-action-button {
+    -fx-min-width: 82px;
+    -fx-pref-width: 82px;
+    -fx-max-width: 82px;
+
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-max-height: 32px;
+
+    -fx-font-size: 12px;
+    -fx-padding: 0 8;
+    -fx-alignment: center;
+}
+
+/* Thu gọn khoảng cách giữa các hàng */
+#usersTable .table-cell {
+    -fx-padding: 6 9;
+}
+/* === NHÃN VAI TRÒ ADMIN === */
+
+.admin-role-badge {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 18;
+    -fx-alignment: center;
+
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+/* === HỒ SƠ QUẢN TRỊ VIÊN === */
+
+.admin-profile-card {
+    -fx-padding: 22;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+.admin-profile-value {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.admin-profile-subtitle {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.admin-profile-divider {
+    -fx-min-height: 1px;
+    -fx-max-height: 1px;
+}
+/* === KIỂM DUYỆT PHIÊN ĐẤU GIÁ === */
+
+.admin-moderation-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.admin-cancel-button {
+    -fx-background-color: #E94560;
+    -fx-text-fill: #FFFFFF;
+
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+
+    -fx-min-width: 112px;
+    -fx-pref-width: 112px;
+    -fx-max-width: 112px;
+
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-max-height: 38px;
+
+    -fx-padding: 0 14;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
+
+.admin-cancel-button:hover {
+    -fx-background-color: #F05A72;
+}
+
+.admin-cancel-button:pressed {
+    -fx-background-color: #C9344D;
+}
+
+.admin-cancel-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* ===== Admin cancel area ===== */
+.admin-cancel-panel {
+    -fx-padding: 10 20 10 20;
+    -fx-background-radius: 15;
+    -fx-border-radius: 15;
+    -fx-border-width: 1;
+}
+
+.admin-cancel-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.admin-cancel-desc {
+    -fx-font-size: 12.5px;
+    -fx-wrap-text: true;
+}
+
+.admin-cancel-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-min-width: 140px;
+    -fx-pref-width: 140px;
+    -fx-max-width: 140px;
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-max-height: 42px;
+    -fx-padding: 0 16;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+/* Nút Làm mới ở màn Kiểm toán tài chính */
+#financialRefreshButton {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-padding: 0 18;
+}
+/* Link xem chi tiết ở thẻ đấu giá của bidder */
+.auction-detail-link {
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-underline: false;
+}
+
+.auction-detail-link:hover {
+    -fx-underline: true;
+}

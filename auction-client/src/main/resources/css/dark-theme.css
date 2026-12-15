@@ -63,7 +63,7 @@
     -fx-prompt-text-fill: #8a8274;
 }
 .text-field:focused, .password-field:focused, .text-area:focused, .date-picker > .text-field:focused {
-    -fx-border-color: #ffd700;
+    -fx-border-color: #D6AE58;
     -fx-effect: dropshadow(gaussian, rgba(212,175,55,0.45), 10, 0, 0, 0);
 }
 
@@ -73,11 +73,11 @@
 
 .combo-box { -fx-background-color: #161616; -fx-border-color: #5a4a1a; }
 .combo-box:focused {
-    -fx-border-color: #ffd700;
+    -fx-border-color: #D6AE58;
     -fx-effect: dropshadow(gaussian, rgba(212,175,55,0.45), 10, 0, 0, 0);
 }
 .combo-box > .list-cell { -fx-text-fill: #f0ebe3; }
-.combo-box .arrow { -fx-background-color: #ffd700; }
+.combo-box .arrow { -fx-background-color: #D6AE58; }
 .combo-box .arrow-button { -fx-background-color: transparent; }
 .combo-box-popup .list-view { -fx-background-color: #161616; -fx-border-color: #5a4a1a; }
 .combo-box-popup .list-view .list-cell { -fx-text-fill: #f0ebe3; -fx-background-color: #161616; }
@@ -95,7 +95,7 @@
 .sidebar-item.button.active { }
 
 .error-label { -fx-text-fill: #e57373; }
-.hyperlink { -fx-text-fill: #ffd700; }
+.hyperlink { -fx-text-fill: #D6AE58; }
 
 .auction-card {
     -fx-background-color: #161616;
@@ -104,16 +104,16 @@
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 10, 0.2, 0, 2);
 }
 .auction-card:hover {
-    -fx-border-color: #ffd700;
+    -fx-border-color: #D6AE58;
     -fx-effect: dropshadow(gaussian, rgba(212,175,55,0.35), 16, 0.3, 0, 4);
 }
 
 .status-badge-running { -fx-background-color: #2ecc71; -fx-text-fill: white; }
-.status-badge-open { -fx-background-color: #ffd700; -fx-text-fill: #0a0a0a; }
+.status-badge-open { -fx-background-color: #D6AE58; -fx-text-fill: #0a0a0a; }
 .status-badge-finished { -fx-background-color: #6b6560; -fx-text-fill: white; }
 .status-badge-canceled { -fx-background-color: #c0392b; -fx-text-fill: white; }
-.item-type-badge { -fx-background-color: #5a4a1a; -fx-text-fill: #ffe9a0; -fx-border-color: #ffd700; -fx-border-width: 1; }
-.detail-price-label { -fx-text-fill: #ffd700; }
+.item-type-badge { -fx-background-color: #5a4a1a; -fx-text-fill: #ffe9a0; -fx-border-color: #D6AE58; -fx-border-width: 1; }
+.detail-price-label { -fx-text-fill: #D6AE58; }
 .detail-leader-label { -fx-text-fill: #ffe9a0; }
 .detail-time-label { -fx-text-fill: #e6a817; }
 
@@ -125,8 +125,8 @@
 .axis-label,
 .chart-legend-item { -fx-text-fill: #8a8274; }
 .chart-legend { -fx-background-color: transparent; }
-.default-color0.chart-series-line { -fx-stroke: #ffd700; }
-.default-color0.chart-line-symbol { -fx-background-color: #ffd700, #161616; }
+.default-color0.chart-series-line { -fx-stroke: #D6AE58; }
+.default-color0.chart-line-symbol { -fx-background-color: #D6AE58, #161616; }
 
 .header-bar { -fx-background-color: #121212; }
 .content-area {
@@ -145,7 +145,7 @@
 /* === TEXT CLASSES === */
 .text-primary { -fx-text-fill: #f5f0e8; }
 .text-secondary { -fx-text-fill: #8a8274; }
-.text-accent { -fx-text-fill: #ffd700; }
+.text-accent { -fx-text-fill: #D6AE58; }
 .text-heading { -fx-text-fill: #ffe9a0; -fx-font-weight: bold; }
 .text-detail { -fx-text-fill: #e8e0d4; }
 .login-title { -fx-text-fill: #ffe9a0; -fx-font-size: 32px; -fx-font-weight: bold; }
@@ -154,7 +154,7 @@
 /* === TOGGLE BUTTON === */
 .theme-toggle-btn {
     -fx-background-color: #1f1c16;
-    -fx-text-fill: #ffd700;
+    -fx-text-fill: #D6AE58;
     -fx-background-radius: 50;
     -fx-min-width: 32;
     -fx-max-width: 32;
@@ -163,7 +163,7 @@
     -fx-padding: 0;
     -fx-font-size: 14px;
     -fx-cursor: hand;
-    -fx-border-color: #ffd700;
+    -fx-border-color: #D6AE58;
     -fx-border-radius: 50;
     -fx-border-width: 1;
     -fx-alignment: center;
@@ -203,7 +203,7 @@
 
 .approval-card-price,
 .approval-detail-price {
-    -fx-text-fill: #ffd700;
+    -fx-text-fill: #D6AE58;
 }
 
 .approval-detail-panel,
@@ -345,7 +345,7 @@
 }
 .pagination-button:hover {
     -fx-background-color: #242018;
-    -fx-border-color: #ffd700;
+    -fx-border-color: #D6AE58;
 }
 .pagination-button.active {
     -fx-background-color: #d6ae58;
@@ -359,18 +359,24 @@
 
 .payment-filter-chip {
     -fx-background-color: #161616;
-    -fx-text-fill: #ffd700;
-    -fx-border-color: #5a4a1a;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 10, 0.18, 0, 3);
+    -fx-text-fill: #D6AE58;
+    -fx-border-color: #5A4A1A;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+    -fx-effect: none;
 }
+
 .payment-filter-chip:hover {
-    -fx-background-color: #242018;
-    -fx-border-color: #ffd700;
+    -fx-background-color: #2A2418;
+    -fx-border-color: #D6AE58;
 }
+
 .payment-filter-chip.active {
-    -fx-background-color: #d6ae58;
-    -fx-text-fill: #0a0a0a;
-    -fx-border-color: #d6ae58;
+    -fx-background-color: #D6AE58;
+    -fx-text-fill: #1A1000;
+    -fx-border-color: #D6AE58;
 }
 
 .payment-method-card,
@@ -393,7 +399,7 @@
 .payment-method-row:hover,
 .payment-method-row.selected {
     -fx-background-color: #242018;
-    -fx-border-color: #ffd700;
+    -fx-border-color: #D6AE58;
 }
 
 .payment-method-check {
@@ -414,11 +420,11 @@
 }
 
 .payment-brand-vietqr {
-    -fx-text-fill: #ffd54a;
+    -fx-text-fill: #D6AE58;
 }
 
 .payment-brand-cash {
-    -fx-text-fill: #ffd700;
+    -fx-text-fill: #D6AE58;
 }
 
 .payment-info-label {
@@ -431,7 +437,7 @@
 
 .payment-total-row .payment-info-value,
 .payment-action-amount {
-    -fx-text-fill: #ffd700;
+    -fx-text-fill: #D6AE58;
 }
 
 .payment-divider {
@@ -439,7 +445,7 @@
 }
 
 .payment-qr-brand {
-    -fx-text-fill: #ffd54a;
+    -fx-text-fill: #D6AE58;
 }
 
 .payment-qr-grid {
@@ -531,7 +537,7 @@
     -fx-background-color: #a86b08;
 }
 .scroll-bar .thumb:pressed {
-    -fx-background-color: #ffd700;
+    -fx-background-color: #D6AE58;
 }
 .scroll-bar .increment-button,
 .scroll-bar .decrement-button {
@@ -560,13 +566,13 @@
 }
 .btn-settings {
     -fx-background-color: #1f1c16;
-    -fx-text-fill: #ffd700;
+    -fx-text-fill: #D6AE58;
     -fx-border-color: #5a4a1a;
 }
 .btn-settings:hover {
     -fx-background-color: #2a2418;
     -fx-text-fill: #ffe9a0;
-    -fx-border-color: #ffd700;
+    -fx-border-color: #D6AE58;
 }
 /* Nút lọc phiên đấu giá của người bán */
 #btnMyAuctions {
@@ -1388,4 +1394,157 @@
 
 .refresh-button:pressed {
     -fx-background-color: #453820;
+}
+/* Trạng thái duyệt vật phẩm */
+.my-item-card .status-badge-running {
+    -fx-background-color: #16803D;
+    -fx-text-fill: #FFFFFF;
+}
+
+.my-item-card .status-badge-canceled {
+    -fx-background-color: #E94560;
+    -fx-text-fill: #1A1000;
+}
+/* Giá tiền trong danh sách phiên đấu giá */
+.auction-list-price {
+    -fx-text-fill: #D6AE58;
+}
+/* =========================================
+   CHI TIẾT PHIÊN ĐẤU GIÁ - DARK MODE
+   ========================================= */
+
+#auctionDetailView .text-accent,
+#auctionDetailView .detail-price-label,
+#auctionDetailView .detail-time-label {
+    -fx-text-fill: #D6AE58;
+}
+
+#auctionDetailView .detail-leader-label {
+    -fx-text-fill: #E8D5AA;
+}
+
+/* Huy hiệu loại vật phẩm */
+#auctionDetailView .item-type-badge {
+    -fx-background-color: #30281A;
+    -fx-text-fill: #D6AE58;
+
+    -fx-border-color: #D6AE58;
+    -fx-border-width: 1;
+    -fx-border-radius: 20;
+
+    -fx-background-radius: 20;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-padding: 5 12;
+}
+
+/* Biểu đồ giá bid */
+#auctionDetailView .default-color0.chart-series-line {
+    -fx-stroke: #D6AE58;
+    -fx-stroke-width: 2.5px;
+}
+
+#auctionDetailView .default-color0.chart-line-symbol {
+    -fx-background-color: #D6AE58, #161616;
+}
+/* Thẻ phiên đấu giá - Dark Mode */
+
+#auctionGrid .auction-card {
+    -fx-background-color: #161616;
+    -fx-background-radius: 12;
+    -fx-background-insets: 0;
+
+    -fx-border-color: rgba(214,174,88,0.35);
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-border-insets: 0;
+
+    -fx-effect: dropshadow(gaussian,
+    rgba(0,0,0,0.25), 8, 0.1, 0, 2);
+}
+
+#auctionGrid .auction-card:hover {
+    -fx-translate-y: -4;
+    -fx-border-color: #D6AE58;
+
+    -fx-effect: dropshadow(gaussian,
+    rgba(214,174,88,0.25), 10, 0.15, 0, 2);
+}
+/* === BIDDING SUMMARY - DARK === */
+
+.bid-info-label {
+    -fx-text-fill: #E8D5A6;
+}
+
+.bid-current-price,
+.bid-info-value {
+    -fx-text-fill: #D6AE58;
+}
+
+.bid-wallet-summary {
+    -fx-border-color: #5A4A1A;
+}
+/* Nhãn vai trò Admin - Dark Mode */
+
+.admin-role-badge {
+    -fx-background-color: #302718;
+    -fx-border-color: #D6AE58;
+    -fx-text-fill: #D6AE58;
+}
+/* Hồ sơ Admin - Dark Mode */
+
+.admin-profile-card {
+    -fx-background-color: #161616;
+    -fx-border-color: rgba(214, 174, 88, 0.4);
+}
+
+.admin-profile-value {
+    -fx-text-fill: #F5F0E8;
+}
+
+.admin-profile-subtitle {
+    -fx-text-fill: #D6AE58;
+}
+
+.admin-profile-divider {
+    -fx-background-color: rgba(214, 174, 88, 0.25);
+}
+/* Kiểm duyệt phiên đấu giá */
+
+.admin-moderation-title {
+    -fx-text-fill: #D6AE58;
+}
+/* ===== Admin cancel area ===== */
+.admin-cancel-panel {
+    -fx-background-color: #161616;
+    -fx-border-color: #5a4a1a;   /* vàng giống các khung phía trên */
+}
+
+.admin-cancel-title {
+    -fx-text-fill: #d6ae58;
+}
+
+.admin-cancel-desc {
+    -fx-text-fill: #a6a6a6;
+}
+
+.admin-cancel-button {
+    -fx-background-color: #e94560;   /* đỏ */
+    -fx-text-fill: #ffffff;
+}
+
+.admin-cancel-button:hover {
+    -fx-background-color: #f05b74;
+}
+
+.admin-cancel-button:pressed {
+    -fx-background-color: #cc3d56;
+}
+.auction-detail-link {
+    -fx-text-fill: #D6AE58;
+}
+
+.auction-detail-link:hover {
+    -fx-text-fill: #FFE49A;
 }

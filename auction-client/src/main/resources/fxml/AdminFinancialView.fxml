@@ -49,25 +49,68 @@
                         <font><Font name="System Bold" size="18.0" /></font>
                     </Label>
                     <HBox alignment="CENTER_LEFT" spacing="10.0">
-                        <ComboBox fx:id="typeFilter" prefWidth="220.0" promptText="Loại giao dịch" />
-                        <ComboBox fx:id="userFilter" prefWidth="200.0" promptText="Người dùng" />
-                        <Button mnemonicParsing="false" onAction="#handleFilter" text="Lọc" />
-                        <Button mnemonicParsing="false" onAction="#handleReset" text="Đặt lại" />
+                        <ComboBox fx:id="typeFilter"
+                                  prefWidth="220.0"
+                                  promptText="Loại giao dịch"
+                                  styleClass="admin-filter-input" />
+
+                        <ComboBox fx:id="userFilter"
+                                  prefWidth="200.0"
+                                  promptText="Người dùng"
+                                  styleClass="admin-filter-input" />
+
+                        <Button mnemonicParsing="false"
+                                onAction="#handleFilter"
+                                prefWidth="90.0"
+                                styleClass="admin-compact-button"
+                                text="Lọc" />
+
+                        <Button mnemonicParsing="false"
+                                onAction="#handleReset"
+                                prefWidth="90.0"
+                                styleClass="admin-compact-button"
+                                text="Đặt lại" />
                     </HBox>
-                    <TableView fx:id="transactionTable" prefHeight="380.0">
+                    <TableView fx:id="transactionTable" id="transactionTable" prefHeight="380.0">
                         <columns>
-                            <TableColumn fx:id="timeColumn" prefWidth="120.0" text="Thời gian" />
-                            <TableColumn fx:id="userColumn" prefWidth="125.0" text="Người dùng" />
-                            <TableColumn fx:id="typeColumn" prefWidth="190.0" text="Loại" />
-                            <TableColumn fx:id="amountColumn" prefWidth="125.0" text="Số tiền" />
-                            <TableColumn fx:id="auctionColumn" prefWidth="170.0" text="Phiên đấu giá" />
-                            <TableColumn fx:id="descriptionColumn" prefWidth="230.0" text="Mô tả" />
+                            <TableColumn fx:id="timeColumn"
+                                         minWidth="115.0"
+                                         prefWidth="125.0"
+                                         text="Thời gian" />
+
+                            <TableColumn fx:id="userColumn"
+                                         minWidth="90.0"
+                                         prefWidth="115.0"
+                                         text="Người dùng" />
+
+                            <TableColumn fx:id="typeColumn"
+                                         minWidth="80.0"
+                                         prefWidth="95.0"
+                                         text="Loại" />
+
+                            <TableColumn fx:id="amountColumn"
+                                         minWidth="140.0"
+                                         prefWidth="150.0"
+                                         text="Số tiền" />
+
+                            <TableColumn fx:id="auctionColumn"
+                                         minWidth="100.0"
+                                         prefWidth="140.0"
+                                         text="Phiên đấu giá" />
+
+                            <TableColumn fx:id="descriptionColumn"
+                                         minWidth="90.0"
+                                         prefWidth="125.0"
+                                         text="Mô tả" />
                         </columns>
                     </TableView>
                     <HBox alignment="CENTER_LEFT">
                         <Label fx:id="statusLabel" styleClass="text-secondary" text="" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button mnemonicParsing="false" onAction="#handleRefresh" text="Làm mới" />
+                        <Button id="financialRefreshButton"
+                                mnemonicParsing="false"
+                                onAction="#handleRefresh"
+                                text="Làm mới" />
                     </HBox>
                 </VBox>
             </children>

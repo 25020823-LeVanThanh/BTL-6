@@ -22,6 +22,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.GridPane;
 import javafx.scene.image.Image;
 import javafx.scene.paint.ImagePattern;
 import javafx.scene.shape.Circle;
@@ -48,17 +49,21 @@ public class ProfileController {
     @FXML private VBox editProfileBox;
     @FXML private VBox usernameEditBox;
     @FXML private VBox passwordEditBox;
+    @FXML private VBox adminInfoBox;
     @FXML private TextField editUsernameField;
     @FXML private PasswordField currentPasswordField;
     @FXML private PasswordField newPasswordField;
     @FXML private PasswordField confirmPasswordField;
     @FXML private Label profileMessageLabel;
-
+    @FXML private Label activityTitleLabel;
     @FXML private Label statWonLabel;
     @FXML private Label statSoldLabel;
     @FXML private Label statSecondTitleLabel;
     @FXML private Label statReputationLabel;
     @FXML private Label statActiveLabel;
+    @FXML private Label adminUsernameLabel;
+    @FXML private Label adminEmailLabel;
+    @FXML private GridPane activityStatsGrid;
 
     /** Điền tên, vai trò, avatar; admin ẩn ví; mật khẩu mặc định thì khóa form đổi mật khẩu. */
     @FXML
@@ -75,7 +80,10 @@ public class ProfileController {
             String role = currentUser.getRole() != null ? currentUser.getRole().name() : "GUEST";
             roleLabel.setText(role);
 
-            if ("SELLER".equals(role)) {
+            if ("ADMIN".equals(role)) {
+                roleLabel.setStyle("");
+                roleLabel.getStyleClass().add("admin-role-badge");
+            } else if ("SELLER".equals(role)) {
                 roleLabel.setStyle("-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-background-radius: 10; -fx-padding: 6 18;");
             } else {
                 roleLabel.setStyle("-fx-background-color: #1a1810; -fx-text-fill: #ffd700; -fx-background-radius: 10; -fx-padding: 6 18; -fx-border-color: #ffd700;");
@@ -91,15 +99,14 @@ public class ProfileController {
 
         if (admin) {
             hideAdminWallet();
+            hideAdminActivityStats();
         }
 
         if (requiredPasswordChange) {
             configureRequiredPasswordChange();
-        } else {
+        } else if (!admin) {
             loadProfileStats();
-            if (!admin) {
-                loadWalletBalance();
-            }
+            loadWalletBalance();
         }
         refreshProfileFromServer();
     }
@@ -110,6 +117,15 @@ public class ProfileController {
         balanceSummaryBox.setManaged(false);
         btnTopUp.setVisible(false);
         btnTopUp.setManaged(false);
+    }
+
+    // Ẩn thống kê đấu giá đối với Admin
+    private void hideAdminActivityStats() {
+        activityTitleLabel.setVisible(false);
+        activityTitleLabel.setManaged(false);
+
+        activityStatsGrid.setVisible(false);
+        activityStatsGrid.setManaged(false);
     }
 
     /** Bắt buộc đổi mật khẩu: ẩn thống kê, ví và nút đổi tên. */
@@ -362,11 +378,18 @@ public class ProfileController {
         if (user == null) {
             return;
         }
+
         usernameLabel.setText("@" + user.getUsername());
-        roleLabel.setText(user.getRole() != null ? user.getRole().name() : "GUEST");
+        roleLabel.setText(user.getRole() != null
+                ? user.getRole().name()
+                : "GUEST");
+
         editUsernameField.setText(user.getUsername());
         loadUserAvatar(user.getUsername());
+
+        showAdminInfo(user);
     }
+
 
     /** Xóa ba ô mật khẩu sau khi lưu hoặc khi đổi sang sửa tên. */
     private void clearPasswordFields() {
@@ -532,5 +555,25 @@ public class ProfileController {
         if (!image.isBackgroundLoading() && !image.isError()) {
             avatarCircle.setFill(new ImagePattern(image));
         }
+    }
+
+    // Hiển thị thông tin tài khoản quản trị viên
+    private void showAdminInfo(UserDTO user) {
+        if (user == null || user.getRole() != UserRole.ADMIN) {
+            return;
+        }
+
+        adminInfoBox.setVisible(true);
+        adminInfoBox.setManaged(true);
+
+        adminUsernameLabel.setText(user.getUsername());
+
+        String email = user.getEmail();
+
+        adminEmailLabel.setText(
+                email != null && !email.isBlank()
+                        ? email
+                        : "Chưa cập nhật"
+        );
     }
 }

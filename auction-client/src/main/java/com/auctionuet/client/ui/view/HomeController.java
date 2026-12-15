@@ -178,11 +178,7 @@ public class HomeController {
         registerButton.setOnAction(e -> openBiddingView(registerButton, auction));
 
         Hyperlink detailLink = new Hyperlink("Xem chi tiết thông tin");
-        detailLink.setStyle(
-                "-fx-text-fill: #ffd700; " +
-                "-fx-font-weight: bold; " +
-                "-fx-border-color: transparent; " +
-                "-fx-padding: 0;");
+        detailLink.getStyleClass().add("auction-detail-link");
         detailLink.setOnAction(e -> openAuctionDetail(detailLink, auction));
 
         HBox detailLinkBox = new HBox(detailLink);

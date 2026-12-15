@@ -15,16 +15,35 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<ScrollPane fitToWidth="true" prefHeight="700.0" prefWidth="900.0" styleClass="dark-bg-scroll" style="-fx-border-color: transparent;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.auctionuet.client.ui.view.AuctionDetailController">
+<ScrollPane id="auctionDetailView" fitToWidth="true" prefHeight="700.0" prefWidth="900.0" styleClass="dark-bg-scroll" style="-fx-border-color: transparent;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.auctionuet.client.ui.view.AuctionDetailController">
    <content>
       <VBox spacing="30.0" styleClass="dark-bg">
          <padding>
             <Insets bottom="40.0" left="40.0" right="40.0" top="30.0" />
          </padding>
          <children>
-            <Label styleClass="text-heading" text="🏛 Chi tiết phiên đấu giá">
-               <font><Font name="System Bold" size="26.0" /></font>
-            </Label>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+               <children>
+                  <Button fx:id="btnBack"
+                          mnemonicParsing="false"
+                          onAction="#handleBack"
+                          minWidth="36.0"
+                          prefWidth="36.0"
+                          maxWidth="36.0"
+                          minHeight="36.0"
+                          prefHeight="36.0"
+                          maxHeight="36.0"
+                          styleClass="refresh-button"
+                          text="&lt;" />
+
+                  <Label styleClass="text-heading"
+                         text="🏛 Chi tiết phiên đấu giá">
+                     <font>
+                        <Font name="System Bold" size="26.0" />
+                     </font>
+                  </Label>
+               </children>
+            </HBox>
 
             <HBox spacing="30.0">
                <children>
@@ -41,16 +60,27 @@
 
                   <VBox spacing="12.0" HBox.hgrow="ALWAYS">
                      <children>
-                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                        <VBox alignment="TOP_LEFT" spacing="10.0">
                            <children>
-                              <Label fx:id="nameLabel" styleClass="text-accent" text="Đang tải..." wrapText="true" HBox.hgrow="ALWAYS">
-                                 <font><Font name="System Bold" size="22.0" /></font>
+                              <Label fx:id="nameLabel"
+                                     styleClass="text-accent"
+                                     text="Đang tải..."
+                                     wrapText="true">
+                                 <font>
+                                    <Font name="System Bold" size="22.0" />
+                                 </font>
                               </Label>
-                              <Label fx:id="typeLabel" styleClass="item-type-badge" text="--">
-                                 <font><Font size="13.0" /></font>
+
+                              <Label fx:id="typeLabel"
+                                     styleClass="item-type-badge"
+                                     text="--"
+                                     wrapText="true">
+                                 <font>
+                                    <Font size="13.0" />
+                                 </font>
                               </Label>
                            </children>
-                        </HBox>
+                        </VBox>
                         <Label fx:id="sellerLabel" styleClass="text-secondary" text="👤 Người bán: --" />
                         <VBox fx:id="specBox" spacing="6.0" />
                         <Label fx:id="conditionLabel" styleClass="text-detail" text="✨ Tình trạng: --" />
@@ -63,7 +93,7 @@
                      </children>
                   </VBox>
 
-                  <VBox prefWidth="280.0" spacing="15.0" styleClass="card-bg" style="-fx-padding: 25; -fx-background-radius: 15; -fx-border-color: #0f3460; -fx-border-radius: 15;">
+                  <VBox prefWidth="280.0" spacing="15.0" styleClass="card-bg" style="-fx-padding: 25; -fx-background-radius: 15; -fx-border-color: rgba(214,174,88,0.45); -fx-border-radius: 15;">
                      <children>
                         <Label fx:id="currentPriceLabel" styleClass="detail-price-label" text="💰 Giá hiện tại: -- VNĐ">
                            <font><Font name="System Bold" size="18.0" /></font>
@@ -74,52 +104,110 @@
                         <Label fx:id="timeLeftLabel" styleClass="detail-time-label" text="⏰ Kết thúc: -- ">
                            <font><Font name="System Bold" size="14.0" /></font>
                         </Label>
-                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <VBox alignment="TOP_LEFT" spacing="8.0">
                            <children>
-                              <Label styleClass="text-secondary" text="📊 Trạng thái:" />
-                              <Label fx:id="statusLabel" styleClass="status-badge-open" text="--">
-                                 <font><Font size="14.0" /></font>
+                              <Label styleClass="text-secondary"
+                                     text="Trạng thái:" />
+
+                              <Label fx:id="statusLabel"
+                                     styleClass="status-badge-open"
+                                     text="--"
+                                     wrapText="true">
+                                 <font>
+                                    <Font size="13.0" />
+                                 </font>
                               </Label>
                            </children>
-                        </HBox>
+                        </VBox>
                         <Label fx:id="cancelReasonLabel" managed="false" styleClass="error-label" text="" visible="false" wrapText="true" />
                      </children>
                   </VBox>
                </children>
             </HBox>
 
-            <HBox spacing="30.0" VBox.vgrow="ALWAYS">
+            <VBox spacing="20.0" fillWidth="true">
                <children>
-                  <VBox spacing="10.0" styleClass="card-bg" style="-fx-padding: 20; -fx-background-radius: 15; -fx-border-color: #0f3460; -fx-border-radius: 15;" HBox.hgrow="ALWAYS">
+
+                  <VBox spacing="10.0"
+                        styleClass="card-bg"
+                        style="-fx-padding: 20;
+                     -fx-background-radius: 15;
+                     -fx-border-color: rgba(214,174,88,0.45);
+                     -fx-border-radius: 15;">
                      <children>
-                        <Label styleClass="text-accent" text="📈 Biểu đồ giá bid">
-                           <font><Font name="System Bold" size="18.0" /></font>
+
+                        <Label styleClass="text-accent"
+                               text="📈 Biểu đồ giá bid">
+                           <font>
+                              <Font name="System Bold" size="18.0" />
+                           </font>
                         </Label>
-                        <LineChart fx:id="bidPriceChart" legendSide="TOP" prefHeight="300.0" style="-fx-background-color: transparent;" VBox.vgrow="ALWAYS">
-                           <xAxis><NumberAxis autoRanging="true" label="Lượt bid" side="BOTTOM" /></xAxis>
-                           <yAxis><NumberAxis label="Giá (VNĐ)" side="LEFT" /></yAxis>
+
+                        <LineChart fx:id="bidPriceChart"
+                                   legendSide="TOP"
+                                   prefHeight="280.0"
+                                   minHeight="220.0"
+                                   style="-fx-background-color: transparent;">
+                           <xAxis>
+                              <NumberAxis autoRanging="true"
+                                          label="Lượt bid"
+                                          side="BOTTOM" />
+                           </xAxis>
+
+                           <yAxis>
+                              <NumberAxis label="Giá (VNĐ)"
+                                          side="LEFT" />
+                           </yAxis>
                         </LineChart>
+
                      </children>
                   </VBox>
 
-                  <VBox prefWidth="380.0" spacing="10.0" styleClass="card-bg" style="-fx-padding: 20; -fx-background-radius: 15; -fx-border-color: #0f3460; -fx-border-radius: 15;">
+                  <VBox spacing="10.0"
+                        styleClass="card-bg"
+                        style="-fx-padding: 20;
+                     -fx-background-radius: 15;
+                     -fx-border-color: rgba(214,174,88,0.45);
+                     -fx-border-radius: 15;">
                      <children>
-                        <Label styleClass="text-accent" text="👤 Lịch sử phiên đấu giá">
-                           <font><Font name="System Bold" size="18.0" /></font>
+
+                        <Label styleClass="text-accent"
+                               text="👤 Lịch sử phiên đấu giá">
+                           <font>
+                              <Font name="System Bold" size="18.0" />
+                           </font>
                         </Label>
-                        <TableView fx:id="bidHistoryTable" prefHeight="300.0">
+
+                        <TableView fx:id="bidHistoryTable"
+                                   id="bidHistoryTable"
+                                   prefHeight="260.0">
                            <columns>
-                              <TableColumn fx:id="bidderCol" prefWidth="120.0" text="Người đấu" />
-                              <TableColumn fx:id="amountCol" prefWidth="120.0" text="Giá ra (VNĐ)" />
-                              <TableColumn fx:id="timeCol" prefWidth="108.0" text="Thời gian" />
+
+                              <TableColumn fx:id="bidderCol"
+                                           minWidth="120.0"
+                                           prefWidth="200.0"
+                                           text="Người đấu" />
+
+                              <TableColumn fx:id="amountCol"
+                                           minWidth="145.0"
+                                           prefWidth="200.0"
+                                           text="Giá ra (VNĐ)" />
+
+                              <TableColumn fx:id="timeCol"
+                                           minWidth="145.0"
+                                           prefWidth="200.0"
+                                           text="Thời gian" />
+
                            </columns>
                         </TableView>
+
                      </children>
                   </VBox>
-               </children>
-            </HBox>
 
-            <HBox fx:id="actionArea" alignment="CENTER" managed="false" spacing="20.0" styleClass="card-bg" style="-fx-padding: 20; -fx-background-radius: 15; -fx-border-color: #0f3460; -fx-border-radius: 15;" visible="false">
+               </children>
+            </VBox>
+
+            <HBox fx:id="actionArea" alignment="CENTER" managed="false" spacing="20.0" styleClass="card-bg" style="-fx-padding: 20; -fx-background-radius: 15; -fx-border-color: rgba(214,174,88,0.45); -fx-border-radius: 15;" visible="false">
                <children>
                   <Button fx:id="btnStartAuction" managed="false" minWidth="340.0" mnemonicParsing="false" onAction="#handleStartAuction" prefHeight="45.0" prefWidth="340.0" style="-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-font-weight: bold; -fx-font-size: 16px; -fx-background-radius: 25;" text="🚀 Bắt đầu phiên đấu giá" visible="false" />
 
@@ -138,7 +226,7 @@
                </children>
             </HBox>
 
-            <VBox fx:id="paymentArea" managed="false" spacing="10.0" styleClass="card-bg" style="-fx-padding: 20; -fx-background-radius: 15; -fx-border-color: #0f3460; -fx-border-radius: 15;" visible="false">
+            <VBox fx:id="paymentArea" managed="false" spacing="10.0" styleClass="card-bg" style="-fx-padding: 20; -fx-background-radius: 15; -fx-border-color: rgba(214,174,88,0.45); -fx-border-radius: 15;" visible="false">
                <children>
                   <Label fx:id="paymentInfoLabel" styleClass="text-primary" text="Thông tin thanh toán" />
                   <Button fx:id="btnPayAuction" mnemonicParsing="false" prefHeight="42.0" prefWidth="180.0" style="-fx-background-color: #22c55e; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8;" text="Thanh toán" />
@@ -146,11 +234,58 @@
                </children>
             </VBox>
 
-            <VBox fx:id="adminCancelArea" managed="false" spacing="10.0" styleClass="card-bg" style="-fx-padding: 20; -fx-background-radius: 15; -fx-border-color: #e94560; -fx-border-radius: 15;" visible="false">
+            <VBox fx:id="adminCancelArea"
+                  managed="false"
+                  visible="false"
+                  alignment="CENTER_LEFT"
+                  spacing="8.0"
+                  styleClass="card-bg"
+                  style="-fx-padding: 16 20;
+                         -fx-background-radius: 15;
+                         -fx-border-color: rgba(214,174,88,0.45);
+                         -fx-border-radius: 15;
+                         -fx-border-width: 1;">
+
                <children>
-                  <Label styleClass="text-primary" text="Kiểm duyệt phiên đấu giá" />
-                  <Button fx:id="btnAdminCancelAuction" mnemonicParsing="false" onAction="#handleAdminCancelAuction" prefHeight="42.0" prefWidth="180.0" style="-fx-background-color: #e94560; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8;" text="Hủy phiên" />
-                  <Label fx:id="adminCancelErrorLabel" styleClass="error-label" text="" wrapText="true" />
+                  <HBox alignment="CENTER_LEFT" spacing="20.0" minHeight="80.0">
+                     <children>
+                        <VBox alignment="CENTER_LEFT" spacing="6.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label text="Kiểm duyệt phiên đấu giá"
+                                     styleClass="admin-moderation-title" />
+
+                              <Label text="Hủy phiên đấu giá nếu phát hiện vi phạm quy định."
+                                     styleClass="text-secondary"
+                                     wrapText="true"
+                                     style="-fx-font-size: 12px;" />
+                           </children>
+                        </VBox>
+
+                        <Button fx:id="btnAdminCancelAuction"
+                                mnemonicParsing="false"
+                                onAction="#handleAdminCancelAuction"
+                                styleClass="admin-cancel-button"
+                                minWidth="112.0" prefWidth="112.0" maxWidth="112.0"
+                                minHeight="38.0" prefHeight="38.0" maxHeight="38.0"
+                                style="-fx-background-color: #E94560;
+                                       -fx-background-insets: 0;
+                                       -fx-text-fill: white;
+                                       -fx-font-size: 14px;
+                                       -fx-font-weight: bold;
+                                       -fx-padding: 0 12;
+                                       -fx-background-radius: 8;
+                                       -fx-border-color: transparent;
+                                       -fx-border-width: 0;"
+                                text="Hủy phiên" />
+                     </children>
+                  </HBox>
+
+                  <Label fx:id="adminCancelErrorLabel"
+                         styleClass="error-label"
+                         text=""
+                         managed="false"
+                         visible="false"
+                         wrapText="true" />
                </children>
             </VBox>
          </children>

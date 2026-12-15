@@ -64,6 +64,8 @@ public class BiddingController {
     @FXML
     private Label leaderLabel;
     @FXML
+    private Label leaderTitleLabel;
+    @FXML
     private Label timeLeftLabel;
     @FXML
     private Label sellerLabel;
@@ -304,7 +306,8 @@ public class BiddingController {
                 statusBadge.setText("ĐÃ KẾT THÚC");
                 statusBadge.getStyleClass().remove("status-badge-running");
                 statusBadge.getStyleClass().add("status-badge-finished");
-                leaderLabel.setText("Người thắng: " + usernameOf(data.getWinner())
+                leaderTitleLabel.setText("Người thắng:");
+                leaderLabel.setText(usernameOf(data.getWinner())
                         + " (Giá: " + CurrencyFormatter.format(data.getFinalPrice()) + ")");
                 currentUserDeposited = currentUserDeposited && isCurrentUser(data.getWinner());
                 renderAuctionDeposit();
@@ -423,7 +426,8 @@ public class BiddingController {
     private void updateCurrentLeader(UserDTO leader, boolean leaderBidChanged) {
         String previousLeaderId = currentLeaderId;
         currentLeaderId = leader != null ? leader.getId() : null;
-        leaderLabel.setText("Người dẫn đầu: " + usernameOf(leader));
+        leaderTitleLabel.setText("Người dẫn đầu:");
+        leaderLabel.setText(leader != null ? usernameOf(leader) : "Chưa có");
 
         if (isCurrentUser(leader)) {
             boolean justBecameLeader = previousLeaderId == null || !previousLeaderId.equals(currentLeaderId);

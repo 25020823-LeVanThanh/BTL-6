@@ -22,26 +22,52 @@
         </Label>
         <HBox alignment="CENTER_LEFT" spacing="10.0">
             <children>
-                <TextField fx:id="searchField" onAction="#handleSearch" promptText="Tìm username" HBox.hgrow="ALWAYS" />
-                <ComboBox fx:id="roleFilter" prefWidth="135.0" promptText="Vai trò" />
-                <ComboBox fx:id="statusFilter" prefWidth="135.0" promptText="Trạng thái" />
-                <Button mnemonicParsing="false" onAction="#handleSearch" text="Tìm" />
-                <Button mnemonicParsing="false" onAction="#handleReset" text="Đặt lại" />
+                <TextField fx:id="searchField"
+                           onAction="#handleSearch"
+                           promptText="Tìm username..."
+                           styleClass="admin-filter-input"
+                           HBox.hgrow="ALWAYS" />
+
+                <ComboBox fx:id="roleFilter"
+                          prefWidth="135.0"
+                          promptText="Vai trò"
+                          styleClass="admin-filter-input" />
+
+                <ComboBox fx:id="statusFilter"
+                          prefWidth="135.0"
+                          promptText="Trạng thái"
+                          styleClass="admin-filter-input" />
+
+                <Button mnemonicParsing="false"
+                        onAction="#handleSearch"
+                        prefWidth="90.0"
+                        styleClass="admin-compact-button"
+                        text="Tìm" />
+
+                <Button mnemonicParsing="false"
+                        onAction="#handleReset"
+                        prefWidth="90.0"
+                        styleClass="admin-compact-button"
+                        text="Đặt lại" />
             </children>
         </HBox>
         <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="usernameColumn" prefWidth="250.0" text="Username" />
-                <TableColumn fx:id="roleColumn" prefWidth="140.0" text="Vai trò" />
-                <TableColumn fx:id="statusColumn" prefWidth="150.0" text="Trạng thái" />
-                <TableColumn fx:id="actionColumn" prefWidth="130.0" text="Thao tác" />
+                <TableColumn fx:id="usernameColumn" prefWidth="260.0" style="-fx-alignment: CENTER;" text="Username" />
+                <TableColumn fx:id="roleColumn" prefWidth="170.0" style="-fx-alignment: CENTER;" text="Vai trò" />
+                <TableColumn fx:id="statusColumn" prefWidth="170.0" style="-fx-alignment: CENTER;" text="Trạng thái" />
+                <TableColumn fx:id="actionColumn" prefWidth="170.0" style="-fx-alignment: CENTER;" text="Thao tác" />
             </columns>
         </TableView>
         <HBox alignment="CENTER_LEFT">
             <children>
                 <Label fx:id="statusLabel" styleClass="text-secondary" text="" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button mnemonicParsing="false" onAction="#handleSearch" text="Làm mới" />
+                <Button mnemonicParsing="false"
+                        onAction="#handleSearch"
+                        prefWidth="100.0"
+                        styleClass="admin-compact-button"
+                        text="Làm mới" />
             </children>
         </HBox>
     </children>

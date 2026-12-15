@@ -1317,3 +1317,130 @@
 .refresh-button:pressed {
     -fx-background-color: #e9d29a;
 }
+/* Trạng thái duyệt vật phẩm */
+.my-item-card .status-badge-running {
+    -fx-background-color: #16803D;
+    -fx-text-fill: #FFFFFF;
+}
+
+.my-item-card .status-badge-canceled {
+    -fx-background-color: #E94560;
+    -fx-text-fill: #1A1000;
+}
+/* Giá tiền trong danh sách phiên đấu giá */
+.auction-list-price {
+    -fx-text-fill: #85621E;
+}
+/* =========================================
+   CHI TIẾT PHIÊN ĐẤU GIÁ - LIGHT MODE
+   ========================================= */
+
+#auctionDetailView .text-accent,
+#auctionDetailView .detail-price-label,
+#auctionDetailView .detail-time-label {
+    -fx-text-fill: #85621E;
+}
+
+#auctionDetailView .detail-leader-label {
+    -fx-text-fill: #665326;
+}
+
+/* Huy hiệu loại vật phẩm */
+#auctionDetailView .item-type-badge {
+    -fx-background-color: #FBF3E0;
+    -fx-text-fill: #85621E;
+
+    -fx-border-color: #D6AE58;
+    -fx-border-width: 1;
+    -fx-border-radius: 20;
+
+    -fx-background-radius: 20;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-padding: 5 12;
+}
+
+/* Biểu đồ giá bid */
+#auctionDetailView .default-color0.chart-series-line {
+    -fx-stroke: #D6AE58;
+    -fx-stroke-width: 2.5px;
+}
+
+#auctionDetailView .default-color0.chart-line-symbol {
+    -fx-background-color: #D6AE58, #FFFFFF;
+}
+/* Thẻ phiên đấu giá - Light Mode */
+
+#auctionGrid .auction-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-background-insets: 0;
+
+    -fx-border-color: rgba(214,174,88,0.35);
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-border-insets: 0;
+
+    -fx-effect: dropshadow(gaussian,
+    rgba(0,0,0,0.08), 6, 0.1, 0, 2);
+}
+
+#auctionGrid .auction-card:hover {
+    -fx-translate-y: -4;
+    -fx-border-color: #D6AE58;
+
+    -fx-effect: dropshadow(gaussian,
+    rgba(214,174,88,0.30), 10, 0.15, 0, 2);
+}
+/* === BIDDING SUMMARY - LIGHT === */
+
+.bid-info-label {
+    -fx-text-fill: #66583D;
+}
+
+.bid-current-price,
+.bid-info-value {
+    -fx-text-fill: #85621E;
+}
+
+.bid-wallet-summary {
+    -fx-border-color: #D6AE58;
+}
+/* Nhãn vai trò Admin - Light Mode */
+
+.admin-role-badge {
+    -fx-background-color: #F5E7C2;
+    -fx-border-color: #D6AE58;
+    -fx-text-fill: #795716;
+}
+/* Hồ sơ Admin - Light Mode */
+
+.admin-profile-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E1CFA2;
+}
+
+.admin-profile-value {
+    -fx-text-fill: #2D3B45;
+}
+
+.admin-profile-subtitle {
+    -fx-text-fill: #85621E;
+}
+
+.admin-profile-divider {
+    -fx-background-color: #E8DFCC;
+}
+/* Kiểm duyệt phiên đấu giá */
+
+.admin-moderation-title {
+    -fx-text-fill: #85621E;
+}
+.auction-detail-link {
+    -fx-text-fill: #A67C1B;
+}
+
+.auction-detail-link:hover {
+    -fx-text-fill: #D6AE58;
+}

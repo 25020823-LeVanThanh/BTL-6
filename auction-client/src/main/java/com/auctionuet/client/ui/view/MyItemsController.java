@@ -337,20 +337,33 @@ public class MyItemsController {
         };
     }
 
-    /** Đã duyệt màu finished, từ chối màu lỗi, chờ duyệt màu open. */
+    /** Đổi màu huy hiệu theo trạng thái duyệt vật phẩm. */
     private void applyApprovalStatusStyle(Label badge, ItemApprovalStatus status) {
         if (status == ItemApprovalStatus.APPROVED) {
-            badge.getStyleClass().add("status-badge-finished");
+            badge.getStyleClass().add("status-badge-running");
         } else if (status == ItemApprovalStatus.REJECTED) {
-            badge.getStyleClass().add("error-label");
+            badge.getStyleClass().add("status-badge-canceled");
         } else {
             badge.getStyleClass().add("status-badge-open");
         }
     }
 
-    /** Badge phiên hiện đúng mã trạng thái server, kể cả NOT_AUCTIONS. */
+    /** Hiển thị trạng thái phiên bằng tiếng Việt. */
     private String formatAuctionStatusBadge(String auctionStatus) {
-        return auctionStatus;
+        if (NO_AUCTION_STATUS.equals(auctionStatus)) {
+            return "Chưa có phiên đấu giá";
+        }
+
+        if (auctionStatus == null) {
+            return "Chưa rõ";
+        }
+
+        try {
+            return ItemDtoLabels.auctionStatus(
+                    AuctionStatus.valueOf(auctionStatus));
+        } catch (IllegalArgumentException e) {
+            return "Chưa rõ";
+        }
     }
 
     /** OPEN, RUNNING, WAITING_PAYMENT thì không cho tạo phiên mới. */
