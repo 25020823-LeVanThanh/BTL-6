@@ -1460,3 +1460,154 @@
     -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
+.stock-adjust-spinner > .increment-arrow-button,
+.stock-adjust-spinner > .decrement-arrow-button {
+    -fx-background-color: #E8C36A;
+}
+
+.stock-adjust-spinner > .increment-arrow-button:hover,
+.stock-adjust-spinner > .decrement-arrow-button:hover {
+    -fx-background-color: #D6AE58;
+}
+
+.stock-adjust-spinner .increment-arrow,
+.stock-adjust-spinner .decrement-arrow {
+    -fx-background-color: #5E4515;
+}
+
+.profile-balance-card {
+    -fx-padding: 20 22;
+    -fx-background-radius: 12;
+    -fx-border-color: #d6ae58;
+    -fx-border-radius: 12;
+    -fx-spacing: 16;
+}
+
+.profile-balance-value {
+    -fx-text-fill: #d6ae58;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.profile-topup-button {
+    -fx-background-color: #d6ae58;
+    -fx-text-fill: #1a1000;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 10;
+    -fx-padding: 10 18;
+    -fx-min-width: 150px;
+}
+/* ===== Spinner số lượng bán của Seller - Light ===== */
+.seller-qty-spinner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+    -fx-padding: 0;
+}
+
+.seller-qty-spinner > .text-field {
+    -fx-background-color: #fffdf8;
+    -fx-text-fill: #5f4615;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-background-radius: 12 0 0 12;
+    -fx-border-radius: 12 0 0 12;
+    -fx-border-color: #d6ae58;
+    -fx-border-width: 1;
+    -fx-padding: 0 10 0 10;
+    -fx-pref-height: 54;
+}
+
+.seller-qty-spinner > .increment-arrow-button,
+.seller-qty-spinner > .decrement-arrow-button {
+    -fx-background-color: #f3e4ba;
+    -fx-border-color: #d6ae58;
+    -fx-border-width: 1 1 1 0;
+    -fx-padding: 0;
+    -fx-pref-width: 34;
+    -fx-min-width: 34;
+    -fx-max-width: 34;
+}
+
+.seller-qty-spinner > .increment-arrow-button {
+    -fx-background-radius: 0 12 0 0;
+    -fx-border-radius: 0 12 0 0;
+}
+
+.seller-qty-spinner > .decrement-arrow-button {
+    -fx-background-radius: 0 0 12 0;
+    -fx-border-radius: 0 0 12 0;
+}
+
+.seller-qty-spinner .increment-arrow,
+.seller-qty-spinner .decrement-arrow {
+    -fx-background-color: #8a6520;
+    -fx-shape: "M 0 4 L 4 0 L 8 4 Z";
+    -fx-scale-shape: false;
+    -fx-padding: 4;
+}
+
+.seller-qty-spinner > .increment-arrow-button:hover,
+.seller-qty-spinner > .decrement-arrow-button:hover {
+    -fx-background-color: #ebd7a1;
+}
+
+.seller-qty-spinner > .increment-arrow-button:pressed,
+.seller-qty-spinner > .decrement-arrow-button:pressed {
+    -fx-background-color: #e0c57b;
+}
+/* ===== Spinner thêm hàng / rút hàng - Light ===== */
+.confirm-card .stock-adjust-spinner {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+    -fx-padding: 0;
+}
+
+.confirm-card .stock-adjust-spinner > .text-field {
+    -fx-background-color: #fffdf8;
+    -fx-text-fill: #5f4615;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-background-radius: 12 0 0 12;
+    -fx-border-radius: 12 0 0 12;
+    -fx-border-color: #d6ae58;
+    -fx-border-width: 1;
+    -fx-pref-height: 54;
+    -fx-padding: 0 10 0 10;
+}
+
+.confirm-card .stock-adjust-spinner > .increment-arrow-button,
+.confirm-card .stock-adjust-spinner > .decrement-arrow-button {
+    -fx-background-color: #f3e4ba;
+    -fx-border-color: #d6ae58;
+    -fx-border-width: 1 1 1 0;
+    -fx-padding: 0;
+    -fx-pref-width: 34;
+    -fx-min-width: 34;
+    -fx-max-width: 34;
+}
+
+.confirm-card .stock-adjust-spinner > .increment-arrow-button {
+    -fx-background-radius: 0 12 0 0;
+    -fx-border-radius: 0 12 0 0;
+}
+
+.confirm-card .stock-adjust-spinner > .decrement-arrow-button {
+    -fx-background-radius: 0 0 12 0;
+    -fx-border-radius: 0 0 12 0;
+}
+
+.confirm-card .stock-adjust-spinner .increment-arrow,
+.confirm-card .stock-adjust-spinner .decrement-arrow {
+    -fx-background-color: #8a6520;
+    -fx-padding: 4;
+}
+
+.confirm-card .stock-adjust-spinner > .increment-arrow-button:hover,
+.confirm-card .stock-adjust-spinner > .decrement-arrow-button:hover {
+    -fx-background-color: #ebd7a1;
+}

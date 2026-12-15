@@ -156,7 +156,10 @@ public class ProfileController {
                 WalletClient walletClient = new WalletClient();
                 WalletResponseDTO walletInfo = walletClient.getWallet(token);
                 double balance = walletInfo != null ? walletInfo.getBalance() : 0.0;
-                Platform.runLater(() -> CurrencyFormatter.setMoneyText(balanceLabel, balance));
+                Platform.runLater(() -> {
+                    balanceLabel.setText(CurrencyFormatter.formatFull(balance));
+                    CurrencyFormatter.installTooltip(balanceLabel, balance);
+                });
             } catch (Exception e) {
                 Platform.runLater(() -> balanceLabel.setText("Lỗi"));
             }

@@ -17,9 +17,12 @@ public final class ItemDtoLabels {
         if (item == null) {
             return "";
         }
+
         String name = blankTo(item.getName(), "Không tên");
-        String desc = blankTo(item.getDescription(), "—");
-        return name + " (mô tả: " + desc + ", tình trạng: " + condition(item.getCondition()) + ")";
+        String conditionText = condition(item.getCondition());
+        int quantity = Math.max(0, item.getQuantity());
+
+        return name + " • " + conditionText + " • Còn " + quantity + " sản phẩm";
     }
 
     public static String type(ItemType type) {
