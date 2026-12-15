@@ -174,7 +174,13 @@ public class CreateAuctionController {
             @Override
             protected void updateItem(ItemDTO item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? null : label.toString(item));
+                getStyleClass().remove("create-item-option");
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(label.toString(item));
+                    getStyleClass().add("create-item-option");
+                }
             }
         });
     }
