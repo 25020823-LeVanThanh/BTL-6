@@ -742,6 +742,21 @@
     -fx-padding: 9 18;
     -fx-cursor: hand;
 }
+/* Đồng bộ viền và nền của nút hủy xác nhận */
+.confirm-card .button.confirm-btn-cancel {
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+
+    -fx-border-width: 1;
+    -fx-border-color: #B88A36;
+}
+
+.confirm-card .button.confirm-btn-cancel:focused {
+    -fx-border-color: #604918;
+}
 
 .confirm-btn-danger {
     -fx-background-color: #e94560;
@@ -756,25 +771,36 @@
 /* --- 16. TAB LỊCH SỬ VẬT PHẨM --- */
 .button.history-tab {
     -fx-font-weight: bold;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
+    -fx-font-size: 15px;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
     -fx-border-color: #d6ae58;
     -fx-border-width: 1.5;
     -fx-cursor: hand;
+    -fx-padding: 12 22;
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+    -fx-alignment: CENTER;
 }
 
 .button.history-tab.history-tab-active {
     -fx-background-color: #d6ae58;
     -fx-text-fill: #0d0d0d;
-    -fx-font-size: 15px;
-    -fx-padding: 12 22;
 }
 
 .button.history-tab.history-tab-inactive {
     -fx-background-color: #0d0d0d;
     -fx-text-fill: #d6ae58;
-    -fx-font-size: 13px;
-    -fx-padding: 8 16;
+}
+
+.button.history-tab.history-tab-active:hover {
+    -fx-background-color: #e4c06a;
+    -fx-text-fill: #0d0d0d;
+}
+
+.button.history-tab.history-tab-inactive:hover {
+    -fx-background-color: #1a1608;
+    -fx-text-fill: #f0b429;
 }
 
 .button.history-tab.history-tab-active:hover {
