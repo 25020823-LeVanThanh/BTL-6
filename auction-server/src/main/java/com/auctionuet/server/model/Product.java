@@ -58,6 +58,9 @@ public class Product {
     @Enumerated(EnumType.STRING)
     @Column(name = "item_condition", length = 20)
     private ItemCondition condition;
+
+    @Column(nullable = false, columnDefinition = "INT NOT NULL DEFAULT 1")
+    private int quantity = 1;               // Tồn kho; 0 = hết hàng
     /* LƯU Ý:
     - double được sử dụng để biểu diễn số thực với độ chính xác hữu hạn, phục vụ các phép tính cần tốc độ cao
     - Dù không biểu diễn chính xác mọi số thập phân, độ chính xác của double vẫn đủ cho nhiều ứng dụng.
@@ -205,6 +208,13 @@ public class Product {
         else {
             this.condition = condition;
         }
+    }
+
+    public void setQuantity(int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Invalid quantity");
+        }
+        this.quantity = quantity;
     }
 
     public void setImageUrl(String imageUrl) {

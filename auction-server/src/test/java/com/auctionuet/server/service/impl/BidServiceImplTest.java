@@ -148,7 +148,7 @@ class BidServiceImplTest {
 
         assertTrue(live.getEndTime().isAfter(oldEnd));
         verify(auctionService).updateEndTime(eq("a1"), any(LocalDateTime.class));
-        verify(publisher).publishAuctionExtended(eq("a1"), any(LocalDateTime.class));
+        verify(publisher).publishAuctionExtended(eq("a1"), any(LocalDateTime.class), eq(120));
         verify(publisher).publishBidPlaced(any(Bid.class));
     }
 
@@ -161,7 +161,7 @@ class BidServiceImplTest {
 
         bidService.placeBid("a1", "bidder1", 100);
 
-        verify(publisher, never()).publishAuctionExtended(anyString(), any());
+        verify(publisher, never()).publishAuctionExtended(anyString(), any(), anyInt());
         verify(publisher).publishBidPlaced(any(Bid.class));
     }
     @Test

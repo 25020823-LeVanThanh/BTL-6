@@ -66,6 +66,8 @@ class AuctionExtendedPushTest {
 
         assertTrue(cap1.getAllValues().stream().anyMatch(j -> j.contains("AUCTION_EXTENDED")));
         assertTrue(cap2.getAllValues().stream().anyMatch(j -> j.contains("AUCTION_EXTENDED")));
+        assertTrue(cap1.getAllValues().stream().anyMatch(j ->
+                j.contains("AUCTION_EXTENDED") && j.contains("\"extensionSeconds\":120")));
         verify(auctionService).updateEndTime(eq("a1"), any(LocalDateTime.class));
     }
 

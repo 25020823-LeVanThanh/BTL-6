@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Spinner?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
@@ -66,6 +67,12 @@
 
                                 <HBox alignment="CENTER_LEFT"
                                       spacing="10.0">
+
+                                    <FlowPane fx:id="bidderFilterBar"
+                                              hgap="8.0"
+                                              vgap="8.0"
+                                              managed="false"
+                                              visible="false" />
 
                                     <TextField fx:id="searchField"
                                                promptText="Tìm kiếm vật phẩm..."
@@ -132,5 +139,71 @@
                 <Insets bottom="24.0" right="28.0" />
             </StackPane.margin>
         </Button>
+
+        <!-- Overlay gỡ vật phẩm -->
+        <StackPane fx:id="archiveOverlay" styleClass="confirm-overlay" managed="false" visible="false">
+            <VBox alignment="CENTER" spacing="14.0" styleClass="confirm-card"
+                  minWidth="360.0" prefWidth="380.0" maxWidth="440.0"
+                  maxHeight="-Infinity" minHeight="-Infinity">
+                <padding><Insets bottom="20.0" left="28.0" right="28.0" top="20.0" /></padding>
+                <Label styleClass="confirm-title" text="Gỡ vật phẩm" />
+                <Label fx:id="archiveMessage" styleClass="confirm-message" wrapText="true" maxWidth="360.0" />
+                <HBox alignment="CENTER" spacing="12.0">
+                    <Button mnemonicParsing="false" onAction="#closeOverlays" styleClass="confirm-btn-cancel" text="Không" minWidth="100.0" />
+                    <Button fx:id="archiveYesBtn" mnemonicParsing="false" styleClass="confirm-btn-yes" text="Chắc chắn" minWidth="110.0" />
+                </HBox>
+            </VBox>
+        </StackPane>
+
+        <!-- Overlay hết hàng -->
+        <StackPane fx:id="outOfStockOverlay" styleClass="confirm-overlay" managed="false" visible="false">
+            <VBox alignment="CENTER" spacing="16.0" styleClass="confirm-card"
+                  minWidth="360.0" prefWidth="400.0" maxWidth="440.0"
+                  maxHeight="-Infinity" minHeight="-Infinity">
+                <padding><Insets bottom="22.0" left="28.0" right="28.0" top="22.0" /></padding>
+                <Label alignment="CENTER" maxWidth="360.0" styleClass="confirm-notice-title" text="THÔNG BÁO" textAlignment="CENTER" />
+                <Label fx:id="outOfStockMessage" alignment="CENTER" maxWidth="360.0" styleClass="confirm-notice-message" wrapText="true"
+                       text="Sản phẩm đã hết hàng, vui lòng nhập thêm hàng để tiếp tục tạo phiên" textAlignment="CENTER" />
+                <HBox alignment="CENTER">
+                    <Button fx:id="outOfStockOkBtn" mnemonicParsing="false" onAction="#closeOverlays" styleClass="confirm-btn-danger" text="Đã hiểu" minWidth="120.0" />
+                </HBox>
+            </VBox>
+        </StackPane>
+
+        <!-- Overlay thêm hàng -->
+        <StackPane fx:id="restockOverlay" styleClass="confirm-overlay" managed="false" visible="false">
+            <VBox alignment="CENTER" spacing="14.0" styleClass="confirm-card"
+                  minWidth="360.0" prefWidth="380.0" maxWidth="440.0"
+                  maxHeight="-Infinity" minHeight="-Infinity">
+                <padding><Insets bottom="20.0" left="28.0" right="28.0" top="20.0" /></padding>
+                <Label fx:id="restockTitle" styleClass="confirm-title" text="Thêm hàng" />
+                <Label fx:id="restockMessage" styleClass="confirm-message" wrapText="true" maxWidth="360.0" />
+                <Spinner fx:id="restockSpinner" editable="true" prefWidth="160.0" />
+                <Label fx:id="restockError" styleClass="error-label" wrapText="true" maxWidth="360.0" />
+                <HBox alignment="CENTER" spacing="12.0">
+                    <Button mnemonicParsing="false" onAction="#closeOverlays" styleClass="confirm-btn-danger" text="Hủy" minWidth="100.0" />
+                    <Button fx:id="restockYesBtn" mnemonicParsing="false" styleClass="confirm-btn-gold" text="Tiếp tục" minWidth="110.0" />
+                </HBox>
+            </VBox>
+        </StackPane>
+
+        <!-- Overlay giao hàng (bidder) -->
+        <StackPane fx:id="deliveryOverlay" styleClass="confirm-overlay" managed="false" visible="false">
+            <VBox alignment="CENTER" spacing="12.0" styleClass="confirm-card"
+                  minWidth="380.0" prefWidth="420.0" maxWidth="480.0"
+                  maxHeight="-Infinity" minHeight="-Infinity">
+                <padding><Insets bottom="20.0" left="28.0" right="28.0" top="20.0" /></padding>
+                <Label styleClass="confirm-title" text="Thông tin giao hàng" />
+                <Label fx:id="deliveryAuctionLabel" styleClass="confirm-message" wrapText="true" maxWidth="400.0" />
+                <TextField fx:id="deliveryNameField" promptText="Tên người nhận" styleClass="text-field" />
+                <TextField fx:id="deliveryAddressField" promptText="Địa chỉ nhận" styleClass="text-field" />
+                <TextField fx:id="deliveryPhoneField" promptText="Số điện thoại" styleClass="text-field" />
+                <Label fx:id="deliveryError" styleClass="error-label" wrapText="true" maxWidth="400.0" />
+                <HBox alignment="CENTER" spacing="12.0">
+                    <Button mnemonicParsing="false" onAction="#closeOverlays" styleClass="confirm-btn-danger" text="Hủy" minWidth="100.0" />
+                    <Button fx:id="deliveryYesBtn" mnemonicParsing="false" styleClass="confirm-btn-gold" text="Xác nhận" minWidth="110.0" />
+                </HBox>
+            </VBox>
+        </StackPane>
     </children>
 </StackPane>

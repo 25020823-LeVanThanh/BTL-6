@@ -13,8 +13,8 @@ import java.time.LocalDateTime;
 public interface BidEventListener {
     void onBidPlaced(Bid bid);// có lượt đặt giá mới
     void onAuctionFinished(Auction auction);// phiên đã kết thúc (có/không người thắng)
-    /** Anti-sniping: endTime vừa bị cộng thêm. */
-    void onAuctionExtended(String auctionId, LocalDateTime newEndTime);
+    /** Anti-sniping: endTime vừa bị cộng thêm extensionSeconds. */
+    void onAuctionExtended(String auctionId, LocalDateTime newEndTime, int extensionSeconds);
     void onAuctionStarted(Auction auction);// phiên vừa chuyển RUNNING
     void onAuctionCanceled(String auctionId, String reason, LocalDateTime canceledAt);
 }

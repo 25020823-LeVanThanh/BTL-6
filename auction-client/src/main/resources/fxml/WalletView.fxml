@@ -6,6 +6,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -118,17 +119,14 @@
                                maxHeight="42.0" />
 
                     <Button mnemonicParsing="false"
-                            styleClass="button"
+                            styleClass="button, button-danger"
                             minWidth="110.0"
                             prefWidth="110.0"
                             maxWidth="110.0"
                             minHeight="42.0"
                             prefHeight="42.0"
                             maxHeight="42.0"
-                            style="-fx-background-color: #e94560;
-                   -fx-text-fill: #1a1000;
-                   -fx-font-size: 14px;
-                   -fx-padding: 0 12;"
+                            style="-fx-font-size: 14px; -fx-padding: 0 12;"
                             text="Rút tiền"
                             onAction="#handleWithdraw" />
                 </HBox>
@@ -137,9 +135,50 @@
 
                 <VBox spacing="15.0" styleClass="card-bg wallet-card">
                     <children>
+                        <Label styleClass="text-primary" text="THỐNG KÊ GIAO DỊCH">
+                            <font><Font name="System Bold" size="18.0" /></font>
+                        </Label>
+                        <FlowPane fx:id="txFilterBar" hgap="10.0" vgap="10.0" />
+                        <HBox spacing="24.0">
+                            <children>
+                                <Label fx:id="statDepositLabel" styleClass="text-secondary" text="Tổng nạp: 0 VND" />
+                                <Label fx:id="statWithdrawLabel" styleClass="text-secondary" text="Tổng rút: 0 VND" />
+                                <Label fx:id="statPaymentLabel" styleClass="text-secondary" text="Tổng thanh toán: 0 VND" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <VBox spacing="15.0" styleClass="card-bg wallet-card">
+                    <children>
                         <Label styleClass="text-primary" text="LỊCH SỬ GIAO DỊCH">
                             <font><Font name="System Bold" size="18.0" /></font>
                         </Label>
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <TextField fx:id="txSearchField"
+                                           promptText="Tìm theo tên phiên đấu giá..."
+                                           styleClass="text-field"
+                                           minHeight="42.0"
+                                           prefHeight="42.0"
+                                           maxHeight="42.0"
+                                           HBox.hgrow="ALWAYS" />
+                                <Button mnemonicParsing="false"
+                                        onAction="#handleTxSearch"
+                                        minWidth="90.0"
+                                        prefWidth="90.0"
+                                        maxWidth="90.0"
+                                        minHeight="42.0"
+                                        prefHeight="42.0"
+                                        maxHeight="42.0"
+                                        style="-fx-background-color: #d6ae58;
+                                               -fx-text-fill: #1a1000;
+                                               -fx-font-size: 14px;
+                                               -fx-font-weight: bold;
+                                               -fx-padding: 0 12;"
+                                        text="🔍 Tìm" />
+                            </children>
+                        </HBox>
                         <ListView fx:id="transactionListView" prefHeight="260.0" />
                     </children>
                 </VBox>

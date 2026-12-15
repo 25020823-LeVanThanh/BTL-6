@@ -62,7 +62,7 @@ public final class Telex {
         if (strip(last(syllable)) == 'đ') {
             return dropLast(syllable) + matching('d', key) + matching('d', key);
         }
-        return dropLast(syllable) + matching('đ', key);
+        return dropLast(syllable) + like('đ', last(syllable));
     }
 
     private static boolean frozenEnglish(String syllable) {
@@ -129,19 +129,27 @@ public final class Telex {
             case 'o' -> keyMatches(key, 'o') ? 'ô' : '\0';
             default -> '\0';
         };
-        if (baseOf(current) == 'â' && keyMatches(key, 'a')) {
-            return dropLast(syllable) + withTone('a', toneOf(current)) + key;
-        }
-        if (baseOf(current) == 'ê' && keyMatches(key, 'e')) {
-            return dropLast(syllable) + withTone('e', toneOf(current)) + key;
-        }
-        if (baseOf(current) == 'ô' && keyMatches(key, 'o')) {
-            return dropLast(syllable) + withTone('o', toneOf(current)) + key;
+        char undone = undoDouble(current, key);
+        if (undone != '\0') {
+            return dropLast(syllable) + undone + key;
         }
         if (doubled == '\0') {
             return syllable + key;
         }
-        return dropLast(syllable) + withTone(doubled, toneOf(current));
+        return dropLast(syllable) + like(withTone(doubled, toneOf(current)), current);
+    }
+
+    /** Gõ lại phím lần nữa thì bỏ dấu mũ: â + a → aa. */
+    private static char undoDouble(char current, char key) {
+        char base = baseOf(current);
+        boolean undo = (base == 'â' && keyMatches(key, 'a'))
+                || (base == 'ê' && keyMatches(key, 'e'))
+                || (base == 'ô' && keyMatches(key, 'o'));
+        if (!undo) {
+            return '\0';
+        }
+        char plain = base == 'â' ? 'a' : base == 'ê' ? 'e' : 'o';
+        return like(withTone(plain, toneOf(current)), current);
     }
 
     private static String applyTone(String syllable, char key, int tone) {
@@ -257,6 +265,11 @@ public final class Telex {
     private static String replaceAt(String text, int index, char value) {
         char shaped = Character.isUpperCase(text.charAt(index)) ? Character.toUpperCase(value) : value;
         return text.substring(0, index) + shaped + text.substring(index + 1);
+    }
+
+    /** Giữ hoa/thường của ký tự gốc. */
+    private static char like(char value, char reference) {
+        return Character.isUpperCase(reference) ? Character.toUpperCase(value) : value;
     }
 
     private static char matching(char lower, char typed) {

@@ -27,21 +27,18 @@
                   <Button fx:id="btnBack"
                           mnemonicParsing="false"
                           onAction="#handleBack"
-                          minWidth="36.0"
-                          prefWidth="36.0"
-                          maxWidth="36.0"
-                          minHeight="36.0"
-                          prefHeight="36.0"
-                          maxHeight="36.0"
-                          styleClass="refresh-button"
-                          text="&lt;" />
-
+                          styleClass="history-back-button"
+                          text="&lt; Quay lại" />
                   <Label styleClass="text-heading"
                          text="🏛 Chi tiết phiên đấu giá">
                      <font>
                         <Font name="System Bold" size="26.0" />
                      </font>
                   </Label>
+                  <HBox fx:id="antiSnipingSlot"
+                        alignment="CENTER_LEFT"
+                        spacing="0.0"
+                        HBox.hgrow="ALWAYS" />
                </children>
             </HBox>
 
@@ -82,6 +79,7 @@
                            </children>
                         </VBox>
                         <Label fx:id="sellerLabel" styleClass="text-secondary" text="👤 Người bán: --" />
+                        <Label fx:id="quantityLabel" styleClass="text-secondary" text="Số lượng: --" />
                         <VBox fx:id="specBox" spacing="6.0" />
                         <Label fx:id="conditionLabel" styleClass="text-detail" text="✨ Tình trạng: --" />
                         <Label styleClass="text-primary" text="Chi tiết:">
@@ -120,6 +118,14 @@
                            </children>
                         </VBox>
                         <Label fx:id="cancelReasonLabel" managed="false" styleClass="error-label" text="" visible="false" wrapText="true" />
+                        <Button fx:id="btnSellerCancelAuction"
+                                managed="false"
+                                visible="false"
+                                mnemonicParsing="false"
+                                onAction="#handleSellerCancelAuction"
+                                maxWidth="Infinity"
+                                styleClass="button, button-danger"
+                                text="Hủy phiên" />
                      </children>
                   </VBox>
                </children>
@@ -144,19 +150,14 @@
                         </Label>
 
                         <LineChart fx:id="bidPriceChart"
-                                   legendSide="TOP"
-                                   prefHeight="280.0"
-                                   minHeight="220.0"
+                                   maxWidth="Infinity"
                                    style="-fx-background-color: transparent;">
                            <xAxis>
-                              <NumberAxis autoRanging="true"
-                                          label="Lượt bid"
-                                          side="BOTTOM" />
+                              <NumberAxis label="Lượt đặt giá" side="BOTTOM" />
                            </xAxis>
 
                            <yAxis>
-                              <NumberAxis label="Giá (VNĐ)"
-                                          side="LEFT" />
+                              <NumberAxis label="Giá (VNĐ)" side="LEFT" />
                            </yAxis>
                         </LineChart>
 

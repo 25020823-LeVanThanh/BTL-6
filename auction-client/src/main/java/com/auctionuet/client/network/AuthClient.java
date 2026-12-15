@@ -23,11 +23,12 @@ public class AuthClient {
         throw new Exception(response.getMessage());
     }
 
-    public void register(String username, String password, String email, String role) throws Exception {
+    public void register(String username, String password, String fullName, String email, String role)
+            throws Exception {
         RegisterRequestDTO data = new RegisterRequestDTO();
         data.setUsername(username);
         data.setPassword(password);
-        data.setFullName(username);
+        data.setFullName(fullName);
         data.setEmail(email);
         data.setRole(role);
 

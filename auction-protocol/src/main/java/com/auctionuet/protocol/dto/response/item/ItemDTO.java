@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor              // Lombok tự động sinh ra constructor rỗng
-@AllArgsConstructor             // Lombok tạo ra constructor đầy đủ 11 tham số
+@AllArgsConstructor             // Lombok tạo ra constructor đầy đủ 12 tham số
 public class ItemDTO {
     private String id;                                      // Mã định danh
     private String name;                                    // Tên sản phẩm
@@ -29,6 +29,7 @@ public class ItemDTO {
     private ItemApprovalStatus approvalStatus;              // Trạng thái xét duyệt của Admin
     private LocalDateTime createdAt;                        // Thời điểm đăng bán sản phẩm
     private UserDTO seller;                                 // Thông tin người bán
+    private int quantity = 1;                               // Số lượng tồn kho
 
     /* LƯU Ý: Nạp chồng Constructor
     - Có tất cả 3 constructor, Lombok tạo ra constructor rỗng và constructor 11 tham số, ta tạo ra constructor 9 tham số
