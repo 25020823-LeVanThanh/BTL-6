@@ -121,33 +121,31 @@
                     <font><Font name="System Bold" size="26.0" /></font>
                 </Label>
 
-                <HBox fx:id="balanceSummaryBox" alignment="CENTER_LEFT" spacing="20.0" styleClass="card-bg" style="-fx-background-radius: 12; -fx-padding: 25; -fx-border-color: #d6ae58; -fx-border-radius: 12;">                    <children>
-                        <VBox spacing="8.0">
+                <HBox fx:id="balanceSummaryBox"
+                      alignment="CENTER_LEFT"
+                      spacing="16.0"
+                      styleClass="card-bg profile-balance-card">
+
+                    <children>
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                             <children>
                                 <Label styleClass="text-secondary" text="Số dư khả dụng">
                                     <font><Font size="16.0" /></font>
                                 </Label>
-                                <Label fx:id="balanceLabel" styleClass="text-accent"
-                                       text="5,000,000 VNĐ"
-                                       style="-fx-text-fill: #d6ae58;">
-                                    <font><Font name="System Bold" size="32.0" /></font>
-                                </Label>
+
+                                <Label fx:id="balanceLabel"
+                                       styleClass="text-accent profile-balance-value"
+                                       text="5,000,000 VND"
+                                       wrapText="true"
+                                       maxWidth="1.7976931348623157E308" />
                             </children>
                         </VBox>
-                        <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
-                            <children>
-                                <Button fx:id="btnTopUp"
-                                        mnemonicParsing="false"
-                                        onAction="#handleTopUp"
-                                        style="-fx-background-color: #d6ae58;
-               -fx-text-fill: #1a1000;
-               -fx-font-weight: bold;
-               -fx-background-radius: 10;
-               -fx-padding: 12 25;
-               -fx-font-size: 16px;"
-                                        text="Nạp thêm tiền" />
-                            </children>
-                        </HBox>
+
+                        <Button fx:id="btnTopUp"
+                                mnemonicParsing="false"
+                                onAction="#handleTopUp"
+                                styleClass="profile-topup-button"
+                                text="Nạp thêm tiền" />
                     </children>
                 </HBox>
                 <VBox fx:id="adminInfoBox"
