@@ -21,7 +21,11 @@
         <VBox spacing="5.0">
             <children>
                 <Label styleClass="text-secondary" text="Chọn sản phẩm (*)" />
-                <ComboBox fx:id="itemComboBox" maxWidth="Infinity" prefWidth="320.0" promptText="-- Bấm để chọn sản phẩm của bạn --" styleClass="combo-box" />
+                <ComboBox fx:id="itemComboBox"
+                          maxWidth="Infinity"
+                          prefWidth="320.0"
+                          promptText="Chọn sản phẩm để tạo phiên đấu giá"
+                          styleClass="combo-box" />
             </children>
         </VBox>
 
@@ -34,7 +38,7 @@
              -fx-padding: 18;
              -fx-background-radius: 8;">
             <children>
-                <Label styleClass="text-accent" text="Thông tin sản phẩm đã chọn"
+                <Label styleClass="text-accent" text="Thông tin sản phẩm"
                        style="-fx-text-fill: #d6ae58;">
                     <font><Font name="System Bold" size="14.0" /></font>
                 </Label>
@@ -179,7 +183,10 @@
         <VBox spacing="5.0">
             <children>
                 <Label styleClass="text-secondary" text="Số lượng bán (*)" />
-                <Spinner fx:id="quantitySpinner" editable="true" prefWidth="140.0" />
+                <Spinner fx:id="quantitySpinner"
+                         editable="true"
+                         prefWidth="140.0"
+                         styleClass="time-spinner seller-qty-spinner" />
             </children>
         </VBox>
 
