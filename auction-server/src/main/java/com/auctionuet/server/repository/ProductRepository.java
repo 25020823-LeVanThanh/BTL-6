@@ -15,4 +15,7 @@ public interface ProductRepository {
     List<Product> findByStatus(ProductStatus status); // Lọc sản phẩm theo trạng thái duyệt/bán
 
     void deleteById(String id); // Xóa Product theo id
+
+    /** Cập nhật tồn kho trực tiếp (tránh merge entity detach). */
+    void updateQuantity(String id, int quantity);
 }

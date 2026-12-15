@@ -8,6 +8,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import com.auctionuet.client.model.ClientSession;
+import com.auctionuet.client.ui.util.InAppConfirm;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.protocol.dto.response.user.UserDTO;
 
 import java.util.function.Consumer;
@@ -109,7 +111,7 @@ public class DashboardController {
             setActiveButton(btnProfile);
         });
 
-        btnLogout.setOnAction(e -> handleLogout());
+        btnLogout.setOnAction(e -> confirmLogout());
 
         setActiveButton(ClientSession.getInstance().isMustChangePassword() ? btnProfile : btnHome);
 
@@ -119,16 +121,15 @@ public class DashboardController {
         }
     }
 
-    /** Hiện vai trò và tên đăng nhập của người dùng trên Header. */
+    /** Hiện vai trò và họ tên của người dùng trên Header. */
     private void renderUserHeader(UserDTO currentUser) {
         if (currentUser != null) {
-            String name = currentUser.getUsername();
             String roleName = currentUser.getRole() != null
                     ? currentUser.getRole().name()
                     : "UNKNOWN";
 
             userRoleLabel.setText(roleName);
-            userNameLabel.setText(name);
+            userNameLabel.setText(UserDisplayNames.of(currentUser));
         } else {
             userRoleLabel.setText("GUEST");
             userNameLabel.setText("Chưa đăng nhập");
@@ -230,12 +231,19 @@ public class DashboardController {
         }
     }
 
+    /** Hộp xác nhận đăng xuất đè lên vùng nội dung (không mở cửa sổ riêng). */
+    private void confirmLogout() {
+        InAppConfirm.show(
+                contentArea,
+                "Xác nhận đăng xuất",
+                "Bạn có chắc chắn muốn đăng xuất khỏi tài khoản?",
+                this::handleLogout);
+    }
+
     /** Dọn màn hình đang mở, xóa token/user trong session rồi quay về màn đăng nhập. */
     private void handleLogout() {
         cleanupActiveContent();
-        // Dọn dẹp session bằng hàm mới clearSession() thay vì setSession()
         ClientSession.getInstance().clearSession();
-        // Quay về trang chủ MainView
         SceneManager.getInstance().switchScene("/fxml/MainView.fxml");
     }
 

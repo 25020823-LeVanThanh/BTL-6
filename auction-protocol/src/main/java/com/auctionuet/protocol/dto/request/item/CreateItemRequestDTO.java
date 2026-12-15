@@ -16,6 +16,7 @@ public class CreateItemRequestDTO implements ValidatableDTO{
     private ItemCondition condition;
     private String imageUrl;
     private Map<String, Object> extraFields;
+    private int quantity = 1;
 
     // Constructor rỗng: Client có thể khởi tạo một đối tượng DTO trước, sau đó lần lượt gán dữ liệu thông qua các Setter
     public CreateItemRequestDTO() {}
@@ -70,6 +71,13 @@ public class CreateItemRequestDTO implements ValidatableDTO{
         this.extraFields = extraFields;
     }
 
+    public int getQuantity() {
+        return quantity;
+    }
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
     // Phương thức validate: Kiểm tra dữ liệu trước khi gửi yêu cầu hoặc xử lý nghiệp vụ trên server
     @Override
     public void validate() {
@@ -85,6 +93,9 @@ public class CreateItemRequestDTO implements ValidatableDTO{
         }
         if(condition == null) {
             throw new IllegalArgumentException("Invalid condition");
+        }
+        if(quantity < 1) {
+            throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
         }
         if(extraFields == null || extraFields.isEmpty()) {
             throw new IllegalArgumentException("Invalid extra fields");

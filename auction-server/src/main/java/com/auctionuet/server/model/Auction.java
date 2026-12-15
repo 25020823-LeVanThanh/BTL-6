@@ -36,8 +36,14 @@ public class Auction{
     */
     private int antiSnipingWindowSeconds;   // còn ≤ N giây cuối thì kích hoạt
     private int antiSnipingExtensionSeconds; // cộng thêm bao nhiêu giây
+    @Column(nullable = false, columnDefinition = "INT NOT NULL DEFAULT 1")
+    private int quantity = 1;               // Số lượng bán trong phiên
     private LocalDateTime paymentDeadlineAt;
     private LocalDateTime paidAt;
+    private String deliveryRecipientName;
+    private String deliveryAddress;
+    private String deliveryPhone;
+    private LocalDateTime deliveredAt;
     private String canceledReason;
     private String canceledByUserId;
     private LocalDateTime canceledAt;

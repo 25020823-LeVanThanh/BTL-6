@@ -15,6 +15,8 @@ import org.springframework.context.annotation.Lazy;
 import com.auctionuet.server.repository.BidRepository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -133,10 +135,10 @@ public class BidServiceImpl implements BidService {
         if(now.isBefore(end.minusSeconds(window))){
             return; // còn sớm, chưa vào cửa sổ
         }
-        LocalDateTime newEndTime =end.plusSeconds(extension);
+        LocalDateTime newEndTime = end.plusSeconds(extension);
         auction.setEndTime(newEndTime);
-        auctionService.updateEndTime(auction.getId(),newEndTime);
-        publisher.publishAuctionExtended(auction.getId(),newEndTime);
+        auctionService.updateEndTime(auction.getId(), newEndTime);
+        publisher.publishAuctionExtended(auction.getId(), newEndTime, extension);
     }
     private static String autoKey(String auctionId, String userId) {
         return auctionId + ":" + userId;
@@ -196,22 +198,31 @@ public class BidServiceImpl implements BidService {
         return best;
     }
     @Override
-    public List<Bid> getBidHistory(String auctionId){
-        List<Bid> fromDisk= bidRepository.findByAuctionId(auctionId);
-        if(!fromDisk.isEmpty()){
-            return List.copyOf(fromDisk);
+    public List<Bid> getBidHistory(String auctionId) {
+        List<Bid> fromDisk = bidRepository.findByAuctionId(auctionId);
+        if (!fromDisk.isEmpty()) {
+            return chronological(fromDisk);
         }
-        // fallback: phiên live chưa kịp ghi / file trống
         lock.lock();
-        try{
+        try {
             LiveAuction auction = live.get(auctionId);
             if (auction == null) {
-                return List.of();//nếu phiên đấu giá này đang không LIVE hoặc k tồn tại thì trả về rỗng
+                return List.of();
             }
-            return List.copyOf(auction.getBidHistory());
-        }finally {
+            return chronological(auction.getBidHistory());
+        } finally {
             lock.unlock();
         }
+    }
+
+    /** Cũ → mới: timestamp, rồi amount, rồi id (ổn định khi trùng giây). */
+    private static List<Bid> chronological(List<Bid> bids) {
+        List<Bid> ordered = new ArrayList<>(bids);
+        ordered.sort(Comparator
+                .comparing(Bid::getTimestamp, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparingDouble(Bid::getAmount)
+                .thenComparing(b -> b.getId() != null ? b.getId() : ""));
+        return List.copyOf(ordered);
     }
     @Override
     public void registerLive(LiveAuction auction){

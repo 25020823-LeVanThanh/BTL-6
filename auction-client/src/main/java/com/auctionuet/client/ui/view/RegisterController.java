@@ -15,6 +15,7 @@ import javafx.scene.control.TextField;
  * Thành công thì chờ 1,5 giây để người dùng đọc thông báo, sau đó chuyển về đăng nhập.
  */
 public class RegisterController {
+    @FXML private TextField fullNameField;
     @FXML private TextField usernameField;
     @FXML private TextField emailField;
     @FXML private PasswordField passwordField;
@@ -39,6 +40,7 @@ public class RegisterController {
     /** Gửi yêu cầu đăng ký tới localhost:3307. */
     @FXML
     public void handleRegister() {
+        String fullName = fullNameField.getText();
         String username = usernameField.getText();
         String password = passwordField.getText();
         String confirm = confirmField.getText();
@@ -51,6 +53,7 @@ public class RegisterController {
         }
 
         try {
+            ValidationUtil.validateFullName(fullName);
             ValidationUtil.validateUsername(username);
             ValidationUtil.validateEmail(email);
             ValidationUtil.validatePasswordConfirm(password, confirm);
@@ -71,7 +74,7 @@ public class RegisterController {
                 ServerConnection.getInstance().connect(
                         ServerConnection.DEFAULT_HOST, ServerConnection.DEFAULT_PORT);
                 AuthClient client = new AuthClient();
-                client.register(username, password, email, role);
+                client.register(username, password, fullName.trim(), email, role);
 
                 javafx.application.Platform.runLater(() -> {
                     errorLabel.setText("Đăng ký thành công! Đang chuyển sang Đăng nhập...");

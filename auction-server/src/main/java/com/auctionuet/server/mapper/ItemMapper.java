@@ -36,6 +36,7 @@ public class ItemMapper {
         dto.setImageUrl(product.getImageUrl());
         dto.setApprovalStatus(product.getApprovalStatus());
         dto.setCreatedAt(product.getCreatedAt());
+        dto.setQuantity(product.getQuantity());
 
         // Xác định loại vật phẩm
         Item item = product.getItem();

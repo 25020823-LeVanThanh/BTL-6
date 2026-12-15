@@ -30,6 +30,11 @@
 
         <!-- Form fields -->
         <VBox spacing="5.0">
+            <Label styleClass="text-secondary" text="Họ và tên" />
+            <TextField fx:id="fullNameField" promptText="Họ và tên đầy đủ" />
+        </VBox>
+
+        <VBox spacing="5.0">
             <Label styleClass="text-secondary" text="Tên đăng nhập" />
             <TextField fx:id="usernameField" promptText="Tên đăng nhập (≥ 3 ký tự)" />
         </VBox>

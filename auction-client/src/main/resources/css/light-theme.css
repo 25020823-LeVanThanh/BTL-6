@@ -73,6 +73,8 @@
 
 .button { -fx-background-color: linear-gradient(to right, #D6AE58, #B88A36); -fx-text-fill: #2B2112; }
 .button:hover { -fx-background-color: linear-gradient(to right, #E8C97C, #D6AE58); }
+.button.button-danger { -fx-background-color: #e94560; -fx-text-fill: #0d0d0d; }
+.button.button-danger:hover { -fx-background-color: #f05b74; -fx-text-fill: #0d0d0d; }
 .sidebar-item.button { }
 .sidebar-item.button.active { }
 
@@ -1443,4 +1445,18 @@
 
 .auction-detail-link:hover {
     -fx-text-fill: #D6AE58;
+}
+
+.anti-sniping-banner {
+    -fx-background-color: #ffff00;
+    -fx-background-radius: 8;
+    -fx-border-color: #e6c200;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.anti-sniping-banner-label {
+    -fx-text-fill: #ff0000;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
 }

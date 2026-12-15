@@ -29,12 +29,17 @@ public class AuctionDTO {
     private double depositAmount;
     private LocalDateTime paymentDeadlineAt;
     private LocalDateTime paidAt;
+    private String deliveryRecipientName;
+    private String deliveryAddress;
+    private String deliveryPhone;
+    private LocalDateTime deliveredAt;
     private String canceledReason;
     private String canceledByUserId;
     private LocalDateTime canceledAt;
     private boolean currentUserDeposited;
     private int antiSnipingWindowSeconds;
     private int antiSnipingExtensionSeconds;
+    private int quantity = 1;
     private UserDTO seller;
     private UserDTO winner;
     private ItemDTO item;

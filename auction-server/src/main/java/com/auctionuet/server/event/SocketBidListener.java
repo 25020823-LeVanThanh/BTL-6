@@ -89,10 +89,10 @@ public class SocketBidListener implements BidEventListener {
         }
     }
     @Override
-    public void onAuctionExtended(String auctionId, LocalDateTime newEndTime) {
+    public void onAuctionExtended(String auctionId, LocalDateTime newEndTime, int extensionSeconds) {
         PushMessage push = new PushMessage(
                 PushActionType.AUCTION_EXTENDED,
-                new PushEvents.AuctionExtendedPush(auctionId, newEndTime));
+                new PushEvents.AuctionExtendedPush(auctionId, newEndTime, extensionSeconds));
         String json = push.toJson();
         for (ClientHandler handler : subscriptions.subscribersOf(auctionId)) {
             handler.send(json);

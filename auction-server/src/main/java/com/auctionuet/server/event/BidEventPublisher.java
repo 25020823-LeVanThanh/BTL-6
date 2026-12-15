@@ -42,9 +42,9 @@ public class BidEventPublisher {
         }
     }
 
-    public void publishAuctionExtended(String auctionId,LocalDateTime newEndTime){
-        for(BidEventListener l : listeners){
-            l.onAuctionExtended(auctionId,newEndTime);
+    public void publishAuctionExtended(String auctionId, LocalDateTime newEndTime, int extensionSeconds) {
+        for (BidEventListener l : listeners) {
+            l.onAuctionExtended(auctionId, newEndTime, extensionSeconds);
         }
     }
     public void publishAuctionStarted(Auction auction) {

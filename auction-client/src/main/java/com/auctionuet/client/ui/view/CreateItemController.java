@@ -4,6 +4,7 @@ import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.ItemClient;
 import com.auctionuet.client.network.ImageUploader;
 import com.auctionuet.client.network.ImageLoader;
+import com.auctionuet.client.ui.util.QuantitySpinners;
 import com.auctionuet.protocol.dto.request.item.CreateItemRequestDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemCondition;
@@ -14,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -41,6 +43,7 @@ public class CreateItemController {
     @FXML private ComboBox<String> typeComboBox;
     @FXML private ComboBox<ItemCondition> conditionComboBox;
     @FXML private TextField nameField, priceField, imageUrlField;
+    @FXML private Spinner<Integer> quantitySpinner;
     @FXML private TextArea descArea;
     @FXML private Label statusLabel;
     @FXML private Button submitBtn;
@@ -94,6 +97,7 @@ public class CreateItemController {
 
         // Cài đặt định dạng số tiền cho priceField
         CurrencyInputHelper.setupCurrencyInput(priceField);
+        QuantitySpinners.setup(quantitySpinner, 1, 100_000, 1);
     }
 
     private void setupTypeComboLabels() {
@@ -230,6 +234,7 @@ public class CreateItemController {
         request.setName(name);
         request.setDescription(descArea.getText());
         request.setStartingPrice(price);
+        request.setQuantity(QuantitySpinners.read(quantitySpinner));
         request.setCondition(conditionComboBox.getValue());
         request.setImageUrl(imageUrlField.getText());
         request.setExtraFields(buildExtraFields(type));
@@ -257,6 +262,7 @@ public class CreateItemController {
                     priceField.clear();
                     descArea.clear();
                     imageUrlField.clear();
+                    quantitySpinner.getValueFactory().setValue(1);
                     if (successCallback != null) {
                         successCallback.run();
                     }

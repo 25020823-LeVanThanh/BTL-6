@@ -3,6 +3,7 @@ package com.auctionuet.client.ui.view;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.client.util.ItemDtoLabels;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.enums.AuctionStatus;
 import javafx.application.Platform;
@@ -22,8 +23,10 @@ import javafx.scene.layout.VBox;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Lưới thẻ phiên đấu giá công khai.
@@ -37,6 +40,7 @@ public class AuctionListController {
     private static final int MAX_CARD_COLUMNS = 4;
 
     @FXML private FlowPane auctionGrid;
+    @FXML private FlowPane statusFilterBar;
     @FXML private ScrollPane auctionScrollPane;
     @FXML private TextField searchField;
     @FXML private Button btnMyAuctions;
@@ -44,6 +48,8 @@ public class AuctionListController {
     private List<AuctionDTO> allAuctions = new ArrayList<>();
     private double currentCardWidth = 300.0;
     private boolean myAuctionsOnly;
+    private AuctionListStatusFilter statusFilter = AuctionListStatusFilter.ALL;
+    private final Map<AuctionListStatusFilter, Button> statusButtons = new LinkedHashMap<>();
 
     /** Lắng nghe ô tìm, hiện nút "phiên của tôi" nếu là seller, rồi tải danh sách. */
     @FXML
@@ -57,9 +63,43 @@ public class AuctionListController {
             btnMyAuctions.setOnAction(e -> toggleMyAuctionsFilter());
             updateMyAuctionsButtonStyle();
         }
+        setupStatusFilters();
         setupStableGridWidth();
 
         loadAuctionsFromServer();
+    }
+
+    private void setupStatusFilters() {
+        statusFilterBar.getChildren().clear();
+        statusButtons.clear();
+        for (AuctionListStatusFilter filter : AuctionListStatusFilter.VALUES) {
+            Button chip = new Button(filter.chipText(0));
+            chip.getStyleClass().add("payment-filter-chip");
+            chip.setOnAction(e -> selectStatusFilter(filter));
+            statusButtons.put(filter, chip);
+            statusFilterBar.getChildren().add(chip);
+        }
+        updateStatusFilterStyles();
+    }
+
+    private void selectStatusFilter(AuctionListStatusFilter filter) {
+        statusFilter = filter;
+        updateStatusFilterStyles();
+        applyFilters();
+    }
+
+    private void updateStatusFilterStyles() {
+        statusButtons.forEach((filter, button) -> {
+            button.getStyleClass().remove("active");
+            if (filter == statusFilter) {
+                button.getStyleClass().add("active");
+            }
+        });
+    }
+
+    private void refreshStatusChipCounts(List<AuctionDTO> scoped) {
+        statusButtons.forEach((filter, button) ->
+                button.setText(filter.chipText(AuctionListStatusFilter.count(scoped, filter))));
     }
 
     /** Nghe kích thước viewport vì FlowPane không tự chia đều thẻ khi cửa sổ đổi rộng. */
@@ -136,15 +176,19 @@ public class AuctionListController {
         applyFilters();
     }
 
-    /** Lọc theo seller hiện tại (nếu bật) và từ khóa tiêu đề / vật phẩm / seller. */
+    /** Lọc theo seller / từ khóa / trạng thái; cập nhật số lượng trên từng chip. */
     private void applyFilters() {
         String keyword = searchField.getText() != null
                 ? searchField.getText().trim().toLowerCase(Locale.ROOT)
                 : "";
 
-        List<AuctionDTO> filtered = allAuctions.stream()
+        List<AuctionDTO> scoped = allAuctions.stream()
                 .filter(auction -> !myAuctionsOnly || matchesCurrentUser(auction))
                 .filter(auction -> matchesKeyword(auction, keyword))
+                .toList();
+        refreshStatusChipCounts(scoped);
+        List<AuctionDTO> filtered = scoped.stream()
+                .filter(statusFilter::matches)
                 .toList();
         renderGrid(filtered);
     }
@@ -167,7 +211,7 @@ public class AuctionListController {
         }
     }
 
-    /** Khớp không phân biệt hoa thường trên tiêu đề, tên vật phẩm hoặc username seller. */
+    /** Khớp không phân biệt hoa thường trên tiêu đề, tên vật phẩm hoặc họ tên seller. */
     private boolean matchesKeyword(AuctionDTO auction, String keyword) {
         if (keyword.isEmpty()) {
             return true;
@@ -177,9 +221,7 @@ public class AuctionListController {
         String itemName = auction.getItem() != null && auction.getItem().getName() != null
                 ? auction.getItem().getName()
                 : "";
-        String seller = auction.getSeller() != null && auction.getSeller().getUsername() != null
-                ? auction.getSeller().getUsername()
-                : "";
+        String seller = UserDisplayNames.of(auction.getSeller());
         return title.toLowerCase(Locale.ROOT).contains(keyword)
                 || itemName.toLowerCase(Locale.ROOT).contains(keyword)
                 || seller.toLowerCase(Locale.ROOT).contains(keyword);
@@ -244,7 +286,7 @@ public class AuctionListController {
 
         VBox infoBox = new VBox(5);
         Label timeLabel = new Label("Kết thúc: " + formatTime(item.getEndTime()));
-        Label sellerLabel = new Label("Người bán: " + valueOrUnknown(item.getSeller() != null ? item.getSeller().getUsername() : null));
+        Label sellerLabel = new Label("Người bán: " + UserDisplayNames.of(item.getSeller()));
 
         String subStyle = "-fx-font-size: 13px;";
         timeLabel.setStyle(subStyle);
