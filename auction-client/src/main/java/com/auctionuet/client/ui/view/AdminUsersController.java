@@ -3,6 +3,7 @@ package com.auctionuet.client.ui.view;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
 import com.auctionuet.protocol.dto.response.admin.AdminUserDTO;
+import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.enums.AccountStatus;
 import com.auctionuet.protocol.enums.UserRole;
 import javafx.application.Platform;
@@ -63,7 +64,7 @@ public class AdminUsersController {
 
         usernameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getUsername()));
         roleColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getRole().name()));
-        statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getStatus().name()));
+        statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(ItemDtoLabels.accountStatus(cell.getValue().getStatus())));
         // Mỗi dòng bảng tự tạo nút Khóa/Mở khóa theo trạng thái hiện tại.
         actionColumn.setCellFactory(column -> new TableCell<>() {
             private final Button actionButton = new Button();

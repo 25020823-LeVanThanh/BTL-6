@@ -2,6 +2,7 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AuctionClient;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.enums.AuctionStatus;
 import javafx.application.Platform;
@@ -138,8 +139,7 @@ public class HomeController {
         timeLabel.setStyle("-fx-font-size: 13px;");
         timeLabel.getStyleClass().add("text-detail");
 
-        String seller = auction.getSeller() != null ? auction.getSeller().getUsername() : "Chưa rõ";
-        Label sellerLabel = new Label("Người bán: " + seller);
+        Label sellerLabel = new Label("Người bán: " + UserDisplayNames.of(auction.getSeller()));
         sellerLabel.setStyle("-fx-font-size: 13px;");
         sellerLabel.getStyleClass().add("text-secondary");
 

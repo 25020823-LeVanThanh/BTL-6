@@ -25,6 +25,8 @@ import com.auctionuet.server.exception.InvalidBidException;
 import com.auctionuet.server.repository.AuctionRepository;
 import com.auctionuet.server.repository.ProductRepository;
 import com.auctionuet.server.network.handler.ItemHandler;
+import com.auctionuet.server.network.handler.StockHandler;
+import com.auctionuet.server.service.StockService;
 import com.auctionuet.server.mapper.ItemMapper;
 import com.auctionuet.protocol.dto.request.auth.RegisterRequestDTO;
 import com.auctionuet.protocol.dto.request.user.UpdateProfileRequestDTO;
@@ -89,6 +91,8 @@ public final class RequestRouter {
     private final BidSubscribeSupport bidSubscribe;
     private final WalletService wallet;
     private final ItemHandler itemHandler;
+    private final StockHandler stockHandler;
+    private final StockService stockService;
 
     public Response route(Request request, ClientHandler client) {
         if (request == null || request.getAction() == null) {
@@ -103,6 +107,7 @@ public final class RequestRouter {
                 case GET_ALL_USERS -> listUsers(request);
                 case UPDATE_USER_STATUS -> updateUserStatus(request);
                 case ADMIN_CANCEL_AUCTION -> cancelAuction(request);
+                case SELLER_CANCEL_AUCTION -> sellerCancelAuction(request);
                 case GET_FINANCIAL_SUMMARY -> financialSummary(request);
                 case GET_GLOBAL_TRANSACTIONS -> globalTransactions(request);
                 case SUBSCRIBE_SYSTEM_MONITOR -> subscribeMonitor(request, client);
@@ -117,6 +122,7 @@ public final class RequestRouter {
                 case GET_AUCTION_DETAIL -> getAuctionDetail(request);
                 case PAY_AUCTION -> payAuction(request);
                 case GET_MY_PENDING_PAYMENTS -> getMyPendingPayments(request);
+                case REQUEST_DELIVERY -> requestDelivery(request);
                 case SET_AUTO_BID -> setAutoBid(request);
                 case CANCEL_AUTO_BID -> cancelAutoBid(request);
                 case CHECK_AUTO_BID -> checkAutoBid(request);
@@ -130,6 +136,9 @@ public final class RequestRouter {
                 case CREATE_ITEM -> itemHandler.createItem(request);
                 case GET_MY_ITEMS -> itemHandler.getMyItems(request);
                 case DELETE_ITEM -> itemHandler.deleteItem(request);
+                case RESTOCK_ITEM -> routeRestockOrWithdraw(request);
+                case WITHDRAW_ITEM -> stockHandler.withdraw(request);
+                case GET_ITEM_STOCK_HISTORY -> stockHandler.history(request);
                 case GET_ITEM_AUCTION_HISTORY ->
                         itemHandler.getItemAuctionHistory(request, (auction, viewer) -> this.toAuctionDto(auction, viewer));    // Sử dụng Lambda để truyền phương thức chuyển đổi Auction thành AuctionDTO
 
@@ -158,6 +167,9 @@ public final class RequestRouter {
                      GET_MY_ITEMS,
                      UPDATE_ITEM,
                      DELETE_ITEM,
+                     RESTOCK_ITEM,
+                     WITHDRAW_ITEM,
+                     GET_ITEM_STOCK_HISTORY,
                      GET_ITEM_AUCTION_HISTORY,
                      GET_ITEMS_FOR_APPROVAL,
                      UPDATE_ITEM_APPROVAL_STATUS,
@@ -177,6 +189,26 @@ public final class RequestRouter {
 
     public AuctionService auctions() {
         return auctions;
+    }
+
+    /** RESTOCK_ITEM: nếu data có changeType=OUT / withdraw=true thì chuyển sang rút. */
+    private Response routeRestockOrWithdraw(Request request) {
+        if (isWithdrawPayload(request)) {
+            return stockHandler.withdraw(request);
+        }
+        return stockHandler.restock(request);
+    }
+
+    private static boolean isWithdrawPayload(Request request) {
+        if (request == null || request.getData() == null) {
+            return false;
+        }
+        Object changeType = request.getData().get("changeType");
+        if (changeType != null && "OUT".equalsIgnoreCase(String.valueOf(changeType).trim())) {
+            return true;
+        }
+        Object withdraw = request.getData().get("withdraw");
+        return Boolean.TRUE.equals(withdraw) || "true".equalsIgnoreCase(String.valueOf(withdraw));
     }
 
     private Response getBidHistory(Request request) {
@@ -320,25 +352,63 @@ public final class RequestRouter {
         requireAdmin(request);
         User admin = requireUser(request);
         AdminCancelAuctionRequestDTO cancel = request.getDataAs(AdminCancelAuctionRequestDTO.class);
+        Auction auction = loadAuctionForCancel(cancel.getAuctionId());
+        auctions.cancel(auction, cancel.getReason(), admin.getId());
+        return finalizeCanceledAuction(auction, cancel.getReason());
+    }
+
+    /** Seller hủy phiên OPEN/RUNNING của mình; hoàn cọc mọi bidder + trả lại tồn kho. */
+    private Response sellerCancelAuction(Request request) {
+        User seller = requireUser(request);
+        var dto = request.getDataAs(com.auctionuet.protocol.dto.request.auction.AuctionIdRequestDTO.class);
+        Auction auction = loadAuctionForCancel(dto.getAuctionId());
+        if (!seller.getId().equals(auction.getSellerId())) {
+            throw new AuthFailure(true, "Chỉ người bán của phiên mới được hủy");
+        }
+        String status = auction.getStatus();
+        if (!"OPEN".equals(status) && !"RUNNING".equals(status)) {
+            throw new IllegalStateException("Chỉ hủy được phiên đang mở hoặc đang diễn ra");
+        }
+        String reason = "Người bán hủy phiên";
+        auctions.cancel(auction, reason, seller.getId());
+        return finalizeCanceledAuction(auction, reason);
+    }
+
+    private Auction loadAuctionForCancel(String auctionId) {
         AuctionManager manager = AuctionManager.getInstance();
-        Auction auction = manager.findById(cancel.getAuctionId())
-                .or(() -> auctionRepository.findById(cancel.getAuctionId()))
+        Auction auction = manager.findById(auctionId)
+                .or(() -> auctionRepository.findById(auctionId))
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
         manager.getStore().putIfAbsent(auction.getId(), auction);
-        auctions.cancel(auction, cancel.getReason(), admin.getId());
-        auctionRepository.save(manager.getStore().get(auction.getId()));
+        return auction;
+    }
 
+    private Response finalizeCanceledAuction(Auction auction, String reason) {
+        Auction canceled = AuctionManager.getInstance().getStore().get(auction.getId());
+        if (canceled == null) {
+            canceled = auction;
+        }
+        auctionRepository.save(canceled);
+        restoreStockAfterCancel(canceled);
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("id", auction.getId());
-        body.put("currentPrice", auction.getCurrentPrice());
-        body.put("depositAmount", auction.getDepositAmount());
-        body.put("startTime", auction.getStartTime());
-        body.put("endTime", auction.getEndTime());
+        body.put("id", canceled.getId());
+        body.put("currentPrice", canceled.getCurrentPrice());
+        body.put("depositAmount", canceled.getDepositAmount());
+        body.put("startTime", canceled.getStartTime());
+        body.put("endTime", canceled.getEndTime());
         body.put("status", "CANCELED");
-        body.put("canceledReason", cancel.getReason());
-        body.put("title", auction.getTitle());
-        body.put("description", auction.getDescription());
+        body.put("canceledReason", reason);
+        body.put("title", canceled.getTitle());
+        body.put("description", canceled.getDescription());
         return Response.ok(body);
+    }
+
+    private void restoreStockAfterCancel(Auction auction) {
+        if (auction.getProductId() == null || auction.getProductId().isBlank()) {
+            return;
+        }
+        products.findById(auction.getProductId()).ifPresent(product ->
+                stockService.restore(product, auction.getQuantity()));
     }
 
     private Response financialSummary(Request request) {
@@ -534,9 +604,11 @@ public final class RequestRouter {
         CreateAuctionRequestDTO dto = request.getDataAs(CreateAuctionRequestDTO.class);
         Product product = products.findById(dto.getItemId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
+        stockService.requireAvailable(product, dto.getQuantity());
         double startPrice = product.getStartingPrice().doubleValue();
         Auction auction = buildAuction(dto, seller.getId(), startPrice);
         Auction created = auctions.create(auction);
+        stockService.consume(product, dto.getQuantity());
         return Response.ok(toAuctionDto(created, dto, seller));
     }
 
@@ -548,7 +620,8 @@ public final class RequestRouter {
         auction.setStartingPrice(startPrice);
         auction.setCurrentPrice(startPrice);
         auction.setBidIncrement(Math.max(1, startPrice * 0.01));
-        auction.setDepositAmount(Math.max(1, startPrice * 0.10));
+        auction.setDepositAmount(dto.getDepositAmount() > 0 ? dto.getDepositAmount() : Math.max(1, startPrice * 0.10));
+        auction.setQuantity(Math.max(1, dto.getQuantity()));
         auction.setStartTime(dto.getStartTime());
         auction.setEndTime(dto.getEndTime());
         auction.setTitle(dto.getTitle());
@@ -568,6 +641,7 @@ public final class RequestRouter {
         out.setEndTime(auction.getEndTime());
         out.setCurrentPrice(auction.getCurrentPrice());
         out.setDepositAmount(auction.getDepositAmount());
+        out.setQuantity(auction.getQuantity());
         out.setAntiSnipingWindowSeconds(auction.getAntiSnipingWindowSeconds());
         out.setAntiSnipingExtensionSeconds(auction.getAntiSnipingExtensionSeconds());
         out.setSeller(toUserDto(seller));
@@ -618,6 +692,7 @@ public final class RequestRouter {
         out.setEndTime(auction.getEndTime());
         out.setCurrentPrice(auction.getCurrentPrice());
         out.setDepositAmount(auction.getDepositAmount());
+        out.setQuantity(auction.getQuantity());
         out.setPaymentDeadlineAt(auction.getPaymentDeadlineAt());
         out.setAntiSnipingWindowSeconds(auction.getAntiSnipingWindowSeconds());
         out.setAntiSnipingExtensionSeconds(auction.getAntiSnipingExtensionSeconds());
@@ -634,6 +709,10 @@ public final class RequestRouter {
         out.setCurrentUserDeposited(wallet.hasHold(viewer.getId(), auction.getId()));
         attachItem(out, auction);
         out.setPaidAt(auction.getPaidAt());
+        out.setDeliveryRecipientName(auction.getDeliveryRecipientName());
+        out.setDeliveryAddress(auction.getDeliveryAddress());
+        out.setDeliveryPhone(auction.getDeliveryPhone());
+        out.setDeliveredAt(auction.getDeliveredAt());
         out.setCanceledReason(auction.getCanceledReason());
         out.setCanceledByUserId(auction.getCanceledByUserId());
         out.setCanceledAt(auction.getCanceledAt());
@@ -694,6 +773,32 @@ public final class RequestRouter {
         AuctionManager.getInstance().getStore().put(auction.getId(), auction);
         auctionRepository.save(auction);
         return Response.ok("PAID");
+    }
+
+    /** Winner đã PAID gửi thông tin nhận hàng; đánh dấu đã giao. */
+    private Response requestDelivery(Request request) {
+        User user = requireUser(request);
+        var dto = request.getDataAs(
+                com.auctionuet.protocol.dto.request.auction.RequestDeliveryDTO.class);
+        Auction auction = auctions.findById(dto.getAuctionId())
+                .or(() -> auctionRepository.findById(dto.getAuctionId()))
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
+        if (!user.getId().equals(auction.getWinnerId())) {
+            throw new AuthFailure(true, "Chỉ người thắng mới yêu cầu giao hàng");
+        }
+        if (!"PAID".equals(auction.getStatus())) {
+            throw new IllegalStateException("Chỉ yêu cầu giao hàng sau khi đã thanh toán");
+        }
+        if (auction.getDeliveredAt() != null) {
+            throw new IllegalStateException("Phiên đã được đánh dấu giao hàng");
+        }
+        auction.setDeliveryRecipientName(dto.getRecipientName().trim());
+        auction.setDeliveryAddress(dto.getAddress().trim());
+        auction.setDeliveryPhone(dto.getPhone().trim());
+        auction.setDeliveredAt(LocalDateTime.now());
+        AuctionManager.getInstance().getStore().put(auction.getId(), auction);
+        auctionRepository.save(auction);
+        return Response.ok(toAuctionDto(auction, user));
     }
 
     private Response setAutoBid(Request request) {

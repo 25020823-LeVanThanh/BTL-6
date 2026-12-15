@@ -24,6 +24,8 @@ import com.auctionuet.server.service.SessionService;
 import com.auctionuet.server.service.PermissionService;
 import com.auctionuet.server.service.CategoryService;
 import com.auctionuet.server.service.ProductService;
+import com.auctionuet.server.service.StockService;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.auctionuet.server.factory.ItemFactory;
 import com.auctionuet.server.mapper.ItemMapper;
 import com.auctionuet.protocol.Request;
@@ -44,13 +46,25 @@ public class ItemHandler {
     private final CategoryService categoryService;              // Tìm danh mục của vật phẩm
     private final ProductService productService;                // Xử lý nghiệp vụ sản phẩm
     private final AuctionService auctionService;                // Xử lý nghiệp vụ phiên đấu giá
+    private final StockService stockService;                    // Ghi lịch sử nhập hàng (có thể null trong test)
 
-    // Constructor
     public ItemHandler(SessionService sessionService,
                        PermissionService permissionService,
                        CategoryService categoryService,
                        ProductService productService,
                        AuctionService auctionService) {
+        this(sessionService, permissionService, categoryService, productService, auctionService, null);
+    }
+
+    // Constructor
+    @Autowired
+    public ItemHandler(SessionService sessionService,
+                       PermissionService permissionService,
+                       CategoryService categoryService,
+                       ProductService productService,
+                       AuctionService auctionService,
+                       StockService stockService) {
+        this.stockService = stockService;
         this.sessionService = sessionService;
         this.permissionService = permissionService;
         this.categoryService = categoryService;
@@ -133,7 +147,11 @@ public class ItemHandler {
                 dto.getCondition(),
                 dto.getImageUrl()
         );
+        product.setQuantity(dto.getQuantity());
         Product savedProduct = productService.createProduct(product);       // Lưu sản phẩm thông qua ProductService
+        if (stockService != null) {
+            stockService.recordInitial(savedProduct);
+        }
         ItemDTO itemDTO = ItemMapper.toDto(savedProduct);                   // Chuyển sản phẩm đã lưu thành DTO để gửi cho Client
         return Response.ok(itemDTO);
     }

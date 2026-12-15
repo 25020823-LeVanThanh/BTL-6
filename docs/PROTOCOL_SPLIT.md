@@ -79,7 +79,7 @@ Tham chiếu: [`ROLES.md`](../ROLES.md) · `docs/Hướng dẫn BTL LTNC-2026.pd
 | Enum | Ai phát (server) | Ai lắng nghe (client) | Payload |
 |------|------------------|------------------------|---------|
 | `BID_UPDATE` | Người 3 | Bidding / AuctionDetail | `PushEvents.BidUpdatePush` |
-| `AUCTION_EXTENDED` | Người 3 | BiddingController | `PushEvents.AuctionExtendedPush` |
+| `AUCTION_EXTENDED` | Người 3 | BiddingController / AuctionDetail | `PushEvents.AuctionExtendedPush` |
 | `AUCTION_STARTED` | Người 3 | AuctionDetail | `PushEvents.AuctionStartedPush` |
 | `AUCTION_ENDED` | Người 3 | Bidding / Detail | `PushEvents.AuctionEndedPush` |
 | `AUCTION_CANCELED` | Người 3 | Bidding / Detail | `PushEvents.AuctionCanceledPush` |
@@ -271,7 +271,7 @@ Người 4 UI (`CreateItemController`) gửi đúng key bảng trên. Người 2
 |--------------|--------|---------------------|
 | `AuctionStartedPush` | `auctionId`, `startTime`, `endTime`, `message` | `getAuctionId` (và các getter field) |
 | `BidUpdatePush` | `auctionId`, `bid: BidDTO` | `getAuctionId`, `getBid` |
-| `AuctionExtendedPush` | `auctionId`, `newEndTime: LocalDateTime` | `getAuctionId`, `getNewEndTime` |
+| `AuctionExtendedPush` | `auctionId`, `newEndTime: LocalDateTime`, `extensionSeconds: int` | `getAuctionId`, `getNewEndTime`, `getExtensionSeconds` |
 | `AuctionEndedPush` | `auctionId`, `winner: UserDTO`, `finalPrice: double`, `message` | `getAuctionId`, `getWinner`, `getFinalPrice` |
 | `AuctionCanceledPush` | `auctionId`, `reason`, `canceledAt`, `message` | `getAuctionId`, `getReason` |
 

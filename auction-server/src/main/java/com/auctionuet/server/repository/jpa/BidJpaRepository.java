@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface BidJpaRepository extends JpaRepository<Bid, String> {
 	List<Bid> findByAuctionId(String auctionId);
 
+	List<Bid> findByAuctionIdOrderByTimestampAscAmountAscIdAsc(String auctionId);
+
 	List<Bid> findByBidderId(String bidderId);
 
 	Optional<Bid> findFirstByAuctionIdOrderByAmountDesc(String auctionId);

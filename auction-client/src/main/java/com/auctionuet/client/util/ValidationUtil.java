@@ -9,6 +9,12 @@ public final class ValidationUtil {
     private ValidationUtil() {
     }
 
+    public static void validateFullName(String fullName) {
+        if (fullName == null || fullName.isBlank() || fullName.trim().length() < 2) {
+            throw new IllegalArgumentException("Họ và tên phải có ít nhất 2 ký tự.");
+        }
+    }
+
     public static void validateUsername(String username) {
         if (username == null || username.isBlank() || username.trim().length() < 3) {
             throw new IllegalArgumentException("Tên đăng nhập phải có ít nhất 3 ký tự.");

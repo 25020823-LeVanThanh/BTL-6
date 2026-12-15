@@ -38,9 +38,14 @@ public final class ClientHandler implements Runnable {
             String line;
             while (open.get() && (line = in.readLine()) != null) {
                 Request request = MessageSerializer.deserialize(line);
-                Response response = request == null
-                        ? Response.error("Request không hợp lệ")
-                        : router.route(request, this);
+                Response response;
+                if (request == null) {
+                    response = Response.error("Request không hợp lệ (JSON/action không parse được)");
+                } else if (request.getAction() == null) {
+                    response = Response.error("Request không hợp lệ (thiếu action)");
+                } else {
+                    response = router.route(request, this);
+                }
                 send(response.toJson());
             }
         } catch (IOException e) {

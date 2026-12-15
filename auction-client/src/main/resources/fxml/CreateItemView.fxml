@@ -40,6 +40,11 @@
                 </VBox>
 
                 <VBox spacing="5.0">
+                    <Label styleClass="text-secondary" text="Số lượng (*)" />
+                    <Spinner fx:id="quantitySpinner" editable="true" prefWidth="140.0" />
+                </VBox>
+
+                <VBox spacing="5.0">
                     <Label styleClass="text-secondary" text="Tình trạng (*)" />
                     <ComboBox fx:id="conditionComboBox" maxWidth="Infinity" prefWidth="260.0" promptText="-- Chọn tình trạng --" styleClass="combo-box" />
                 </VBox>
