@@ -41,7 +41,7 @@ public class LoginController {
         }
 
         errorLabel.setText("Đang kết nối Server...");
-        errorLabel.setStyle("-fx-text-fill: #d6ae58;");
+        errorLabel.setStyle("-fx-text-fill: blue;");
         errorLabel.setVisible(true);
         loginButton.setDisable(true);
 

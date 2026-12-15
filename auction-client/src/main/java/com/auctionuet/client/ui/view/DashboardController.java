@@ -19,7 +19,6 @@ import java.util.function.Consumer;
  */
 public class DashboardController {
     @FXML private Label userNameLabel;
-    @FXML private Label userRoleLabel;
     @FXML private StackPane contentArea;
 
     // Các nút trên Sidebar
@@ -42,7 +41,7 @@ public class DashboardController {
         // 3. Tài khoản dùng mật khẩu mặc định phải đổi mật khẩu trước.
         loadView(ClientSession.getInstance().isMustChangePassword()
                 ? "/fxml/ProfileView.fxml"
-                : "/fxml/HomeView.fxml");
+                : "/fxml/AuctionListView.fxml");
 
         // 4. Gắn sự kiện cho các nút (Bấm vào đâu thì sáng nút đó)
         btnHome.setOnAction(e -> {
@@ -111,7 +110,7 @@ public class DashboardController {
 
         btnLogout.setOnAction(e -> handleLogout());
 
-        setActiveButton(ClientSession.getInstance().isMustChangePassword() ? btnProfile : btnHome);
+        setActiveButton(ClientSession.getInstance().isMustChangePassword() ? btnProfile : btnAuctionList);
 
         // 5. Cập nhật icon nút toggle theme theo trạng thái hiện tại
         if (btnToggleTheme != null) {
@@ -119,19 +118,14 @@ public class DashboardController {
         }
     }
 
-    /** Hiện vai trò và tên đăng nhập của người dùng trên Header. */
+    /** Hiện "◎ username (ROLE)" trên sidebar; chưa có user thì hiện Guest. */
     private void renderUserHeader(UserDTO currentUser) {
         if (currentUser != null) {
             String name = currentUser.getUsername();
-            String roleName = currentUser.getRole() != null
-                    ? currentUser.getRole().name()
-                    : "UNKNOWN";
-
-            userRoleLabel.setText(roleName);
-            userNameLabel.setText(name);
+            String roleName = currentUser.getRole() != null ? currentUser.getRole().name() : "UNKNOWN";
+            userNameLabel.setText("◎ " + name + " (" + roleName + ")");
         } else {
-            userRoleLabel.setText("GUEST");
-            userNameLabel.setText("Chưa đăng nhập");
+            userNameLabel.setText("◎ Guest");
         }
     }
 

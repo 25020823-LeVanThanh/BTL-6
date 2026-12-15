@@ -74,24 +74,22 @@
                     <Insets bottom="10.0" left="30.0" right="30.0" top="20.0" />
                 </padding>
                 <children>
+                    <!-- Dòng chữ chào mừng -->
+                    <Label text="Chào mừng trở lại!" styleClass="text-secondary, dashboard-welcome-text">
+                        <font><Font name="System Bold" size="16.0" /></font>
+                    </Label>
                     
                     <Region HBox.hgrow="ALWAYS" />
                     
                     <!-- Nút đổi theme -->
                     <Button fx:id="btnToggleTheme" mnemonicParsing="false" onAction="#handleToggleTheme" styleClass="theme-toggle-btn" text="S" />
-                    <Region prefWidth="12.0" />
-
+                    <Region prefWidth="20.0" />
+                    
                     <!-- Thông tin user -->
                     <VBox alignment="CENTER_RIGHT" spacing="2.0">
-                        <Label fx:id="userRoleLabel" text="SELLER"
-                               style="-fx-text-fill: #cdbb88;
-                  -fx-font-size: 11px;
-                  -fx-font-weight: bold;" />
-
-                        <Label fx:id="userNameLabel" text="Đang tải..."
-                               style="-fx-text-fill: #d6ae58;
-                  -fx-font-size: 17px;
-                  -fx-font-weight: bold;" />
+                        <Label fx:id="userNameLabel" text="◎ Đang tải..." styleClass="text-heading">
+                            <font><Font name="System Bold" size="15.0" /></font>
+                        </Label>
                     </VBox>
                 </children>
             </HBox>

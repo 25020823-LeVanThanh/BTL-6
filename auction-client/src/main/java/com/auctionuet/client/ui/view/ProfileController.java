@@ -400,18 +400,10 @@ public class ProfileController {
         String color = active
                 ? "#d6ae58"
                 : "transparent";
-
-        String textColor = active ? "#1a1000" : "#d6ae58";
-
+        String textColor = active ? "#1a1000" : "#ffd700";
         button.setStyle("-fx-background-color: " + color
-                + "; -fx-border-color: #d6ae58;"
-                + " -fx-border-width: 1;"
-                + " -fx-border-radius: 8;"
-                + " -fx-background-radius: 8;"
-                + " -fx-text-fill: " + textColor + ";"
-                + " -fx-font-size: 14px;"
-                + " -fx-padding: 0 8;"
-                + " -fx-font-weight: bold;");
+                + "; -fx-border-color: #ffd700; -fx-border-radius: 8; -fx-background-radius: 8;"
+                + " -fx-text-fill: " + textColor + "; -fx-padding: 8; -fx-font-weight: bold;");
     }
 
     /** Null hoặc toàn khoảng trắng. */

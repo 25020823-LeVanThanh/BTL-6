@@ -8,7 +8,6 @@ import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import javafx.application.Platform;
-import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -98,11 +97,6 @@ public class CreateAuctionController {
                 setText(empty || item == null ? null : label.toString(item));
             }
         });
-        itemComboBox.getButtonCell().styleProperty().bind(
-                Bindings.when(itemComboBox.valueProperty().isNull())
-                        .then("-fx-text-fill: #8a8274;")
-                        .otherwise("")
-        );
         itemComboBox.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(ItemDTO item, boolean empty) {
@@ -159,7 +153,7 @@ public class CreateAuctionController {
 
         if (start == null || end == null) {
             durationLabel.setText("Thời lượng: Vui lòng chọn đủ ngày giờ.");
-            durationLabel.setStyle("-fx-text-fill: #ff6b6b; -fx-font-weight: bold;");
+            durationLabel.setStyle("-fx-text-fill: #f39c12;");
             return;
         }
 
@@ -325,12 +319,7 @@ public class CreateAuctionController {
     /** Preview khi chưa chọn vật phẩm. */
     private void renderEmptyItemPreview() {
         previewContentBox.getChildren().clear();
-
-        Label emptyLabel = new Label("Trạng thái: Chưa chọn sản phẩm.");
-        emptyLabel.setStyle("-fx-text-fill: #8a8274; -fx-font-size: 13px;");
-        emptyLabel.setWrapText(true);
-
-        previewContentBox.getChildren().add(emptyLabel);
+        addPreviewFullWidth("Trạng thái", "Chưa chọn sản phẩm.");
     }
 
     /** Vẽ tên, giá, loại, tình trạng, thông số theo loại và mô tả. */
@@ -490,13 +479,13 @@ public class CreateAuctionController {
                     boolean selectedInitialItem = selectInitialItemIfLoaded();
                     if (items.isEmpty()) {
                         statusLabel.setText("Bạn chưa có sản phẩm nào. Hãy tạo sản phẩm trước.");
-                        statusLabel.setStyle("-fx-text-fill: #ff6b6b; -fx-font-weight: bold;");
+                        statusLabel.setStyle("-fx-text-fill: #f39c12;");
                     } else if (auctionableItems.isEmpty()) {
                         statusLabel.setText("Không có vật phẩm đã duyệt sẵn sàng để tạo phiên.");
-                        statusLabel.setStyle("-fx-text-fill: #ff6b6b; -fx-font-weight: bold;");
+                        statusLabel.setStyle("-fx-text-fill: #f39c12;");
                     } else if (initialItemId != null && !selectedInitialItem) {
                         statusLabel.setText("Vật phẩm này chưa được duyệt hoặc đang có phiên hoạt động.");
-                        statusLabel.setStyle("-fx-text-fill: #ff6b6b; -fx-font-weight: bold;");
+                        statusLabel.setStyle("-fx-text-fill: #f39c12;");
                     }
                 });
             } catch (Exception e) {

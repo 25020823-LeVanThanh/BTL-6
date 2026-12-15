@@ -19,8 +19,7 @@
     </padding>
     <children>
         <!-- Tiêu đề -->
-        <Label styleClass="text-heading" text="Đăng nhập"
-               style="-fx-text-fill: #d6ae58;">
+        <Label styleClass="text-heading" text="Đăng nhập">
             <font><Font name="System Bold" size="28.0" /></font>
         </Label>
         <Label styleClass="text-secondary" text="Đăng nhập để truy cập hệ thống đấu giá">
@@ -30,12 +29,12 @@
 
         <!-- Form fields -->
         <VBox spacing="5.0">
-            <Label styleClass="auth-field-label" text="Tên đăng nhập" />
+            <Label styleClass="text-secondary" text="Tên đăng nhập" />
             <TextField fx:id="usernameField" promptText="Nhập tên đăng nhập..." />
         </VBox>
 
         <VBox spacing="5.0">
-            <Label styleClass="auth-field-label" text="Mật khẩu" />
+            <Label styleClass="text-secondary" text="Mật khẩu" />
             <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu..." />
         </VBox>
 
