@@ -1,5 +1,7 @@
 package com.auctionuet.client.ui.view;
 
+import com.auctionuet.client.ui.util.AntiSnipingBanner;
+import com.auctionuet.client.ui.util.InAppConfirm;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
 import com.auctionuet.client.network.AuctionClient;
@@ -7,6 +9,7 @@ import com.auctionuet.client.network.ImageLoader;
 import com.auctionuet.client.network.BidClient;
 import com.auctionuet.client.network.ServerConnection;
 import com.auctionuet.client.util.ItemDtoLabels;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.protocol.PushActionType;
 import com.auctionuet.protocol.PushMessage;
 import com.auctionuet.protocol.dto.push.PushEvents;
@@ -21,14 +24,11 @@ import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -36,6 +36,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.Node;
 
 import com.auctionuet.client.util.CurrencyInputHelper;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -50,8 +51,9 @@ import java.util.Optional;
  */
 public class AuctionDetailController {
     private static final DateTimeFormatter DISPLAY_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter BID_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
-    @FXML private Label nameLabel, sellerLabel, typeLabel, conditionLabel, descriptionLabel;
+    @FXML private Label nameLabel, sellerLabel, quantityLabel, typeLabel, conditionLabel, descriptionLabel;
     @FXML private Label currentPriceLabel, leaderLabel, timeLeftLabel, statusLabel;
     @FXML private Label cancelReasonLabel, imagePlaceholderLabel;
     @FXML private ImageView productImageView;
@@ -62,6 +64,7 @@ public class AuctionDetailController {
 
     @FXML private Button btnStartAuction;
     @FXML private Button btnBack;
+    @FXML private HBox antiSnipingSlot;
     @FXML private HBox actionArea;
     @FXML private HBox biddingArea;
     @FXML private VBox specBox;
@@ -73,6 +76,7 @@ public class AuctionDetailController {
     @FXML private Label paymentInfoLabel, paymentErrorLabel;
     @FXML private VBox adminCancelArea;
     @FXML private Button btnAdminCancelAuction;
+    @FXML private Button btnSellerCancelAuction;
     @FXML private Label adminCancelErrorLabel;
 
     private String currentAuctionId;
@@ -154,7 +158,8 @@ public class AuctionDetailController {
     private void updateUI(AuctionDTO dto) {
         this.currentAuction = dto;
         nameLabel.setText(dto.getTitle());
-        sellerLabel.setText("Người bán: " + usernameOf(dto.getSeller()));
+        sellerLabel.setText("Người bán: " + UserDisplayNames.of(dto.getSeller()));
+        quantityLabel.setText("Số lượng: " + Math.max(1, dto.getQuantity()));
         CurrencyFormatter.setMoneyText(currentPriceLabel, "Giá hiện tại: ", dto.getCurrentPrice());
 
         AuctionStatus status = dto.getStatus();
@@ -166,9 +171,9 @@ public class AuctionDetailController {
         }
 
         if (status == AuctionStatus.CANCELED && dto.getWinner() != null) {
-            leaderLabel.setText("Dẫn đầu trước khi hủy: " + usernameOf(dto.getWinner()));
+            leaderLabel.setText("Dẫn đầu trước khi hủy: " + UserDisplayNames.of(dto.getWinner()));
         } else if (dto.getWinner() != null) {
-            leaderLabel.setText("Người dẫn đầu: " + usernameOf(dto.getWinner()));
+            leaderLabel.setText("Người dẫn đầu: " + UserDisplayNames.of(dto.getWinner()));
         } else {
             leaderLabel.setText("Người dẫn đầu: Chưa có");
         }
@@ -199,6 +204,7 @@ public class AuctionDetailController {
 
         renderPaymentArea(dto, currentUserId);
         renderAdminCancelArea(dto);
+        renderSellerCancelButton(dto, isMyItem);
 
         if (status == AuctionStatus.OPEN
                 || status == AuctionStatus.RUNNING
@@ -206,6 +212,48 @@ public class AuctionDetailController {
             subscribeToAuction(dto.getId());
             ServerConnection.getInstance().setPushListener(this::onPushMessage);
         }
+    }
+
+    /** Seller thấy nút hủy khi phiên OPEN/RUNNING của chính mình. */
+    private void renderSellerCancelButton(AuctionDTO dto, boolean isSeller) {
+        boolean visible = isSeller && canSellerCancel(dto.getStatus());
+        btnSellerCancelAuction.setVisible(visible);
+        btnSellerCancelAuction.setManaged(visible);
+        btnSellerCancelAuction.setDisable(false);
+    }
+
+    private boolean canSellerCancel(AuctionStatus status) {
+        return status == AuctionStatus.OPEN || status == AuctionStatus.RUNNING;
+    }
+
+    @FXML
+    private void handleSellerCancelAuction() {
+        if (currentAuction == null || !canSellerCancel(currentAuction.getStatus())) {
+            return;
+        }
+        InAppConfirm.show(
+                btnSellerCancelAuction,
+                "Xác nhận hủy phiên",
+                "Bạn chắc chắn muốn hủy phiên \"" + currentAuction.getTitle() + "\"?\n\n"
+                        + "Tiền cọc của tất cả bidder sẽ được hoàn lại vào ví.",
+                this::runSellerCancel);
+    }
+
+    private void runSellerCancel() {
+        btnSellerCancelAuction.setDisable(true);
+        String token = ClientSession.getInstance().getToken();
+        new Thread(() -> {
+            try {
+                auctionClient.cancelBySeller(token, currentAuctionId);
+                Platform.runLater(() -> setAuctionData(currentAuctionId));
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    btnSellerCancelAuction.setDisable(false);
+                    InAppConfirm.notice(btnSellerCancelAuction, "THÔNG BÁO",
+                            "Lỗi hủy phiên: " + e.getMessage(), "Đã hiểu");
+                });
+            }
+        }, "seller-cancel-auction").start();
     }
 
     /** Seller mở phiên OPEN sớm; thành công thì tải lại chi tiết ở trạng thái RUNNING. */
@@ -271,26 +319,11 @@ public class AuctionDetailController {
     private void handlePayAuction() {
         if (currentAuction == null) return;
 
-        double deposit = currentAuction.getDepositAmount();
-        // Cọc đã giữ lúc đặt giá; phần còn lại mới bị trừ khỏi số dư ví.
-        double remaining = Math.max(0, currentAuction.getCurrentPrice() - deposit);
+        InAppConfirm.show(btnPayAuction, "Xác nhận thanh toán", PaymentConfirmMessage.of(currentAuction),
+                this::runPayAuction);
+    }
 
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Xác nhận thanh toán");
-        alert.setHeaderText("XÁC NHẬN THANH TOÁN PHIÊN ĐẤU GIÁ");
-        alert.setContentText("Bạn có chắc chắn muốn thực hiện thanh toán cho phiên đấu giá này?\n\n"
-                + "• Tên phiên: " + currentAuction.getTitle() + "\n"
-                + "• Giá thắng thầu: " + CurrencyFormatter.format(currentAuction.getCurrentPrice()) + "\n"
-                + "• Tiền cọc đã giữ: " + CurrencyFormatter.format(deposit) + "\n"
-                + "• Số tiền cần thanh toán thêm: " + CurrencyFormatter.format(remaining) + "\n\n"
-                + "Hệ thống sẽ khấu trừ số tiền thực tế phải trả (" + CurrencyFormatter.format(remaining) 
-                + ") trực tiếp từ số dư ví tài khoản của bạn.");
-
-        Optional<ButtonType> result = alert.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) {
-            return;
-        }
-
+    private void runPayAuction() {
         String token = ClientSession.getInstance().getToken();
         btnPayAuction.setDisable(true);
         paymentErrorLabel.setText("Đang thanh toán...");
@@ -323,20 +356,18 @@ public class AuctionDetailController {
             return;
         }
 
-        TextInputDialog dialog = new TextInputDialog();
-        dialog.setTitle("Hủy phiên đấu giá");
-        dialog.setHeaderText("Nhập lý do hủy phiên: " + currentAuction.getTitle());
-        dialog.setContentText("Lý do:");
-        Optional<String> answer = dialog.showAndWait();
-        if (answer.isEmpty() || answer.get().isBlank()) {
+        InAppConfirm.prompt(btnAdminCancelAuction, "Hủy phiên đấu giá",
+                "Nhập lý do hủy phiên: " + currentAuction.getTitle(), this::runAdminCancel);
+    }
+
+    private void runAdminCancel(String reason) {
+        if (reason.isBlank()) {
             showAdminCancelError("Lý do hủy không được để trống.");
             return;
         }
-
         btnAdminCancelAuction.setDisable(true);
         showAdminCancelError("Đang hủy phiên...");
         String token = ClientSession.getInstance().getToken();
-        String reason = answer.get().trim();
         new Thread(() -> {
             try {
                 adminClient.cancelAuction(token, currentAuctionId, reason);
@@ -353,22 +384,18 @@ public class AuctionDetailController {
     /** Cột người đặt, số tiền và thời điểm của bảng lịch sử bid. */
     private void setupBidHistoryTable() {
         bidderCol.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(usernameOf(cell.getValue().getBidder())));
+                new ReadOnlyStringWrapper(UserDisplayNames.of(cell.getValue().getBidder())));
         amountCol.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(CurrencyFormatter.format(cell.getValue().getAmount())));
-        timeCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(formatTime(cell.getValue().getTimestamp())));
+        timeCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(formatBidTime(cell.getValue().getTimestamp())));
     }
 
-    /** Biểu đồ đường giá bid, tắt animation để điểm mới không làm giật chart. */
+    /** Biểu đồ giá: Y 0..200 triệu bước 2,5 triệu, X 0..50 lượt. */
     private void setupBidPriceChart() {
-        bidPriceSeries.setName("Giá bid");
-        bidPriceChart.setAnimated(false);
-        bidPriceChart.setCreateSymbols(true);
-        bidPriceChart.getData().clear();
-        bidPriceChart.getData().add(bidPriceSeries);
+        BidPriceCharts.setup(bidPriceChart, bidPriceSeries);
     }
 
-    /** Tải toàn bộ bid cũ rồi vẽ lần lượt vào bảng và biểu đồ. */
+    /** Tải lịch sử: bảng mới→cũ, biểu đồ cũ→mới (đường đi lên). */
     private void loadBidHistory() {
         String token = ClientSession.getInstance().getToken();
         if (token == null || currentAuctionId == null) {
@@ -378,28 +405,44 @@ public class AuctionDetailController {
         new Thread(() -> {
             try {
                 List<BidDTO> history = bidClient.getBidHistory(token, currentAuctionId);
-                Platform.runLater(() -> {
-                    bidHistoryTable.getItems().clear();
-                    bidPriceSeries.getData().clear();
-                    if (history != null) {
-                        for (BidDTO bid : history) {
-                            appendBid(bid);
-                        }
-                    }
-                });
+                Platform.runLater(() -> renderBidHistory(history));
             } catch (Exception e) {
                 Platform.runLater(() -> showBidError("Lỗi tải lịch sử bid: " + e.getMessage()));
             }
         }).start();
     }
 
-    /** Thêm một bid vào bảng, một điểm trên chart và cập nhật giá cùng người dẫn đầu. */
+    private void renderBidHistory(List<BidDTO> history) {
+        List<BidDTO> ordered = BidHistoryOrder.chronological(history);
+        bidHistoryTable.getItems().setAll(BidHistoryOrder.newestFirst(ordered));
+        bidPriceSeries.getData().clear();
+        for (BidDTO bid : ordered) {
+            appendChartPoint(bid);
+        }
+        if (!ordered.isEmpty()) {
+            applyLatestBid(ordered.get(ordered.size() - 1));
+        }
+    }
+
+    /** Push realtime: thêm đầu bảng + điểm cuối chart. */
     private void appendBid(BidDTO bid) {
-        bidHistoryTable.getItems().add(bid);
+        bidHistoryTable.getItems().add(0, bid);
+        appendChartPoint(bid);
+        applyLatestBid(bid);
+    }
+
+    private void appendChartPoint(BidDTO bid) {
         int bidIndex = bidPriceSeries.getData().size() + 1;
         bidPriceSeries.getData().add(new XYChart.Data<>(bidIndex, bid.getAmount()));
+    }
+
+    private void applyLatestBid(BidDTO bid) {
         CurrencyFormatter.setMoneyText(currentPriceLabel, "Giá hiện tại: ", bid.getAmount());
-        leaderLabel.setText("Người dẫn đầu: " + usernameOf(bid.getBidder()));
+        leaderLabel.setText("Người dẫn đầu: " + UserDisplayNames.of(bid.getBidder()));
+    }
+
+    private String formatBidTime(LocalDateTime time) {
+        return time != null ? time.format(BID_TIME) : "Chưa rõ";
     }
 
     /** Chỉ người thắng của phiên WAITING_PAYMENT thấy khu vực trả tiền và số còn phải trả. */
@@ -484,6 +527,15 @@ public class AuctionDetailController {
             return;
         }
 
+        if (push.getPushType() == PushActionType.AUCTION_EXTENDED) {
+            PushEvents.AuctionExtendedPush data = push.getDataAs(PushEvents.AuctionExtendedPush.class);
+            if (data == null || !currentAuctionId.equals(data.getAuctionId())) {
+                return;
+            }
+            Platform.runLater(() -> applyAuctionExtended(data));
+            return;
+        }
+
         if (push.getPushType() == PushActionType.AUCTION_ENDED) {
             PushEvents.AuctionEndedPush data = push.getDataAs(PushEvents.AuctionEndedPush.class);
             if (data == null || !currentAuctionId.equals(data.getAuctionId())) {
@@ -492,7 +544,7 @@ public class AuctionDetailController {
 
             Platform.runLater(() -> {
                 renderStatusBadge(AuctionStatus.WAITING_PAYMENT);
-                leaderLabel.setText("Người thắng: " + usernameOf(data.getWinner()));
+                leaderLabel.setText("Người thắng: " + UserDisplayNames.of(data.getWinner()));
                 setAuctionData(currentAuctionId);
             });
             return;
@@ -559,6 +611,27 @@ public class AuctionDetailController {
             cleanup();
             auctionListButton.fire();
         }
+    }
+
+    /** Anti-sniping: banner nhỏ trên thanh Quay lại + cập nhật mốc kết thúc. */
+    private void applyAuctionExtended(PushEvents.AuctionExtendedPush data) {
+        int seconds = resolveExtensionSeconds(data);
+        AntiSnipingBanner.show(antiSnipingSlot, AntiSnipingNotice.format(seconds, data.getNewEndTime()));
+        if (currentAuction != null) {
+            currentAuction.setEndTime(data.getNewEndTime());
+        }
+        timeLeftLabel.setText("Kết thúc: " + formatTime(data.getNewEndTime()));
+    }
+
+    private int resolveExtensionSeconds(PushEvents.AuctionExtendedPush data) {
+        if (data.getExtensionSeconds() > 0) {
+            return data.getExtensionSeconds();
+        }
+        LocalDateTime previous = currentAuction != null ? currentAuction.getEndTime() : null;
+        if (previous == null || data.getNewEndTime() == null) {
+            return 0;
+        }
+        return (int) Math.max(0, Duration.between(previous, data.getNewEndTime()).getSeconds());
     }
 
     /** Hủy subscribe của màn chi tiết rồi thay nội dung bằng phòng đặt giá. */
@@ -670,9 +743,6 @@ public class AuctionDetailController {
     }
 
     /** Username hoặc "Chưa rõ". */
-    private String usernameOf(UserDTO user) {
-        return user != null ? user.getUsername() : "Chưa rõ";
-    }
 
     /** Object null thành chuỗi rỗng. */
     private String valueOrEmpty(Object value) {

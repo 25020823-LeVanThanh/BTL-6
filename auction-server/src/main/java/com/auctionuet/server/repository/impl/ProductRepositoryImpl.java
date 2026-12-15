@@ -58,6 +58,12 @@ public class ProductRepositoryImpl implements ProductRepository {
 		jpa.deleteById(id);
 	}
 
+	@Override
+	@Transactional
+	public void updateQuantity(String id, int quantity) {
+		jpa.updateQuantity(id, quantity);
+	}
+
 	private Product touchAssociations(Product product) {
 		if (product.getItem() != null) {
 			product.getItem().getName();

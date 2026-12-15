@@ -280,6 +280,7 @@ class ItemSocketIntegrationTest {
 							"description", "Integration test auction",
 							"startTime", startTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
 							"endTime", endTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+							"depositAmount", 100000.0,
 							"antiSnipingWindowSeconds", 30,
 							"antiSnipingExtensionSeconds", 30
 					),

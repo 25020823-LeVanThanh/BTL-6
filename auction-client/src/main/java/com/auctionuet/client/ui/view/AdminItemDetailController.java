@@ -4,6 +4,7 @@ import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
 import com.auctionuet.client.network.ImageLoader;
 import com.auctionuet.client.util.ItemDtoLabels;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import javafx.application.Platform;
@@ -80,7 +81,7 @@ public class AdminItemDetailController {
             return;
         }
         nameLabel.setText(currentItem.getName());
-        sellerLabel.setText("Người bán: " + currentItem.getSeller().getUsername());
+        sellerLabel.setText("Người bán: " + UserDisplayNames.of(currentItem.getSeller()));
         typeLabel.setText("Loại: " + ItemDtoLabels.type(currentItem.getType()));
         conditionLabel.setText("Tình trạng: " + ItemDtoLabels.condition(currentItem.getCondition()));
         priceLabel.setText(CurrencyFormatter.format(currentItem.getStartingPrice()));

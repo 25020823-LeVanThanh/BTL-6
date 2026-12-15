@@ -2,6 +2,7 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AuctionClient;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.client.network.BidClient;
 import com.auctionuet.client.network.ProfileClient;
 import com.auctionuet.client.network.WalletClient;
@@ -73,9 +74,9 @@ public class ProfileController {
         boolean admin = ClientSession.getInstance().isAdmin();
 
         if (currentUser != null) {
-            usernameLabel.setText("@" + currentUser.getUsername());
+            usernameLabel.setText(UserDisplayNames.of(currentUser));
             editUsernameField.setText(currentUser.getUsername());
-            loadUserAvatar(currentUser.getUsername());
+            loadUserAvatar(UserDisplayNames.fullName(currentUser));
 
             String role = currentUser.getRole() != null ? currentUser.getRole().name() : "GUEST";
             roleLabel.setText(role);
@@ -379,13 +380,13 @@ public class ProfileController {
             return;
         }
 
-        usernameLabel.setText("@" + user.getUsername());
+        usernameLabel.setText(UserDisplayNames.of(user));
         roleLabel.setText(user.getRole() != null
                 ? user.getRole().name()
                 : "GUEST");
 
         editUsernameField.setText(user.getUsername());
-        loadUserAvatar(user.getUsername());
+        loadUserAvatar(UserDisplayNames.fullName(user));
 
         showAdminInfo(user);
     }
@@ -566,7 +567,7 @@ public class ProfileController {
         adminInfoBox.setVisible(true);
         adminInfoBox.setManaged(true);
 
-        adminUsernameLabel.setText(user.getUsername());
+        adminUsernameLabel.setText(UserDisplayNames.of(user));
 
         String email = user.getEmail();
 

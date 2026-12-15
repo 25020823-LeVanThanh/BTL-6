@@ -21,6 +21,22 @@ public class AuctionClient {
             String description,
             int antiSnipingWindowSeconds,
             int antiSnipingExtensionSeconds) throws Exception {
+        return createAuction(token, itemId, startTime, endTime, title, description,
+                antiSnipingWindowSeconds, antiSnipingExtensionSeconds, 1, 0);
+    }
+
+    /** depositAmount <= 0: server tự tính tiền cọc mặc định. */
+    public AuctionDTO createAuction(
+            String token,
+            String itemId,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            String title,
+            String description,
+            int antiSnipingWindowSeconds,
+            int antiSnipingExtensionSeconds,
+            int quantity,
+            double depositAmount) throws Exception {
         CreateAuctionRequestDTO data = new CreateAuctionRequestDTO();
         data.setItemId(itemId);
         data.setStartTime(startTime);
@@ -29,6 +45,8 @@ public class AuctionClient {
         data.setDescription(description);
         data.setAntiSnipingWindowSeconds(antiSnipingWindowSeconds);
         data.setAntiSnipingExtensionSeconds(antiSnipingExtensionSeconds);
+        data.setQuantity(quantity);
+        data.setDepositAmount(depositAmount);
 
         Response response = ServerConnection.getInstance()
                 .sendRequest(Request.fromDto(ActionType.CREATE_AUCTION, data, token));
@@ -86,6 +104,17 @@ public class AuctionClient {
         }
     }
 
+    /** Seller hủy phiên OPEN/RUNNING; server hoàn cọc cho mọi bidder. */
+    public void cancelBySeller(String token, String auctionId) throws Exception {
+        AuctionIdRequestDTO data = new AuctionIdRequestDTO();
+        data.setAuctionId(auctionId);
+        Response response = ServerConnection.getInstance()
+                .sendRequest(Request.fromDto(ActionType.SELLER_CANCEL_AUCTION, data, token));
+        if (!"OK".equals(response.getStatus())) {
+            throw new Exception(response.getMessage());
+        }
+    }
+
     public List<AuctionDTO> getMyPendingPayments(String token) throws Exception {
         Response response = ServerConnection.getInstance()
                 .sendRequest(new Request(ActionType.GET_MY_PENDING_PAYMENTS, null, token));
@@ -94,5 +123,25 @@ public class AuctionClient {
             return response.getDataListAs(AuctionDTO.class);
         }
         throw new Exception(response.getMessage());
+    }
+
+    /** Winner gửi thông tin nhận hàng sau khi PAID. */
+    public AuctionDTO requestDelivery(
+            String token,
+            String auctionId,
+            String recipientName,
+            String address,
+            String phone) throws Exception {
+        var data = new com.auctionuet.protocol.dto.request.auction.RequestDeliveryDTO();
+        data.setAuctionId(auctionId);
+        data.setRecipientName(recipientName);
+        data.setAddress(address);
+        data.setPhone(phone);
+        Response response = ServerConnection.getInstance()
+                .sendRequest(Request.fromDto(ActionType.REQUEST_DELIVERY, data, token));
+        if (!"OK".equals(response.getStatus())) {
+            throw new Exception(response.getMessage());
+        }
+        return response.getDataAs(AuctionDTO.class);
     }
 }

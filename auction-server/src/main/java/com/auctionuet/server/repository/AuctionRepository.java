@@ -10,6 +10,8 @@ public interface AuctionRepository {
 
     Optional<Auction> findByProductId(String productId); // Tìm phiên đấu giá theo sản phẩm
 
+    List<Auction> findAllByProductId(String productId); // Mọi phiên của một sản phẩm
+
     List<Auction> findAll(); // Lấy toàn bộ phiên đấu giá
 
     void deleteById(String id); // Xóa phiên đấu giá theo id

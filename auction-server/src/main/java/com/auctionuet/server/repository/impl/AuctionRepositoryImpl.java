@@ -41,6 +41,12 @@ public class AuctionRepositoryImpl implements AuctionRepository {
 
 	@Override
 	@Transactional(readOnly = true)
+	public List<Auction> findAllByProductId(String productId) {
+		return jpa.findAllByProductId(productId);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public List<Auction> findAll() {
 		return jpa.findAll();
 	}

@@ -3,6 +3,8 @@ package com.auctionuet.client.util;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemCondition;
 import com.auctionuet.protocol.enums.ItemType;
+import com.auctionuet.protocol.enums.AccountStatus;
+import com.auctionuet.protocol.enums.AuctionStatus;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -60,5 +62,27 @@ class ItemDtoLabelsTest {
     })
     void condition_vietnamese(ItemCondition condition, String expected) {
         assertEquals(expected, ItemDtoLabels.condition(condition));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "OPEN, Sắp diễn ra",
+            "RUNNING, Đang diễn ra",
+            "WAITING_PAYMENT, Chờ thanh toán",
+            "FINISHED, Đã kết thúc",
+            "PAID, Đã bán",
+            "CANCELED, Đã hủy"
+    })
+    void auctionStatus_vietnamese(AuctionStatus status, String expected) {
+        assertEquals(expected, ItemDtoLabels.auctionStatus(status));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "ACTIVE, Hoạt động",
+            "BLOCKED, Bị khóa"
+    })
+    void accountStatus_vietnamese(AccountStatus status, String expected) {
+        assertEquals(expected, ItemDtoLabels.accountStatus(status));
     }
 }

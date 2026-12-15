@@ -23,9 +23,9 @@ public class ConsoleBidListener implements BidEventListener {
                 + " price=" + auction.getCurrentPrice());
     }
     @Override
-    public void onAuctionExtended(String auctionId, LocalDateTime newEndTime) {
+    public void onAuctionExtended(String auctionId, LocalDateTime newEndTime, int extensionSeconds) {
         System.out.println("[Observer] anti-sniping auction=" + auctionId
-                + " newEndTime=" + newEndTime);
+                + " +" + extensionSeconds + "s newEndTime=" + newEndTime);
     }
     @Override
     public void onAuctionStarted(Auction auction) {

@@ -1,6 +1,9 @@
 package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
+import com.auctionuet.client.ui.util.AntiSnipingBanner;
+import com.auctionuet.client.ui.util.InAppConfirm;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.client.network.BidClient;
 import com.auctionuet.client.network.ServerConnection;
@@ -22,13 +25,11 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.geometry.Insets;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
+import javafx.geometry.Pos;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
@@ -59,6 +60,8 @@ public class BiddingController {
 
     @FXML
     private Label titleLabel;
+    @FXML
+    private HBox antiSnipingSlot;
     @FXML
     private Label priceLabel;
     @FXML
@@ -174,7 +177,7 @@ public class BiddingController {
                 AuctionDTO auction = auctionClient.getAuctionDetail(token, currentAuctionId);
                 Platform.runLater(() -> {
                     titleLabel.setText(auction.getTitle());
-                    sellerLabel.setText("Người bán: " + usernameOf(auction.getSeller()));
+                    sellerLabel.setText("Người bán: " + UserDisplayNames.of(auction.getSeller()));
                     CurrencyFormatter.setMoneyText(priceLabel, auction.getCurrentPrice());
                     auctionDescription = auction.getDescription();
                     // Server chưa gửi số cọc thì lấy 10% giá khởi điểm.
@@ -218,30 +221,30 @@ public class BiddingController {
         }).start();
     }
 
-    /** Đổ lịch sử bid mới nhất lên trên và vẽ từng điểm giá; bid cuối xác định người dẫn đầu. */
+    /** Đổ lịch sử: list mới→cũ, biểu đồ cũ→mới (đường đi lên). */
     private void loadBidHistory() {
         String token = ClientSession.getInstance().getToken();
         new Thread(() -> {
             try {
                 List<BidDTO> history = bidClient.getBidHistory(token, currentAuctionId);
-                Platform.runLater(() -> {
-                    bidHistoryList.getItems().clear();
-                    bidPriceSeries.getData().clear();
-                    if (history != null && !history.isEmpty()) {
-                        for (BidDTO entry : history) {
-                            // Thêm vào đầu danh sách để hiển thị mới nhất lên trên
-                            bidHistoryList.getItems().add(0, formatBid(entry));
-                            appendBidPricePoint(entry);
-                        }
-
-                        BidDTO latest = history.get(history.size() - 1);
-                        updateCurrentLeader(latest.getBidder());
-                    }
-                });
+                Platform.runLater(() -> renderBidHistory(history));
             } catch (Exception e) {
                 Platform.runLater(() -> bidHistoryList.getItems().add("Lỗi tải lịch sử"));
             }
         }).start();
+    }
+
+    private void renderBidHistory(List<BidDTO> history) {
+        List<BidDTO> ordered = BidHistoryOrder.chronological(history);
+        bidHistoryList.getItems().clear();
+        bidPriceSeries.getData().clear();
+        for (BidDTO entry : ordered) {
+            bidHistoryList.getItems().add(0, formatBid(entry));
+            appendBidPricePoint(entry);
+        }
+        if (!ordered.isEmpty()) {
+            updateCurrentLeader(ordered.get(ordered.size() - 1).getBidder());
+        }
     }
 
     /**
@@ -288,6 +291,7 @@ public class BiddingController {
                     return;
 
                 try {
+                    showAntiSnipingBanner(data);
                     endDateTime = data.getNewEndTime();
                     startCountdown();
                 } catch (Exception ignored) {
@@ -307,7 +311,7 @@ public class BiddingController {
                 statusBadge.getStyleClass().remove("status-badge-running");
                 statusBadge.getStyleClass().add("status-badge-finished");
                 leaderTitleLabel.setText("Người thắng:");
-                leaderLabel.setText(usernameOf(data.getWinner())
+                leaderLabel.setText(UserDisplayNames.of(data.getWinner())
                         + " (Giá: " + CurrencyFormatter.format(data.getFinalPrice()) + ")");
                 currentUserDeposited = currentUserDeposited && isCurrentUser(data.getWinner());
                 renderAuctionDeposit();
@@ -363,6 +367,22 @@ public class BiddingController {
         }).start();
     }
 
+    /** Banner vàng/đỏ 5 giây bên phải nút Quay lại. */
+    private void showAntiSnipingBanner(PushEvents.AuctionExtendedPush data) {
+        int seconds = resolveExtensionSeconds(data);
+        AntiSnipingBanner.show(antiSnipingSlot, AntiSnipingNotice.format(seconds, data.getNewEndTime()));
+    }
+
+    private int resolveExtensionSeconds(PushEvents.AuctionExtendedPush data) {
+        if (data.getExtensionSeconds() > 0) {
+            return data.getExtensionSeconds();
+        }
+        if (endDateTime == null || data.getNewEndTime() == null) {
+            return 0;
+        }
+        return (int) Math.max(0, Duration.between(endDateTime, data.getNewEndTime()).getSeconds());
+    }
+
     /** Dừng đồng hồ, hủy listener và xóa file ghi âm tạm khi rời phòng. */
     public void cleanup() {
         if (countdownTimeline != null)
@@ -399,13 +419,9 @@ public class BiddingController {
         countdownTimeline.play();
     }
 
-    /** Biểu đồ giá, tắt animation để điểm realtime không làm chart giật. */
+    /** Biểu đồ giá: Y 0..200 triệu bước 2,5 triệu, X 0..50 lượt. */
     private void setupBidPriceChart() {
-        bidPriceSeries.setName("Giá bid");
-        bidPriceChart.setAnimated(false);
-        bidPriceChart.setCreateSymbols(true);
-        bidPriceChart.getData().clear();
-        bidPriceChart.getData().add(bidPriceSeries);
+        BidPriceCharts.setup(bidPriceChart, bidPriceSeries);
     }
 
     /** Thêm một điểm (thứ tự bid, số tiền) vào biểu đồ. */
@@ -427,7 +443,7 @@ public class BiddingController {
         String previousLeaderId = currentLeaderId;
         currentLeaderId = leader != null ? leader.getId() : null;
         leaderTitleLabel.setText("Người dẫn đầu:");
-        leaderLabel.setText(leader != null ? usernameOf(leader) : "Chưa có");
+        leaderLabel.setText(leader != null ? UserDisplayNames.of(leader) : "Chưa có");
 
         if (isCurrentUser(leader)) {
             boolean justBecameLeader = previousLeaderId == null || !previousLeaderId.equals(currentLeaderId);
@@ -630,53 +646,42 @@ public class BiddingController {
     }
 
     /**
-     * Lần đặt giá đầu phải đồng ý cọc 10% giá khởi điểm.
-     * Đã cọc rồi thì bỏ qua hộp thoại. Trả false nếu user hủy.
+     * Lần đặt giá đầu phải đồng ý cọc 10% giá khởi điểm (overlay trong ứng dụng).
+     * Đã cọc rồi thì chạy thẳng onAgree.
      */
-    private boolean confirmDepositIfNeeded() {
+    private void confirmDepositThen(Runnable onAgree, Runnable onDecline) {
         if (currentUserDeposited) {
-            return true;
+            onAgree.run();
+            return;
         }
+        InAppConfirm.show(bidAmountField, "Đăng ký đấu giá & đặt cọc", buildDepositBody(),
+                "Đồng ý", "Hủy", onAgree, onDecline);
+    }
 
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Xác nhận Đăng ký Đấu giá & Đặt cọc");
-        alert.setHeaderText("ĐĂNG KÝ THAM GIA PHIÊN ĐẤU GIÁ");
-
-        VBox content = new VBox(10);
-        content.setPadding(new Insets(10));
-
-        Label ruleLabel = new Label("Bằng việc đặt giá, bạn đồng ý với các điều khoản tham gia:");
-        ruleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
-
-        Label rule1 = new Label("• Tuân thủ toàn bộ quy định và thời gian của phiên đấu giá.");
-        Label rule2 = new Label("• Đồng ý đặt cọc 10% giá khởi điểm của sản phẩm.");
-
-        // Tính toán và hiển thị số tiền đặt cọc cụ thể
-        String depositMoneyStr = CurrencyFormatter.format(auctionDepositAmount);
-        Label depositDetail = new Label("• Số tiền đặt cọc cần cọc cho phiên này: " + depositMoneyStr);
-        depositDetail.setStyle("-fx-font-weight: bold; -fx-text-fill: #dc2626; -fx-font-size: 14px;"); // Màu đỏ cảnh
-                                                                                                       // báo
-
-        Label rule3 = new Label("• Nếu thắng: Tiền cọc được khấu trừ khi thanh toán hóa đơn sản phẩm.");
-        Label rule4 = new Label("• Nếu thua: Tiền cọc được hoàn trả đầy đủ vào ví tài khoản.");
-
-        content.getChildren().addAll(ruleLabel, rule1, rule2, depositDetail, rule3, rule4);
-
-        // Nếu có mô tả phiên (quy định phiên từ DTO)
+    private VBox buildDepositBody() {
+        VBox content = new VBox(8);
+        content.setAlignment(Pos.CENTER_LEFT);
+        content.getChildren().addAll(
+                depositLabel("Bằng việc đặt giá, bạn đồng ý với các điều khoản:", true),
+                depositLabel("• Tuân thủ quy định và thời gian của phiên đấu giá.", false),
+                depositLabel("• Đặt cọc 10% giá khởi điểm của sản phẩm.", false),
+                depositLabel("• Tiền cọc cần đặt: " + CurrencyFormatter.format(auctionDepositAmount), true),
+                depositLabel("• Nếu thắng: cọc được khấu trừ khi thanh toán.", false),
+                depositLabel("• Nếu thua: cọc được hoàn lại vào ví.", false));
         if (auctionDescription != null && !auctionDescription.isBlank()) {
-            Label descTitle = new Label("Quy định cụ thể của phiên này:");
-            descTitle.setStyle("-fx-font-weight: bold; -fx-padding: 10 0 0 0; -fx-font-size: 13px;");
-            Label descDetail = new Label(auctionDescription);
-            descDetail.setWrapText(true);
-            descDetail.setMaxWidth(450);
-            content.getChildren().addAll(descTitle, descDetail);
+            content.getChildren().addAll(
+                    depositLabel("Quy định của phiên:", true), depositLabel(auctionDescription, false));
         }
+        return content;
+    }
 
-        alert.getDialogPane().setContent(content);
-        alert.getDialogPane().getStyleClass().add("card-bg");
-
-        Optional<ButtonType> result = alert.showAndWait();
-        return result.isPresent() && result.get() == ButtonType.OK;
+    private Label depositLabel(String text, boolean bold) {
+        Label label = new Label(text);
+        label.setWrapText(true);
+        label.setMaxWidth(360);
+        label.getStyleClass().add("confirm-message");
+        label.setStyle(bold ? "-fx-font-weight: bold;" : "");
+        return label;
     }
 
     /** Đặt giá tay sau khi đồng ý cọc; thành công thì đánh dấu đã cọc và tải lại ví. */
@@ -688,13 +693,14 @@ public class BiddingController {
             return;
         }
 
-        // Kiểm tra và yêu cầu cọc cho lần bid đầu tiên
-        if (!confirmDepositIfNeeded()) {
+        confirmDepositThen(this::submitBid, () -> {
             bidStatusLabel.setText("Đã hủy đặt giá do không đồng ý điều khoản đặt cọc.");
             bidStatusLabel.setStyle("-fx-text-fill: #dc2626;");
-            return;
-        }
+        });
+    }
 
+    private void submitBid() {
+        String amountText = bidAmountField.getText().replace(",", "").trim();
         try {
             double amount = Double.parseDouble(amountText);
             String token = ClientSession.getInstance().getToken();
@@ -737,13 +743,15 @@ public class BiddingController {
             return;
         }
 
-        // Kiểm tra và yêu cầu cọc trước khi thiết lập Auto-Bid
-        if (!confirmDepositIfNeeded()) {
+        confirmDepositThen(this::submitAutoBid, () -> {
             autoBidStatusLabel.setText("Đã hủy thiết lập Auto-Bid do không đồng ý điều khoản đặt cọc.");
             autoBidStatusLabel.setStyle("-fx-text-fill: #dc2626;");
-            return;
-        }
+        });
+    }
 
+    private void submitAutoBid() {
+        String maxText = maxBidField.getText().replace(",", "").trim();
+        String incText = incrementField.getText().replace(",", "").trim();
         try {
             double maxBid = Double.parseDouble(maxText);
             double increment = Double.parseDouble(incText);
@@ -819,7 +827,7 @@ public class BiddingController {
     private String formatBid(BidDTO bid) {
         String time = bid.getTimestamp() != null ? bid.getTimestamp().format(DISPLAY_TIME) : "";
         String type = bid.getBidType() != null ? " - " + bid.getBidType().name() : "";
-        return time + " - " + usernameOf(bid.getBidder()) + " - "
+        return time + " - " + UserDisplayNames.of(bid.getBidder()) + " - "
                 + CurrencyFormatter.format(bid.getAmount()) + type;
     }
 
@@ -915,7 +923,4 @@ public class BiddingController {
     }
 
     /** Username hoặc "Chưa rõ". */
-    private String usernameOf(UserDTO user) {
-        return user != null ? user.getUsername() : "Chưa rõ";
-    }
 }
