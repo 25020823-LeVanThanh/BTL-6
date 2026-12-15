@@ -60,14 +60,21 @@ public class PushEvents {
     public static class AuctionExtendedPush {
         private String auctionId;
         private LocalDateTime newEndTime;
+        private int extensionSeconds;
 
         public AuctionExtendedPush(String auctionId, LocalDateTime newEndTime) {
+            this(auctionId, newEndTime, 0);
+        }
+
+        public AuctionExtendedPush(String auctionId, LocalDateTime newEndTime, int extensionSeconds) {
             this.auctionId = auctionId;
             this.newEndTime = newEndTime;
+            this.extensionSeconds = extensionSeconds;
         }
 
         public String getAuctionId() { return auctionId; }
         public LocalDateTime getNewEndTime() { return newEndTime; }
+        public int getExtensionSeconds() { return extensionSeconds; }
     }
 
     public static class AuctionCanceledPush {

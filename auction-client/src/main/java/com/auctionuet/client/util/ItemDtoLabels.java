@@ -3,6 +3,7 @@ package com.auctionuet.client.util;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemCondition;
 import com.auctionuet.protocol.enums.ItemType;
+import com.auctionuet.protocol.enums.AccountStatus;
 import com.auctionuet.protocol.enums.AuctionStatus;
 
 import java.util.Map;
@@ -100,9 +101,17 @@ public final class ItemDtoLabels {
             case RUNNING -> "Đang diễn ra";
             case WAITING_PAYMENT -> "Chờ thanh toán";
             case FINISHED -> "Đã kết thúc";
-            case PAID -> "Đã thanh toán";
+            case PAID -> "Đã bán";
             case CANCELED -> "Đã hủy";
         };
+    }
+
+    /** Nhãn hiển thị của trạng thái tài khoản. */
+    public static String accountStatus(AccountStatus status) {
+        if (status == null) {
+            return "—";
+        }
+        return status == AccountStatus.ACTIVE ? "Hoạt động" : "Bị khóa";
     }
 
     public static String fieldLine(String key, Object value) {

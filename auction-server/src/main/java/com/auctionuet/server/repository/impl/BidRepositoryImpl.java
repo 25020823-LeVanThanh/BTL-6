@@ -36,7 +36,7 @@ public class BidRepositoryImpl implements BidRepository {
 	@Override
 	@Transactional(readOnly = true)
 	public List<Bid> findByAuctionId(String auctionId) {
-		return jpa.findByAuctionId(auctionId);
+		return jpa.findByAuctionIdOrderByTimestampAscAmountAscIdAsc(auctionId);
 	}
 
 	@Override

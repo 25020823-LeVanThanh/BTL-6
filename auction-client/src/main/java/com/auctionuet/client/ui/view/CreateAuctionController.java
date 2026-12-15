@@ -3,6 +3,8 @@ package com.auctionuet.client.ui.view;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.client.network.ItemClient;
+import com.auctionuet.client.ui.util.InAppConfirm;
+import com.auctionuet.client.ui.util.QuantitySpinners;
 import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
@@ -11,6 +13,10 @@ import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListCell;
 import javafx.util.StringConverter;
@@ -22,8 +28,11 @@ import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.Duration;
@@ -39,17 +48,23 @@ import java.util.Map;
  * Anti-sniping: nếu có bid trong cửa sổ cuối phiên thì kéo dài thêm số giây gia hạn.
  */
 public class CreateAuctionController {
+    /** Cùng tỉ lệ cọc mặc định của server. */
+    private static final double DEPOSIT_RATE = 0.10;
+    /** max cao để gõ tay không bị JavaFX kẹp về tồn kho. */
+    private static final int QTY_TYPE_MAX = 100_000;
 
     @FXML private ComboBox<ItemDTO> itemComboBox;
     @FXML private Label durationLabel, statusLabel;
     @FXML private TextField titleField, antiSnipingWindowField, antiSnipingExtensionField;
     @FXML private TextArea descArea;
     @FXML private DatePicker startDatePicker, endDatePicker;
+    @FXML private Spinner<Integer> quantitySpinner;
     @FXML private Spinner<Integer> startHourSpinner, startMinuteSpinner, endHourSpinner, endMinuteSpinner;
     @FXML private RadioButton startNowRadio, startInFiveRadio, startCustomRadio;
     @FXML private RadioButton endOneHourRadio, endSixHoursRadio, endOneDayRadio, endCustomRadio;
     @FXML private VBox startCustomBox, endCustomBox;
     @FXML private VBox previewContentBox;
+    @FXML private Button btnCreateAuction;
 
     private final ItemClient itemClient = new ItemClient();
     private final AuctionClient auctionClient = new AuctionClient();
@@ -58,16 +73,21 @@ public class CreateAuctionController {
     private String lastAutoTitle;
     private final ToggleGroup startModeGroup = new ToggleGroup();
     private final ToggleGroup endModeGroup = new ToggleGroup();
+    private int auctionTypedQty = 1;
+    private int auctionStockCap = 1;
 
     /** Tải vật phẩm, gắn preview theo lựa chọn và dựng bộ chọn giờ. */
     @FXML
     public void initialize() {
         setupItemComboBox();
+        QuantitySpinners.setup(quantitySpinner, 1, QTY_TYPE_MAX, 1);
+        bindAuctionTypedCapture();
         renderEmptyItemPreview();
         loadMyItems();
 
         itemComboBox.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
+                syncQuantitySpinner(newVal);
                 renderItemPreview(newVal);
                 syncTitleWithSelectedItem(newVal);
             } else {
@@ -76,6 +96,53 @@ public class CreateAuctionController {
         });
 
         setupTimeControls();
+    }
+
+    /** max spinner cao; mũi tên chỉ tăng tới tồn kho; số gõ tay được giữ để validate. */
+    private void syncQuantitySpinner(ItemDTO item) {
+        auctionStockCap = Math.max(0, item.getQuantity());
+        auctionTypedQty = 1;
+        QuantitySpinners.setup(quantitySpinner, 1, QTY_TYPE_MAX, 1);
+        Platform.runLater(() -> bindAuctionArrowCap(quantitySpinner, auctionStockCap));
+    }
+
+    private void bindAuctionTypedCapture() {
+        quantitySpinner.getEditor().setOnKeyReleased(e -> {
+            int parsed = QuantitySpinners.parseEditor(quantitySpinner);
+            if (parsed >= 0) {
+                auctionTypedQty = parsed;
+            }
+        });
+        quantitySpinner.valueProperty().addListener((o, a, b) -> {
+            if (b != null && !quantitySpinner.getEditor().isFocused()) {
+                auctionTypedQty = b;
+            }
+        });
+        btnCreateAuction.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+            int parsed = QuantitySpinners.parseEditor(quantitySpinner);
+            if (parsed >= 0) {
+                auctionTypedQty = parsed;
+            }
+        });
+    }
+
+    private void bindAuctionArrowCap(Spinner<Integer> spinner, int stockCap) {
+        Node inc = spinner.lookup(".increment-arrow-button");
+        if (inc == null) {
+            return;
+        }
+        inc.getProperties().put("auctionCap", stockCap);
+        if (inc.getProperties().putIfAbsent("auctionCapBound", Boolean.TRUE) != null) {
+            return;
+        }
+        inc.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+            Object capObj = inc.getProperties().get("auctionCap");
+            int cap = capObj instanceof Number n ? n.intValue() : Integer.MAX_VALUE;
+            Integer value = spinner.getValue();
+            if (value != null && value >= cap) {
+                e.consume();
+            }
+        });
     }
 
     private void setupItemComboBox() {
@@ -288,15 +355,22 @@ public class CreateAuctionController {
             return;
         }
 
+        Integer quantity = validateAuctionQuantity(selectedItem);
+        if (quantity == null) {
+            return;
+        }
+
         statusLabel.setText("Đang xử lý...");
         statusLabel.setStyle("-fx-text-fill: #f39c12;");
 
+        final double deposit = Math.max(1, selectedItem.getStartingPrice() * DEPOSIT_RATE);
         final int finalWindowSec = windowSec;
         final int finalExtSec = extensionSec;
+        final int finalQty = quantity;
 
         new Thread(() -> {
             try {
-                auctionClient.createAuction(
+                AuctionDTO created = auctionClient.createAuction(
                         token,
                         selectedItem.getId(),
                         start,
@@ -304,16 +378,67 @@ public class CreateAuctionController {
                         title,
                         descArea.getText(),
                         finalWindowSec,
-                        finalExtSec);
-
-                Platform.runLater(() -> {
-                    statusLabel.setText("Tạo phiên đấu giá thành công.");
-                    statusLabel.setStyle("-fx-text-fill: #2ecc71;");
-                });
+                        finalExtSec,
+                        finalQty,
+                        deposit);
+                Platform.runLater(() -> onCreateSuccess(created));
             } catch (Exception e) {
                 Platform.runLater(() -> showError("Lỗi từ server: " + e.getMessage()));
             }
         }).start();
+    }
+
+    /** Sau tạo OK: mở ngay chi tiết phiên vừa tạo. */
+    private void onCreateSuccess(AuctionDTO created) {
+        if (created == null || created.getId() == null || created.getId().isBlank()) {
+            showError("Tạo phiên thành công nhưng thiếu id phiên.");
+            return;
+        }
+        statusLabel.setText("Tạo phiên đấu giá thành công.");
+        statusLabel.setStyle("-fx-text-fill: #2ecc71;");
+        openAuctionDetail(created.getId());
+    }
+
+    private void openAuctionDetail(String auctionId) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/AuctionDetailView.fxml"));
+            Parent root = loader.load();
+            AuctionDetailController detail = loader.getController();
+            detail.setAuctionData(auctionId);
+            replaceContent(btnCreateAuction, root);
+        } catch (Exception ex) {
+            showError("Không mở được chi tiết phiên: " + ex.getMessage());
+        }
+    }
+
+    private void replaceContent(Node source, Parent root) {
+        Parent currentRoot = source.getScene().getRoot();
+        if (currentRoot instanceof HBox hbox) {
+            VBox mainCard = (VBox) hbox.getChildren().get(1);
+            StackPane contentArea = (StackPane) mainCard.getChildren().get(1);
+            contentArea.getChildren().setAll(root);
+            return;
+        }
+        if (currentRoot instanceof BorderPane border) {
+            border.setCenter(root);
+        }
+    }
+
+    /** null = không hợp lệ (đã hiện cảnh báo). Dùng số gõ tay, không tin giá trị đã bị kẹp. */
+    private Integer validateAuctionQuantity(ItemDTO item) {
+        int parsed = QuantitySpinners.parseEditor(quantitySpinner);
+        int typed = Math.max(auctionTypedQty, Math.max(parsed, 0));
+        String error = AuctionQuantityRules.validate(typed, item.getQuantity());
+        if (error != null) {
+            warnQuantity(error);
+            return null;
+        }
+        return typed;
+    }
+
+    private void warnQuantity(String message) {
+        showError(message);
+        InAppConfirm.notice(quantitySpinner, "THÔNG BÁO", message, "Đã hiểu");
     }
 
     /** Hiện lỗi đỏ trên nhãn trạng thái. */
@@ -341,6 +466,7 @@ public class CreateAuctionController {
         fields.add(createPreviewMoneyField("Giá khởi điểm", item.getStartingPrice()));
         fields.add(createPreviewField("Loại", ItemDtoLabels.type(item.getType()), false));
         fields.add(createPreviewField("Tình trạng", ItemDtoLabels.condition(item.getCondition()), false));
+        fields.add(createPreviewField("Tồn kho", String.valueOf(item.getQuantity()), false));
         fields.addAll(createTypeSpecificPreviewFields(item));
         addPreviewRows(fields);
 
@@ -492,7 +618,7 @@ public class CreateAuctionController {
                         statusLabel.setText("Bạn chưa có sản phẩm nào. Hãy tạo sản phẩm trước.");
                         statusLabel.setStyle("-fx-text-fill: #ff6b6b; -fx-font-weight: bold;");
                     } else if (auctionableItems.isEmpty()) {
-                        statusLabel.setText("Không có vật phẩm đã duyệt sẵn sàng để tạo phiên.");
+                        statusLabel.setText("Không có vật phẩm đã duyệt, còn hàng và sẵn sàng để tạo phiên.");
                         statusLabel.setStyle("-fx-text-fill: #ff6b6b; -fx-font-weight: bold;");
                     } else if (initialItemId != null && !selectedInitialItem) {
                         statusLabel.setText("Vật phẩm này chưa được duyệt hoặc đang có phiên hoạt động.");
@@ -515,6 +641,7 @@ public class CreateAuctionController {
 
         for (ItemDTO item : items) {
             if (item.getApprovalStatus() == ItemApprovalStatus.APPROVED
+                    && item.getQuantity() > 0
                     && !hasBlockingAuction(token, item)) {
                 result.add(item);
             }

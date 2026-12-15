@@ -1,8 +1,10 @@
 package com.auctionuet.client.ui.view;
 
+import com.auctionuet.client.ui.util.InAppConfirm;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
 import com.auctionuet.client.util.ItemDtoLabels;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.ItemApprovalStatus;
 import javafx.application.Platform;
@@ -12,9 +14,7 @@ import javafx.geometry.Bounds;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCode;
@@ -82,22 +82,19 @@ public class AdminItemsController {
             return;
         }
         boolean enabled = !approvalEnabled;
-        if (!enabled && !confirmDisableApproval()) {
+        if (enabled) {
+            applyApproval(true);
             return;
         }
-        // Cập nhật giao diện phản hồi tức thì
-        renderSwitch(enabled);
-        updateSetting(enabled);
+        InAppConfirm.show(approvalSwitch, "Tắt phê duyệt sản phẩm",
+                "Tất cả sản phẩm đang chờ sẽ được duyệt.\nBạn có chắc muốn tắt chế độ phê duyệt?",
+                () -> applyApproval(false));
     }
 
-    /** Hộp thoại OK/Cancel trước khi tắt chế độ phê duyệt. */
-    private boolean confirmDisableApproval() {
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setTitle("Tắt phê duyệt sản phẩm");
-        confirmation.setHeaderText("Tất cả sản phẩm đang chờ sẽ được duyệt.");
-        confirmation.setContentText("Bạn có chắc muốn tắt chế độ phê duyệt?");
-        Optional<ButtonType> answer = confirmation.showAndWait();
-        return answer.isPresent() && answer.get() == ButtonType.OK;
+    /** Cập nhật giao diện phản hồi tức thì rồi gửi cài đặt lên server. */
+    private void applyApproval(boolean enabled) {
+        renderSwitch(enabled);
+        updateSetting(enabled);
     }
 
     /** Lấy cờ bật duyệt và danh sách sản phẩm cần kiểm trên luồng nền. */
@@ -157,7 +154,7 @@ public class AdminItemsController {
         title.getStyleClass().add("approval-card-title");
         title.setWrapText(true);
 
-        Label seller = createDetailLabel("Người bán: " + item.getSeller().getUsername());
+        Label seller = createDetailLabel("Người bán: " + UserDisplayNames.of(item.getSeller()));
         Label type = createDetailLabel("Loại: " + ItemDtoLabels.type(item.getType()));
         Label price = new Label(CurrencyFormatter.format(item.getStartingPrice()));
         price.getStyleClass().add("approval-card-price");

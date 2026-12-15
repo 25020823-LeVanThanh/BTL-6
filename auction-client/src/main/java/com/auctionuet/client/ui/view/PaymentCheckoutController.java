@@ -2,6 +2,7 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.WalletClient;
+import com.auctionuet.client.util.UserDisplayNames;
 import com.auctionuet.protocol.dto.response.user.UserDTO;
 import com.auctionuet.protocol.dto.response.wallet.WalletResponseDTO;
 import javafx.application.Platform;
@@ -131,7 +132,7 @@ public class PaymentCheckoutController {
         UserDTO currentUser = ClientSession.getInstance().getCurrentUser();
         card.getChildren().addAll(
                 title,
-                createInfoRow("Tài khoản", usernameOf(currentUser)),
+                createInfoRow("Người thanh toán", UserDisplayNames.of(currentUser)),
                 createInfoRow("Nội dung chuyển khoản", depositReference()),
                 createDivider(),
                 createAmountDueRow(
@@ -300,11 +301,6 @@ public class PaymentCheckoutController {
                 && checkoutFlow.getScene().getWindow() instanceof Stage stage) {
             stage.close();
         }
-    }
-
-    /** Username hiện trên phiếu nạp. */
-    private String usernameOf(UserDTO user) {
-        return user != null && user.getUsername() != null ? user.getUsername() : "Chưa rõ";
     }
 
     /** Rút id dài còn 8 ký tự đầu để hiện gọn nếu cần. */

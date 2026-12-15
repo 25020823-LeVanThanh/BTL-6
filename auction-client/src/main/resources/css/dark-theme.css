@@ -91,6 +91,14 @@
 .button:hover {
     -fx-background-color: #e4c06a;
 }
+.button.button-danger {
+    -fx-background-color: #e94560;
+    -fx-text-fill: #0d0d0d;
+}
+.button.button-danger:hover {
+    -fx-background-color: #f05b74;
+    -fx-text-fill: #0d0d0d;
+}
 .sidebar-item.button { }
 .sidebar-item.button.active { }
 
@@ -1547,4 +1555,61 @@
 
 .auction-detail-link:hover {
     -fx-text-fill: #FFE49A;
+}
+
+.dashboard-content-area {
+    -fx-background-color: transparent;
+}
+
+/* Tab lịch sử vật phẩm — đè .button global */
+.button.history-tab.history-tab-active {
+    -fx-background-color: #d6ae58;
+    -fx-text-fill: #0d0d0d;
+    -fx-font-size: 15px;
+    -fx-padding: 12 22;
+    -fx-border-color: #d6ae58;
+}
+
+.button.history-tab.history-tab-inactive {
+    -fx-background-color: #0d0d0d;
+    -fx-text-fill: #d6ae58;
+    -fx-font-size: 13px;
+    -fx-padding: 8 16;
+    -fx-border-color: #d6ae58;
+}
+
+.button.history-tab.history-tab-active:hover {
+    -fx-background-color: #e4c06a;
+    -fx-text-fill: #0d0d0d;
+}
+
+.button.history-tab.history-tab-inactive:hover {
+    -fx-background-color: #1a1608;
+    -fx-text-fill: #f0b429;
+}
+
+.history-status-bright {
+    -fx-text-fill: #f5f0e8;
+    -fx-font-size: 14px;
+    -fx-opacity: 1.0;
+}
+
+.history-count-label {
+    -fx-text-fill: #ffe9a0;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.anti-sniping-banner {
+    -fx-background-color: #ffff00;
+    -fx-background-radius: 8;
+    -fx-border-color: #e6c200;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.anti-sniping-banner-label {
+    -fx-text-fill: #ff0000;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
 }
