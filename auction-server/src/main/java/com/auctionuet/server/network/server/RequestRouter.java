@@ -668,7 +668,10 @@ public final class RequestRouter {
         User viewer = requireUser(request);
         List<AuctionDTO> result = new ArrayList<>();
         for (Auction auction : auctions.listAll()) {
-            result.add(toAuctionDto(auction, viewer));
+            Auction snapshot = auctions.getLive(auction.getId())
+                    .map(a -> (Auction) a)
+                    .orElse(auction);
+            result.add(toAuctionDto(snapshot, viewer));
         }
         return Response.ok(result);
     }
@@ -677,7 +680,10 @@ public final class RequestRouter {
         User viewer = requireUser(request);
         var dto = request.getDataAs(
                 com.auctionuet.protocol.dto.request.auction.AuctionIdRequestDTO.class);
-        Auction auction = auctions.findById(dto.getAuctionId())
+        // RUNNING: ưu tiên LiveAuction để giá/leader khớp realtime
+        Auction auction = auctions.getLive(dto.getAuctionId())
+                .map(a -> (Auction) a)
+                .or(() -> auctions.findById(dto.getAuctionId()))
                 .or(() -> auctionRepository.findById(dto.getAuctionId()))
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
         return Response.ok(toAuctionDto(auction, viewer));
@@ -826,26 +832,17 @@ public final class RequestRouter {
     }
 
     private AutoBidConfigDTO toAutoBidDto(AutoBidConfig cfg, String userId) {
-        double current = 0;
-        String leaderId = null;
-        var liveOpt = auctions.getLive(cfg.getAuctionId());
-        if (liveOpt.isPresent()) {
-            LiveAuction live = liveOpt.get();
-            current = live.getCurrentPrice();
-            leaderId = live.getCurrentLeaderId();
-        } else {
-            Auction a = auctions.findById(cfg.getAuctionId()).orElse(null);
-            if (a != null) {
-                current = a.getCurrentPrice();
-                leaderId = a.getCurrentLeaderId();
-            }
-        }
+        String leaderId = auctions.getLive(cfg.getAuctionId())
+                .map(LiveAuction::getCurrentLeaderId)
+                .orElseGet(() -> auctions.findById(cfg.getAuctionId())
+                        .map(Auction::getCurrentLeaderId)
+                        .orElse(null));
 
         AutoBidStatus status;
-        if (current > cfg.getMaxBid()) {
-            status = AutoBidStatus.INEFFECTIVE;
-        } else if (userId.equals(leaderId)) {
+        if (userId.equals(leaderId)) {
             status = AutoBidStatus.PROTECTING;
+        } else if (!bidService.canAutoRespond(cfg.getAuctionId(), userId)) {
+            status = AutoBidStatus.INEFFECTIVE;
         } else {
             status = AutoBidStatus.ACTIVE;
         }
