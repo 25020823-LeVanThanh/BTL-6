@@ -20,4 +20,7 @@ public interface BidService {
     void setAutoBid(String auctionId, String userId, double maxBid, double increment);
     void cancelAutoBid(String auctionId, String userId);
     AutoBidConfig checkAutoBid(String auctionId, String userId); // null nếu chưa bật
+
+    /** true nếu cấu hình còn đáp được mức auto tiếp theo (không phải leader). */
+    boolean canAutoRespond(String auctionId, String userId);
 }

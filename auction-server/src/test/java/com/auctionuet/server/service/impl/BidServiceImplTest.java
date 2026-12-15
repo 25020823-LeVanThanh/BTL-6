@@ -4,6 +4,7 @@ import com.auctionuet.server.event.BidEventPublisher;
 import com.auctionuet.server.exception.AuctionClosedException;
 import com.auctionuet.server.exception.InvalidBidException;
 import com.auctionuet.server.model.Auction;
+import com.auctionuet.server.model.AutoBidConfig;
 import com.auctionuet.server.model.Bid;
 import com.auctionuet.server.model.LiveAuction;
 import com.auctionuet.server.repository.BidRepository;
@@ -170,12 +171,20 @@ class BidServiceImplTest {
         bidService.registerLive(live);
 
         bidService.placeBid("a1", "manualUser", 100);      // leader = manual
-        bidService.setAutoBid("a1", "autoUser", 200, 10); // chưa dẫn → có thể auto lấy 110 ngay
+        bidService.setAutoBid("a1", "autoUser", 200, 10); // chưa dẫn → auto lấy 110
 
         assertEquals("autoUser", live.getCurrentLeaderId());
         assertEquals(110, live.getCurrentPrice());
         verify(publisher, atLeast(2)).publishBidPlaced(any(Bid.class));
     }
+
+    @Test
+    void placeBid_rejectsConsecutiveBidByLeader() throws Exception {
+        bidService.registerLive(runningAuction());
+        bidService.placeBid("a1", "b1", 100);
+        assertThrows(InvalidBidException.class, () -> bidService.placeBid("a1", "b1", 110));
+    }
+
     @Test
     void placeBid_doesNotAutoBid_whenMaxBelowNextMin() throws Exception {
         LiveAuction live = runningAuction();
@@ -188,6 +197,7 @@ class BidServiceImplTest {
         assertEquals(100, live.getCurrentPrice());
         verify(publisher, times(1)).publishBidPlaced(any(Bid.class));
     }
+
     @Test
     void autoBid_setsBidTypeAuto() throws Exception {
         LiveAuction live = runningAuction();
@@ -199,6 +209,70 @@ class BidServiceImplTest {
         Bid last = live.getBidHistory().get(live.getBidHistory().size() - 1);
         assertEquals("AUTO", last.getBidType());
         assertEquals("autoUser", last.getBidderId());
+    }
+
+    @Test
+    void twoAutoBids_usePersonalSteps_andHigherMaxWinsPast20Rounds() {
+        LiveAuction live = runningAuction();
+        live.setStartingPrice(1_000_000);
+        live.setCurrentPrice(1_000_000);
+        live.setBidIncrement(10_000); // bước phiên nhỏ như server 1%
+        bidService.registerLive(live);
+
+        bidService.setAutoBid("a1", "thanh", 100_000_000, 500_000);
+        bidService.setAutoBid("a1", "bidder1", 50_000_000, 600_000);
+
+        assertTrue(live.getTotalBids() > 20, "phải vượt giới hạn 20 lượt cũ");
+        assertEquals("thanh", live.getCurrentLeaderId());
+        assertEquals(50_500_000, live.getCurrentPrice(), 0.01);
+        assertNoConsecutiveSameBidder(live.getBidHistory());
+    }
+
+    @Test
+    void twoAutoBids_image2_higherMaxOutbidsLowerCeiling() {
+        LiveAuction live = runningAuction();
+        live.setStartingPrice(1_000_000);
+        live.setCurrentPrice(1_000_000);
+        live.setBidIncrement(10_000);
+        bidService.registerLive(live);
+
+        // T max 100tr step 600k; M max 500tr step 500k
+        bidService.setAutoBid("a1", "T", 100_000_000, 600_000);
+        bidService.setAutoBid("a1", "M", 500_000_000, 500_000);
+
+        assertEquals("M", live.getCurrentLeaderId());
+        assertEquals(100_500_000, live.getCurrentPrice(), 0.01);
+        assertNoConsecutiveSameBidder(live.getBidHistory());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0, 10, 100, 100",
+            "1, 10, 100, NaN",
+            "1, 25, 200, 125"
+    })
+    void offerAmount_usesPersonalStep(int totalBids, double cfgInc, double maxBid, String expectedRaw)
+            throws Exception {
+        LiveAuction live = runningAuction();
+        bidService.registerLive(live);
+        if (totalBids > 0) {
+            bidService.placeBid("a1", "manual", 100);
+        }
+        AutoBidConfig cfg = new AutoBidConfig("a1", "auto", maxBid, cfgInc);
+        double offer = bidService.offerAmount(live, cfg);
+        if ("NaN".equals(expectedRaw)) {
+            assertTrue(Double.isNaN(offer));
+        } else {
+            assertEquals(Double.parseDouble(expectedRaw), offer, 0.01);
+        }
+    }
+
+    private static void assertNoConsecutiveSameBidder(List<Bid> history) {
+        String prev = null;
+        for (Bid bid : history) {
+            assertFalse(bid.getBidderId().equals(prev), "không được bid liên tiếp cùng người");
+            prev = bid.getBidderId();
+        }
     }
     @ParameterizedTest
     @CsvSource({
