@@ -26,6 +26,9 @@ public class LiveAuction extends Auction {
                 auction.getStatus(),
                 auction.getStartTime(),
                 auction.getEndTime());
+        setTitle(auction.getTitle());
+        setDescription(auction.getDescription());
+        setQuantity(auction.getQuantity());
         setDepositAmount(auction.getDepositAmount());
         setAntiSnipingWindowSeconds(auction.getAntiSnipingWindowSeconds());
         setAntiSnipingExtensionSeconds(auction.getAntiSnipingExtensionSeconds());

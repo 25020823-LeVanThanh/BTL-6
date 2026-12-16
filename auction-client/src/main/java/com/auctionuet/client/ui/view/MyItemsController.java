@@ -6,6 +6,7 @@ import com.auctionuet.client.network.ImageLoader;
 import com.auctionuet.client.network.ItemClient;
 import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.client.util.UserDisplayNames;
+import com.auctionuet.client.ui.util.UiMessages;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.protocol.enums.AuctionStatus;
@@ -875,7 +876,16 @@ public class MyItemsController {
                     loadMyItems();
                 });
             } catch (Exception e) {
-                Platform.runLater(() -> statusLabel.setText("Lỗi gỡ vật phẩm: " + e.getMessage()));
+                Platform.runLater(() -> {
+                    String message = e.getMessage();
+                    if ("Product already has an auction".equals(message)) {
+                        message = "Không thể gỡ vật phẩm đã có phiên đấu giá.";
+                    } else {
+                        message = "Lỗi gỡ vật phẩm: " + message;
+                    }
+
+                    UiMessages.error(statusLabel, message);
+                });
             }
         }).start();
     }
