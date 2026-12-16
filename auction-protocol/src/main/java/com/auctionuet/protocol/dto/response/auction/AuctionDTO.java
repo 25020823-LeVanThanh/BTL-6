@@ -26,6 +26,7 @@ public class AuctionDTO {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private double currentPrice;
+    private double startingPrice;
     private double depositAmount;
     private LocalDateTime paymentDeadlineAt;
     private LocalDateTime paidAt;

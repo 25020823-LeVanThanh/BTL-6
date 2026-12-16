@@ -37,19 +37,19 @@
 }
 
 /* Override sidebar items when inside the new sidebar card */
-.dashboard-sidebar-card .sidebar-item {
-    -fx-background-color: transparent;
+.dashboard-sidebar-card .sidebar-item { 
+    -fx-background-color: transparent; 
     -fx-text-fill: #3D2C12;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-padding: 12 15;
     -fx-background-radius: 10;
 }
-.dashboard-sidebar-card .sidebar-item:hover {
+.dashboard-sidebar-card .sidebar-item:hover { 
     -fx-background-color: rgba(255, 255, 255, 0.20);
     -fx-text-fill: #2B2112;
 }
-.dashboard-sidebar-card .sidebar-item.active {
+.dashboard-sidebar-card .sidebar-item.active { 
     -fx-background-color: #EFD9A3;
     -fx-text-fill: #2B2112;
 }
