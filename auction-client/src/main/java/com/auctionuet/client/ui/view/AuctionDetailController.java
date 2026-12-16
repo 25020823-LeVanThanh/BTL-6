@@ -60,6 +60,7 @@ public class AuctionDetailController {
 
     @FXML private TableView<BidDTO> bidHistoryTable;
     @FXML private TableColumn<BidDTO, String> bidderCol, amountCol, timeCol;
+    @FXML private VBox bidPriceChartBox;
     @FXML private LineChart<Number, Number> bidPriceChart;
 
     @FXML private Button btnStartAuction;
@@ -205,6 +206,7 @@ public class AuctionDetailController {
         renderPaymentArea(dto, currentUserId);
         renderAdminCancelArea(dto);
         renderSellerCancelButton(dto, isMyItem);
+        renderBidPriceChartVisibility(status);
 
         if (status == AuctionStatus.OPEN
                 || status == AuctionStatus.RUNNING
@@ -212,6 +214,20 @@ public class AuctionDetailController {
             subscribeToAuction(dto.getId());
             ServerConnection.getInstance().setPushListener(this::onPushMessage);
         }
+    }
+
+    /** Chỉ hiện biểu đồ khi phiên đã kết thúc (không realtime trong lúc đấu). */
+    private void renderBidPriceChartVisibility(AuctionStatus status) {
+        boolean show = isEndedForChart(status);
+        bidPriceChartBox.setVisible(show);
+        bidPriceChartBox.setManaged(show);
+    }
+
+    private boolean isEndedForChart(AuctionStatus status) {
+        return status == AuctionStatus.FINISHED
+                || status == AuctionStatus.WAITING_PAYMENT
+                || status == AuctionStatus.PAID
+                || status == AuctionStatus.CANCELED;
     }
 
     /** Seller thấy nút hủy khi phiên OPEN/RUNNING của chính mình. */
@@ -390,12 +406,11 @@ public class AuctionDetailController {
         timeCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(formatBidTime(cell.getValue().getTimestamp())));
     }
 
-    /** Biểu đồ giá: Y 0..200 triệu bước 2,5 triệu, X 0..50 lượt. */
     private void setupBidPriceChart() {
         BidPriceCharts.setup(bidPriceChart, bidPriceSeries);
     }
 
-    /** Tải lịch sử: bảng mới→cũ, biểu đồ cũ→mới (đường đi lên). */
+    /** Tải lịch sử: bảng mới→cũ; biểu đồ chỉ khi phiên đã kết thúc. */
     private void loadBidHistory() {
         String token = ClientSession.getInstance().getToken();
         if (token == null || currentAuctionId == null) {
@@ -416,18 +431,31 @@ public class AuctionDetailController {
         List<BidDTO> ordered = BidHistoryOrder.chronological(history);
         bidHistoryTable.getItems().setAll(BidHistoryOrder.newestFirst(ordered));
         bidPriceSeries.getData().clear();
-        for (BidDTO bid : ordered) {
-            appendChartPoint(bid);
+        if (currentAuction != null && isEndedForChart(currentAuction.getStatus())) {
+            for (BidDTO bid : ordered) {
+                appendChartPoint(bid);
+            }
+            refreshEndedChartBounds();
         }
         if (!ordered.isEmpty()) {
             applyLatestBid(ordered.get(ordered.size() - 1));
         }
     }
 
-    /** Push realtime: thêm đầu bảng + điểm cuối chart. */
+    private void refreshEndedChartBounds() {
+        if (currentAuction == null) {
+            return;
+        }
+        double start = currentAuction.getStartingPrice() > 0
+                ? currentAuction.getStartingPrice()
+                : (currentAuction.getItem() != null ? currentAuction.getItem().getStartingPrice() : 0);
+        double win = currentAuction.getCurrentPrice();
+        BidPriceCharts.refreshBounds(bidPriceChart, bidPriceSeries, start, win);
+    }
+
+    /** Push realtime: bảng lịch sử; không cập nhật biểu đồ khi đang live. */
     private void appendBid(BidDTO bid) {
         bidHistoryTable.getItems().add(0, bid);
-        appendChartPoint(bid);
         applyLatestBid(bid);
     }
 

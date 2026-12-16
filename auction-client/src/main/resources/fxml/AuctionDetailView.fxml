@@ -134,7 +134,10 @@
             <VBox spacing="20.0" fillWidth="true">
                <children>
 
-                  <VBox spacing="10.0"
+                  <VBox fx:id="bidPriceChartBox"
+                        managed="false"
+                        visible="false"
+                        spacing="10.0"
                         styleClass="card-bg"
                         style="-fx-padding: 20;
                      -fx-background-radius: 15;
