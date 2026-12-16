@@ -6,6 +6,18 @@ import com.auctionuet.protocol.enums.TransactionType;
 /** Format cột số tiền / phiên trên bảng kiểm toán admin. */
 final class AdminTxDisplay {
 	private AdminTxDisplay() {}
+	static String typeText(TransactionType type) {
+		if (type == null) {
+			return "-";
+		}
+		return switch (type) {
+			case DEPOSIT -> "Nạp tiền";
+			case WITHDRAW -> "Rút tiền";
+			case HOLD -> "Đặt cọc";
+			case REFUND -> "Hoàn cọc";
+			case PAYMENT -> "Thanh toán";
+		};
+	}
 
 	static String amountText(TransactionDTO tx) {
 		if (tx == null) {

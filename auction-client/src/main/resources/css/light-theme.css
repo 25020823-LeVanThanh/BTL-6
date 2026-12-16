@@ -1856,3 +1856,37 @@
     -fx-background-color: rgba(153, 27, 27, 0.20);
     -fx-text-fill: #7F1D1D;
 }
+/* ===== BIỂU ĐỒ GIAO DỊCH - LIGHT MODE ===== */
+
+.admin-tx-chart-title {
+    -fx-text-fill: #85621E;
+}
+
+.admin-tx-pie .chart-pie-label {
+    -fx-fill: #334155;
+}
+
+.admin-tx-legend {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E4D4AE;
+}
+
+.admin-tx-legend-row {
+    -fx-border-color: transparent transparent #EAE3D4 transparent;
+}
+
+.admin-tx-legend .text-primary {
+    -fx-text-fill: #2D3B45;
+}
+
+.admin-tx-legend-header .label {
+    -fx-text-fill: #85621E;
+}
+
+.admin-tx-legend-total .label {
+    -fx-text-fill: #85621E;
+}
+
+.admin-tx-legend-total {
+    -fx-border-color: transparent;
+}
