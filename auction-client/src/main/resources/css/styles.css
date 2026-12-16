@@ -521,6 +521,39 @@
     -fx-border-radius: 8;
 }
 
+/* Thống kê loại giao dịch (pie + chú thích) trên kiểm toán tài chính */
+.admin-tx-stats-box {
+    -fx-padding: 12 8 4 8;
+    -fx-background-color: transparent;
+}
+
+.admin-tx-pie {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.admin-tx-pie .chart-content {
+    -fx-padding: 0;
+}
+
+.admin-tx-pie .chart-pie-label {
+    -fx-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.admin-tx-pie .chart-pie-label-line {
+    -fx-stroke: transparent;
+}
+
+.admin-tx-legend {
+    -fx-padding: 8 12;
+    -fx-background-color: rgba(20, 20, 20, 0.55);
+    -fx-background-radius: 10;
+    -fx-border-color: #5a4a1a;
+    -fx-border-radius: 10;
+}
+
 /* Nút khóa và mở khóa tài khoản */
 #usersTable .table-action-button {
     -fx-min-width: 82px;
