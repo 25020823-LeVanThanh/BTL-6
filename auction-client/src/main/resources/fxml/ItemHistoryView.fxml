@@ -71,50 +71,55 @@
                      </children>
                   </VBox>
 
-                  <VBox spacing="12.0" HBox.hgrow="ALWAYS">
+                  <VBox spacing="10.0"
+                        HBox.hgrow="ALWAYS"
+                        styleClass="item-history-info">
+
                      <children>
+
                         <Label fx:id="nameLabel"
-                               styleClass="text-accent"
-                               style="-fx-text-fill: #d6ae58;"
+                               styleClass="text-accent, item-history-name"
                                text="Vật phẩm: Đang tải..."
-                               wrapText="true">
-                           <font>
-                              <Font name="System Bold" size="22.0" />
-                           </font>
-                        </Label>
+                               wrapText="true" />
 
                         <Label fx:id="ownerLabel"
-                               styleClass="text-detail"
-                               text="Chủ sở hữu: --" />
+                               styleClass="text-detail, item-history-main"
+                               text="Chủ sở hữu: --"
+                               wrapText="true" />
 
                         <Label fx:id="typeLabel"
-                               styleClass="text-detail"
-                               text="Loại: --" />
+                               styleClass="text-detail, item-history-main"
+                               text="Loại: --"
+                               wrapText="true" />
 
                         <Label fx:id="specLabel"
-                               styleClass="text-detail"
+                               styleClass="text-detail, item-history-spec"
                                text="Thông số: --"
-                               lineSpacing="6.0"
+                               lineSpacing="5.0"
                                wrapText="true" />
 
                         <Label fx:id="quantityLabel"
-                               styleClass="text-detail"
-                               text="Tồn kho: --" />
+                               styleClass="text-accent, item-history-quantity"
+                               text="Tồn kho: --"
+                               wrapText="true" />
 
                         <Label fx:id="conditionLabel"
-                               styleClass="text-detail"
+                               styleClass="text-detail, item-history-main"
                                text="Tình trạng: --"
                                wrapText="true" />
 
                         <Label fx:id="descriptionLabel"
-                               styleClass="text-detail"
+                               styleClass="text-detail, item-history-description"
                                lineSpacing="5.0"
                                text="Mô tả: --"
                                wrapText="true">
+
                            <VBox.margin>
-                              <Insets top="10.0" />
+                              <Insets top="6.0" />
                            </VBox.margin>
+
                         </Label>
+
                      </children>
                   </VBox>
                </children>

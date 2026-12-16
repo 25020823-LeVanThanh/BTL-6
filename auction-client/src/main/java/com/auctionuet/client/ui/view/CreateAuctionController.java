@@ -81,6 +81,7 @@ public class CreateAuctionController {
     public void initialize() {
         setupItemComboBox();
         QuantitySpinners.setup(quantitySpinner, 1, QTY_TYPE_MAX, 1);
+        quantitySpinner.getStyleClass().setAll("spinner", "time-spinner");
         bindAuctionTypedCapture();
         renderEmptyItemPreview();
         loadMyItems();
@@ -222,7 +223,16 @@ public class CreateAuctionController {
     private void setupSpinner(Spinner<Integer> spinner, int min, int max, int initialValue) {
         spinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(min, max, initialValue, 1));
         spinner.setEditable(true);
-        spinner.setPrefWidth(82);
+
+        // Cố định chiều rộng
+        spinner.setMinWidth(80);
+        spinner.setPrefWidth(80);
+        spinner.setMaxWidth(80);
+
+        // Cố định chiều cao
+        spinner.setMinHeight(42);
+        spinner.setPrefHeight(42);
+        spinner.setMaxHeight(42);
     }
 
     /** Hiện thời lượng dự kiến hoặc lỗi nếu thiếu giờ / kết thúc không sau bắt đầu. */
