@@ -21,8 +21,6 @@ import com.auctionuet.protocol.enums.BidType;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -108,8 +106,6 @@ public class BiddingController {
     private Label voiceBidStatusLabel;
 
     @FXML
-    private LineChart<Number, Number> bidPriceChart;
-    @FXML
     private ListView<String> bidHistoryList;
 
     /** Id phiên đang mở trong phòng đặt giá. */
@@ -119,7 +115,6 @@ public class BiddingController {
     private final BidClient bidClient = new BidClient();
     private final AuctionClient auctionClient = new AuctionClient();
     private final WalletClient walletClient = new WalletClient();
-    private final XYChart.Series<Number, Number> bidPriceSeries = new XYChart.Series<>();
 
     /** Đồng hồ đếm ngược tới endDateTime. */
     private javafx.animation.Timeline countdownTimeline;
@@ -146,10 +141,9 @@ public class BiddingController {
     private final GeminiVoiceServiceClient voiceServiceClient = new GeminiVoiceServiceClient();
     private javafx.event.EventHandler<KeyEvent> keyHandler;
 
-    /** Chuẩn bị biểu đồ giá và ba ô tiền (bid tay, trần auto-bid, bước tăng). */
+    /** Chuẩn bị ba ô tiền (bid tay, trần auto-bid, bước tăng). */
     @FXML
     public void initialize() {
-        setupBidPriceChart();
         CurrencyInputHelper.setupCurrencyInput(bidAmountField);
         CurrencyInputHelper.setupCurrencyInput(maxBidField);
         CurrencyInputHelper.setupCurrencyInput(incrementField);
@@ -237,10 +231,8 @@ public class BiddingController {
     private void renderBidHistory(List<BidDTO> history) {
         List<BidDTO> ordered = BidHistoryOrder.chronological(history);
         bidHistoryList.getItems().clear();
-        bidPriceSeries.getData().clear();
         for (BidDTO entry : ordered) {
             bidHistoryList.getItems().add(0, formatBid(entry));
-            appendBidPricePoint(entry);
         }
         if (!ordered.isEmpty()) {
             updateCurrentLeader(ordered.get(ordered.size() - 1).getBidder());
@@ -268,7 +260,6 @@ public class BiddingController {
                 CurrencyFormatter.setMoneyText(priceLabel, bid.getAmount());
                 updateCurrentLeader(bid.getBidder(), true);
                 bidHistoryList.getItems().add(0, "Vừa xong - " + formatBid(bid));
-                appendBidPricePoint(bid);
                 if (isCurrentUser(bid.getBidder())) {
                     currentUserDeposited = true;
                     renderAuctionDeposit();
@@ -417,17 +408,6 @@ public class BiddingController {
                 }));
         countdownTimeline.setCycleCount(javafx.animation.Animation.INDEFINITE);
         countdownTimeline.play();
-    }
-
-    /** Biểu đồ giá: Y 0..200 triệu bước 2,5 triệu, X 0..50 lượt. */
-    private void setupBidPriceChart() {
-        BidPriceCharts.setup(bidPriceChart, bidPriceSeries);
-    }
-
-    /** Thêm một điểm (thứ tự bid, số tiền) vào biểu đồ. */
-    private void appendBidPricePoint(BidDTO bid) {
-        int bidIndex = bidPriceSeries.getData().size() + 1;
-        bidPriceSeries.getData().add(new XYChart.Data<>(bidIndex, bid.getAmount()));
     }
 
     /** Cập nhật người dẫn đầu mà không reset đồng hồ 3 giây. */
