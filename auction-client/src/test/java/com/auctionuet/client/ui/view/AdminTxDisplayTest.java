@@ -16,8 +16,8 @@ class AdminTxDisplayTest {
 			"REFUND, '', true",
 			"WITHDRAW, '', false",
 			"HOLD, '', false",
-			"PAYMENT, 'tiền do bán vật phẩm \"A\"', true",
-			"PAYMENT, 'tiền do mua vật phẩm \"A\"', false"
+			"PAYMENT, 'Tiền do bán vật phẩm \"A\"', true",
+			"PAYMENT, 'Tiền do mua vật phẩm \"A\"', false"
 	})
 	void isCredit_byTypeAndPaymentRole(TransactionType type, String description, boolean credit) {
 		TransactionDTO tx = tx(type, 1000, "a1", "Title", description);
