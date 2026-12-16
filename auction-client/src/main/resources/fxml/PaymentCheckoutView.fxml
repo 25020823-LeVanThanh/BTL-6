@@ -18,7 +18,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
                         <Label fx:id="checkoutTitleLabel" styleClass="text-heading" text="💳 Nạp tiền">
-                            <font><Font name="System Bold" size="24.0" /></font>
+                            <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
                         </Label>
                     </children>
                 </HBox>

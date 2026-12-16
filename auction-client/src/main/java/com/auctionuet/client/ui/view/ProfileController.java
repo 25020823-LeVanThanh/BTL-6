@@ -74,7 +74,7 @@ public class ProfileController {
         boolean admin = ClientSession.getInstance().isAdmin();
 
         if (currentUser != null) {
-            usernameLabel.setText(UserDisplayNames.of(currentUser));
+            usernameLabel.setText(profileDisplayName(currentUser));
             editUsernameField.setText(currentUser.getUsername());
             loadUserAvatar(UserDisplayNames.fullName(currentUser));
 
@@ -391,7 +391,7 @@ public class ProfileController {
             return;
         }
 
-        usernameLabel.setText(UserDisplayNames.of(user));
+        usernameLabel.setText(profileDisplayName(user));
         roleLabel.setText(user.getRole() != null
                 ? user.getRole().name()
                 : "GUEST");
@@ -578,7 +578,7 @@ public class ProfileController {
         adminInfoBox.setVisible(true);
         adminInfoBox.setManaged(true);
 
-        adminUsernameLabel.setText(UserDisplayNames.of(user));
+        adminUsernameLabel.setText(profileUsername(user));
 
         String email = user.getEmail();
 
@@ -587,5 +587,23 @@ public class ProfileController {
                         ? email
                         : "Chưa cập nhật"
         );
+    }
+    private String profileUsername(UserDTO user) {
+        if (user == null) {
+            return "Chưa đăng nhập";
+        }
+        String username = user.getUsername();
+        if (username != null && !username.isBlank()) {
+            return username.trim();
+        }
+        return UserDisplayNames.fullName(user);
+    }
+
+    private String profileDisplayName(UserDTO user) {
+        String username = profileUsername(user);
+        if (user != null && user.getRole() == UserRole.BIDDER && user.getId() != null && !user.getId().isBlank()) {
+            return username + "\n(" + user.getId() + ")";
+        }
+        return username;
     }
 }

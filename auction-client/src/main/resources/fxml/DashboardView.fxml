@@ -30,7 +30,7 @@
                     </image>
                 </ImageView>
                 <Label text="AuctionUET" styleClass="sidebar-title-text">
-                    <font><Font name="System Bold" size="24.0" /></font>
+                    <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
                 </Label>
             </HBox>
             

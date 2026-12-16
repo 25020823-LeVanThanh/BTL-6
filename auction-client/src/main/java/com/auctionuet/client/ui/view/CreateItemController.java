@@ -79,6 +79,7 @@ public class CreateItemController {
     /** Điền loại sản phẩm, tình trạng, đổi form phụ theo loại và xem trước ảnh khi URL đổi. */
     @FXML
     public void initialize() {
+        UiLayout.wrap(statusLabel);
         for (ItemType type : ItemType.values()) {
             typeComboBox.getItems().add(type.name());
         }

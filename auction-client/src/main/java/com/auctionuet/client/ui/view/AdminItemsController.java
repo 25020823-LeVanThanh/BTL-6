@@ -37,7 +37,7 @@ public class AdminItemsController {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final int CARD_COLUMNS = 3;
     private static final double CARD_GAP = 18.0;
-    private static final double CARD_HORIZONTAL_PADDING = 12.0;
+    private static final double MIN_CARD_WIDTH = 280.0;
 
     @FXML private StackPane approvalSwitch;
     @FXML private Region approvalThumb;
@@ -163,7 +163,7 @@ public class AdminItemsController {
         Label badge = new Label(formatStatus(item.getApprovalStatus()));
         applyStatusStyle(badge, item.getApprovalStatus());
 
-        HBox actions = new HBox(8);
+        FlowPane actions = new FlowPane(8, 8);
         actions.getStyleClass().add("approval-card-actions");
         Button detailButton = createActionButton("Chi tiết");
         detailButton.setOnAction(event -> openDetail(item));
@@ -177,18 +177,21 @@ public class AdminItemsController {
             actions.getChildren().addAll(approveButton, rejectButton);
         }
 
+        UiLayout.wrap(title, price, seller, type, created);
+        badge.setWrapText(true);
         card.getChildren().addAll(title, price, badge, seller, type, created, actions);
         return card;
     }
 
-    /** Chia viewport thành đúng 3 cột, trừ khoảng cách giữa các thẻ. */
+    /** Tự chọn số cột theo chiều rộng viewport. */
     private void syncCardWidths(Bounds viewportBounds) {
         if (viewportBounds == null || viewportBounds.getWidth() <= 0) {
             return;
         }
-        double availableWidth = viewportBounds.getWidth() - CARD_HORIZONTAL_PADDING;
-        double cardWidth = Math.floor(
-                (availableWidth - (CARD_GAP * (CARD_COLUMNS - 1)) - 2) / CARD_COLUMNS);
+        double availableWidth = Math.max(1, viewportBounds.getWidth()
+                - itemGrid.getInsets().getLeft() - itemGrid.getInsets().getRight());
+        int columns = UiLayout.columns(availableWidth, CARD_GAP, MIN_CARD_WIDTH, CARD_COLUMNS);
+        double cardWidth = UiLayout.cardWidth(availableWidth, CARD_GAP, columns);
         itemGrid.setMinWidth(viewportBounds.getWidth());
         itemGrid.setPrefWidth(viewportBounds.getWidth());
         itemGrid.setPrefWrapLength(viewportBounds.getWidth());

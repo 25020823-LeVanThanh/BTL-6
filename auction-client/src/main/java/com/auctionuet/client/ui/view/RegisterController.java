@@ -34,6 +34,7 @@ public class RegisterController {
     /** JavaFX gọi sau khi nạp FXML: đổ sẵn hai vai trò được phép tự đăng ký. */
     @FXML
     public void initialize() {
+        UiLayout.wrap(errorLabel);
         roleComboBox.getItems().addAll("Bidder", "Seller");
     }
 
