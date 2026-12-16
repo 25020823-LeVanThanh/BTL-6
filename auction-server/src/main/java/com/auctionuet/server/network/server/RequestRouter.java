@@ -34,6 +34,7 @@ import com.auctionuet.protocol.dto.request.wallet.AmountRequestDTO;
 import com.auctionuet.protocol.dto.response.transaction.TransactionDTO;
 import com.auctionuet.protocol.dto.response.wallet.WalletResponseDTO;
 import com.auctionuet.protocol.enums.TransactionType;
+import com.auctionuet.protocol.util.TransactionDescriptions;
 import com.auctionuet.server.model.Wallet;
 
 import com.auctionuet.protocol.dto.request.auction.CreateAuctionRequestDTO;
@@ -461,31 +462,79 @@ public final class RequestRouter {
         GetGlobalTransactionsRequestDTO filter = request.getData() == null
                 ? new GetGlobalTransactionsRequestDTO()
                 : request.getDataAs(GetGlobalTransactionsRequestDTO.class);
-        List<Map<String, Object>> rows = new ArrayList<>();
+        List<TransactionDTO> rows = new ArrayList<>();
         for (BidTransaction transaction : transactions.listAll()) {
-            if (filter.getUserId() != null && !filter.getUserId().equals(transaction.getUserId())) {
+            if (!matchesGlobalTxFilter(filter, transaction)) {
                 continue;
             }
-            if (filter.getType() != null
-                    && (transaction.getType() == null || !filter.getType().name().equals(transaction.getType()))) {
-                continue;
-            }
-            String username = userService.getUserById(transaction.getUserId())
-                    .map(this::usernameOf)
-                    .orElse(null);
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("id", transaction.getId());
-            row.put("userId", transaction.getUserId());
-            row.put("auctionId", transaction.getAuctionId());
-            row.put("amount", transaction.getAmount());
-            row.put("type", transaction.getType());
-            row.put("timestamp", transaction.getTimestamp());
-            row.put("createdAt", transaction.getTimestamp());
-            row.put("usernameSnapshot", username);
-            row.put("description", transaction.getType());
-            rows.add(row);
+            rows.add(toTransactionDto(transaction));
         }
         return Response.ok(rows);
+    }
+
+    private boolean matchesGlobalTxFilter(GetGlobalTransactionsRequestDTO filter, BidTransaction tx) {
+        if (filter.getUserId() != null && !filter.getUserId().equals(tx.getUserId())) {
+            return false;
+        }
+        return filter.getType() == null
+                || (tx.getType() != null && filter.getType().name().equals(tx.getType()));
+    }
+
+    private TransactionDTO toTransactionDto(BidTransaction tx) {
+        Auction auction = findAuction(tx.getAuctionId());
+        String productName = productNameOf(auction);
+        String username = userService.getUserById(tx.getUserId()).map(this::usernameOf).orElse(null);
+        TransactionDTO dto = new TransactionDTO(
+                tx.getId(),
+                tx.getUserId(),
+                tx.getAuctionId(),
+                tx.getAmount(),
+                parseTxType(tx.getType()),
+                tx.getTimestamp(),
+                tx.getTimestamp(),
+                username,
+                TransactionDescriptions.describe(
+                        tx.getType(),
+                        tx.getAuctionId(),
+                        productName,
+                        isAuctionSeller(tx.getUserId(), auction)));
+        dto.setAuctionTitle(TransactionDescriptions.auctionTitle(
+                auction != null ? auction.getTitle() : null, productName));
+        return dto;
+    }
+
+    private boolean isAuctionSeller(String userId, Auction auction) {
+        return auction != null && userId != null && userId.equals(auction.getSellerId());
+    }
+
+    private TransactionType parseTxType(String type) {
+        if (type == null) {
+            return null;
+        }
+        try {
+            return TransactionType.valueOf(type.toUpperCase());
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    private Auction findAuction(String auctionId) {
+        if (auctionId == null || auctionId.isBlank()) {
+            return null;
+        }
+        return auctions.findById(auctionId)
+                .or(() -> auctionRepository.findById(auctionId))
+                .orElse(null);
+    }
+
+    private String productNameOf(Auction auction) {
+        if (auction == null || auction.getProductId() == null) {
+            return null;
+        }
+        return products.findById(auction.getProductId())
+                .map(Product::getItem)
+                .map(item -> item != null ? item.getName() : null)
+                .orElse(null);
     }
 
     private Response subscribeMonitor(Request request, ClientHandler client) {
@@ -960,24 +1009,9 @@ public final class RequestRouter {
         String username = usernameOf(user);
         List<TransactionDTO> result = new ArrayList<>();
         for (BidTransaction tx : transactions.findByUser(user.getId())) {
-            TransactionType txType = null;
-            if (tx.getType() != null) {
-                try {
-                    txType = TransactionType.valueOf(tx.getType().toUpperCase());
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
-            String desc = buildTransactionDescription(tx);
-            result.add(new TransactionDTO(
-                    tx.getId(),
-                    tx.getUserId(),
-                    tx.getAuctionId(),
-                    tx.getAmount(),
-                    txType,
-                    tx.getTimestamp(),
-                    tx.getTimestamp(),
-                    username,
-                    desc));
+            TransactionDTO dto = toTransactionDto(tx);
+            dto.setUsernameSnapshot(username);
+            result.add(dto);
         }
         return Response.ok(result);
     }
@@ -998,20 +1032,5 @@ public final class RequestRouter {
         Wallet w = user.getWallet();
         String walletId = (w != null && w.getWalletId() != null) ? w.getWalletId() : ("W_" + user.getId());
         return new WalletResponseDTO(walletId, user.getId(), available, frozen, "VND", null);
-    }
-
-    private String buildTransactionDescription(BidTransaction tx) {
-        if (tx.getType() == null) {
-            return "";
-        }
-        return switch (tx.getType().toUpperCase()) {
-            case "DEPOSIT" -> "Nạp tiền vào ví";
-            case "WITHDRAW" -> "Rút tiền từ ví";
-            case "HOLD" -> tx.getAuctionId() != null ? "Đặt cọc phiên " + tx.getAuctionId() : "Giữ tiền cọc";
-            case "REFUND" -> tx.getAuctionId() != null ? "Hoàn cọc phiên " + tx.getAuctionId() : "Hoàn tiền cọc";
-            case "PAYMENT" ->
-                    tx.getAuctionId() != null ? "Thanh toán phiên " + tx.getAuctionId() : "Thanh toán đấu giá";
-            default -> tx.getType();
-        };
     }
 }

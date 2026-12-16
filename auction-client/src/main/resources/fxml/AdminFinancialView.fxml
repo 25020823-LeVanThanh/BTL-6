@@ -7,6 +7,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -54,10 +55,10 @@
                                   promptText="Loại giao dịch"
                                   styleClass="admin-filter-input" />
 
-                        <ComboBox fx:id="userFilter"
-                                  prefWidth="200.0"
-                                  promptText="Người dùng"
-                                  styleClass="admin-filter-input" />
+                        <TextField fx:id="userSearchField"
+                                   prefWidth="220.0"
+                                   promptText="Nhập tên người dùng"
+                                   styleClass="admin-filter-input" />
 
                         <Button mnemonicParsing="false"
                                 onAction="#handleFilter"
@@ -95,12 +96,12 @@
 
                             <TableColumn fx:id="auctionColumn"
                                          minWidth="100.0"
-                                         prefWidth="140.0"
+                                         prefWidth="150.0"
                                          text="Phiên đấu giá" />
 
                             <TableColumn fx:id="descriptionColumn"
-                                         minWidth="90.0"
-                                         prefWidth="125.0"
+                                         minWidth="160.0"
+                                         prefWidth="240.0"
                                          text="Mô tả" />
                         </columns>
                     </TableView>

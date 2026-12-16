@@ -40,7 +40,7 @@
                                 <Label fx:id="statAuctionCount" styleClass="text-primary" text="...">
                                     <font><Font name="System Bold" size="26.0" /></font>
                                 </Label>
-                                <Label styleClass="text-secondary" text="Sản phẩm đang đấu" />
+                                <Label styleClass="text-secondary" text="Tổng phiên" />
                             </children>
                         </VBox>
                         <VBox alignment="CENTER" prefWidth="250.0" styleClass="card-bg" style="-fx-background-radius: 12; -fx-padding: 25;">
