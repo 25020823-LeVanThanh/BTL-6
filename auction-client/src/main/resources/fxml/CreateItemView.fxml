@@ -41,7 +41,15 @@
 
                 <VBox spacing="5.0">
                     <Label styleClass="text-secondary" text="Số lượng (*)" />
-                    <Spinner fx:id="quantitySpinner" editable="true" prefWidth="140.0" />
+                    <Spinner fx:id="quantitySpinner"
+                             editable="true"
+                             minWidth="140.0"
+                             prefWidth="140.0"
+                             maxWidth="140.0"
+                             minHeight="42.0"
+                             prefHeight="42.0"
+                             maxHeight="42.0"
+                             styleClass="time-spinner" />
                 </VBox>
 
                 <VBox spacing="5.0">
@@ -107,16 +115,7 @@
                                 minHeight="42.0"
                                 prefHeight="42.0"
                                 maxHeight="42.0"
-                                styleClass="payment-filter-chip"
-                                style="-fx-background-color: #161616;
-                       -fx-text-fill: #d6ae58;
-                       -fx-border-color: #5a4a1a;
-                       -fx-border-width: 1;
-                       -fx-border-radius: 8;
-                       -fx-background-radius: 8;
-                       -fx-font-size: 14px;
-                       -fx-font-weight: bold;
-                       -fx-padding: 0 12;"
+                                styleClass="create-item-cancel-button"
                                 text="Hủy" />
 
                         <Button fx:id="submitBtn"

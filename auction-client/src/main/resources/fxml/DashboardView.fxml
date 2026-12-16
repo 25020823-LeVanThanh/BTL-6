@@ -59,7 +59,13 @@
             <VBox spacing="10.0">
                 <children>
                     <Button fx:id="btnProfile" maxWidth="Infinity" mnemonicParsing="false" styleClass="sidebar-item" text="👤   Hồ sơ cá nhân" alignment="BASELINE_LEFT" />
-                    <Button fx:id="btnLogout" maxWidth="Infinity" mnemonicParsing="false" styleClass="sidebar-item" text="🚪   Đăng xuất" alignment="BASELINE_LEFT" />
+                    <Button fx:id="btnLogout"
+                            id="btnLogout"
+                            maxWidth="Infinity"
+                            mnemonicParsing="false"
+                            styleClass="sidebar-item"
+                            text="🚪   Đăng xuất"
+                            alignment="BASELINE_LEFT" />
                 </children>
             </VBox>
         </children>

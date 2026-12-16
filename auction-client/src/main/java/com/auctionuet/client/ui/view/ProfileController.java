@@ -81,13 +81,21 @@ public class ProfileController {
             String role = currentUser.getRole() != null ? currentUser.getRole().name() : "GUEST";
             roleLabel.setText(role);
 
+            roleLabel.setStyle("");
+
+            roleLabel.getStyleClass().removeAll(
+                    "admin-role-badge",
+                    "bidder-role-badge"
+            );
+
             if ("ADMIN".equals(role)) {
-                roleLabel.setStyle("");
                 roleLabel.getStyleClass().add("admin-role-badge");
+
             } else if ("SELLER".equals(role)) {
                 roleLabel.setStyle("-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-background-radius: 10; -fx-padding: 6 18;");
-            } else {
-                roleLabel.setStyle("-fx-background-color: #1a1810; -fx-text-fill: #ffd700; -fx-background-radius: 10; -fx-padding: 6 18; -fx-border-color: #ffd700;");
+
+            } else if ("BIDDER".equals(role)) {
+                roleLabel.getStyleClass().add("bidder-role-badge");
             }
             statSecondTitleLabel.setText(getSecondStatTitle(currentUser));
 

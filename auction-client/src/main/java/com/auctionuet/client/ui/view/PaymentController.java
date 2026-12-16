@@ -1,6 +1,7 @@
 package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.ui.util.InAppConfirm;
+import com.auctionuet.client.ui.util.UiMessages;
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
@@ -136,10 +137,21 @@ public class PaymentController {
 
     /** Tải chờ trả, đã trả 30 ngày và quá hạn 30 ngày rồi sắp xếp từng nhóm. */
     private void loadPaymentData() {
+        loadPaymentData(null);
+    }
+
+    /** Giữ thông báo thành công sau khi tải lại danh sách. */
+    private void loadPaymentData(String successMessage) {
         String token = ClientSession.getInstance().getToken();
         if (token == null) {
-            statusLabel.setText("Bạn chưa đăng nhập.");
+            UiMessages.error(statusLabel, "Bạn chưa đăng nhập.");
             return;
+        }
+
+        if (successMessage == null) {
+            UiMessages.info(statusLabel, "Đang tải danh sách thanh toán...");
+        } else {
+            UiMessages.success(statusLabel, successMessage);
         }
 
         new Thread(() -> {
@@ -153,9 +165,14 @@ public class PaymentController {
                     paidPayments = sortedPaidPayments(paid);
                     expiredPayments = sortedExpiredPayments(expired);
                     renderPayments();
+                    if (successMessage != null) {
+                        UiMessages.success(statusLabel, successMessage);
+                    }
                 });
             } catch (Exception e) {
-                Platform.runLater(() -> statusLabel.setText("Lỗi tải danh sách thanh toán: " + e.getMessage()));
+                Platform.runLater(() -> UiMessages.error(statusLabel,
+                        (successMessage == null ? "Lỗi tải danh sách thanh toán: "
+                                : "Đã thanh toán, nhưng lỗi tải lại danh sách: ") + e.getMessage()));
             }
         }).start();
     }
@@ -250,12 +267,12 @@ public class PaymentController {
         List<AuctionDTO> auctions = visiblePayments();
         paymentGrid.getChildren().clear();
         if (auctions == null || auctions.isEmpty()) {
-            statusLabel.setText(emptyMessage());
+            UiMessages.normal(statusLabel, emptyMessage());
             syncGridWidth(paymentScrollPane.getViewportBounds());
             return;
         }
 
-        statusLabel.setText(statusMessage(auctions.size()));
+        UiMessages.normal(statusLabel, statusMessage(auctions.size()));
         for (AuctionDTO auction : auctions) {
             paymentGrid.getChildren().add(createPaymentCard(auction));
         }
@@ -327,16 +344,16 @@ public class PaymentController {
 
         Label total = new Label(paid || expired
                 ? "Giá thắng: " + CurrencyFormatter.format(auction.getCurrentPrice())
-                        + " | Cọc: " + CurrencyFormatter.format(deposit)
+                + " | Cọc: " + CurrencyFormatter.format(deposit)
                 : "Đã gồm cọc: " + CurrencyFormatter.format(deposit)
-                        + " | Trả thêm: " + CurrencyFormatter.format(remaining));
+                + " | Trả thêm: " + CurrencyFormatter.format(remaining));
         total.getStyleClass().add("text-secondary");
         total.setWrapText(true);
         CurrencyFormatter.installTooltip(total, paid || expired
                 ? "Giá thắng: " + CurrencyFormatter.formatFull(auction.getCurrentPrice())
-                        + "\nCọc: " + CurrencyFormatter.formatFull(deposit)
+                + "\nCọc: " + CurrencyFormatter.formatFull(deposit)
                 : "Đã gồm cọc: " + CurrencyFormatter.formatFull(deposit)
-                        + "\nTrả thêm: " + CurrencyFormatter.formatFull(remaining));
+                + "\nTrả thêm: " + CurrencyFormatter.formatFull(remaining));
 
         Label state = new Label(expired ? "Đã quá hạn thanh toán" : (paid ? "Đã thanh toán" : "Chưa thanh toán"));
         state.getStyleClass().add(expired ? "status-badge-canceled" : (paid ? "status-badge-finished" : "status-badge-open"));
@@ -389,7 +406,7 @@ public class PaymentController {
     private void payAuctionFromWallet(Button source, AuctionDTO auction) {
         String token = ClientSession.getInstance().getToken();
         if (token == null) {
-            statusLabel.setText("Bạn chưa đăng nhập.");
+            UiMessages.error(statusLabel, "Bạn chưa đăng nhập.");
             return;
         }
 
@@ -399,17 +416,16 @@ public class PaymentController {
 
     private void runWalletPayment(Button source, String token, AuctionDTO auction) {
         source.setDisable(true);
-        statusLabel.setText("Đang thanh toán bằng số dư ví...");
+        UiMessages.info(statusLabel, "Đang thanh toán bằng số dư ví...");
         new Thread(() -> {
             try {
                 auctionClient.payAuction(token, auction.getId());
                 Platform.runLater(() -> {
-                    statusLabel.setText("Thanh toán thành công. Phiên đã được chuyển sang Đã thanh toán.");
-                    loadPaymentData();
+                    loadPaymentData("Thanh toán thành công. Phiên đã được chuyển sang Đã thanh toán.");
                 });
             } catch (Exception e) {
                 Platform.runLater(() -> {
-                    statusLabel.setText("Lỗi thanh toán: " + e.getMessage());
+                    UiMessages.error(statusLabel, "Lỗi thanh toán: " + e.getMessage());
                     source.setDisable(false);
                 });
             }
@@ -432,7 +448,7 @@ public class PaymentController {
                 contentArea.getChildren().setAll(root);
             }
         } catch (Exception e) {
-            statusLabel.setText("Lỗi mở chi tiết phiên đấu giá: " + e.getMessage());
+            UiMessages.error(statusLabel, "Lỗi mở chi tiết phiên đấu giá: " + e.getMessage());
         }
     }
 

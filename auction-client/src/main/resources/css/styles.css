@@ -82,7 +82,8 @@
 
 /* --- 6. CÁC THÀNH PHẦN KHÁC --- */
 .error-label {
-    -fx-font-size: 12;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
 }
 .hyperlink {
     -fx-font-size: 12;
@@ -852,4 +853,130 @@
     -fx-text-fill: #ff0000;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
+}
+/* Thông báo lỗi, thành công và xử lý */
+.label.ui-message-error,
+.label.ui-message-success,
+.label.ui-message-info {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* Tối ưu không gian cho ngày/tháng/năm */
+.time-card .time-date-picker > .text-field {
+    -fx-padding: 0 6;
+}
+/* =====================================================
+   THÔNG TIN SẢN PHẨM - LỊCH SỬ VẬT PHẨM
+   ===================================================== */
+
+.item-history-info {
+    -fx-spacing: 10;
+    -fx-padding: 2 0 4 0;
+}
+
+/* Tên vật phẩm */
+.item-history-info .item-history-name {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+/* Chủ sở hữu, loại và tình trạng */
+.item-history-info .item-history-main {
+    -fx-font-size: 16px;
+    -fx-font-weight: 500;
+}
+
+/* Thông số kỹ thuật */
+.item-history-info .item-history-spec {
+    -fx-font-size: 15px;
+    -fx-font-weight: normal;
+}
+
+/* Số lượng tồn kho */
+.item-history-info .item-history-quantity {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+/* Mô tả sản phẩm */
+.item-history-info .item-history-description {
+    -fx-font-size: 15px;
+    -fx-font-weight: normal;
+}
+/* =====================================================
+   TAB LỊCH SỬ VẬT PHẨM - LIGHT MODE
+   ===================================================== */
+
+/* Thiết lập đường viền chung */
+.button.history-tab {
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+
+    -fx-border-color: #D6AE58;
+}
+
+/* Tab đang được chọn */
+.button.history-tab.history-tab-active {
+    -fx-background-color: #D6AE58;
+    -fx-text-fill: #2B2112;
+    -fx-border-color: #D6AE58;
+}
+
+/* Tab chưa được chọn */
+.button.history-tab.history-tab-inactive {
+    -fx-background-color: #F8F0DB;
+    -fx-text-fill: #85621E;
+    -fx-border-color: #D6AE58;
+}
+
+/* Hover tab đang được chọn */
+.button.history-tab.history-tab-active:hover {
+    -fx-background-color: #E4C06A;
+    -fx-text-fill: #2B2112;
+}
+
+/* Hover tab chưa được chọn */
+.button.history-tab.history-tab-inactive:hover {
+    -fx-background-color: #EEDDB5;
+    -fx-text-fill: #705215;
+}
+
+/* Hiệu ứng nhấn */
+.button.history-tab:pressed {
+    -fx-opacity: 0.9;
+}
+/* ===== NHÃN VAI TRÒ BIDDER ===== */
+.bidder-role-badge {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+    -fx-padding: 6 18;
+
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+/* ===== NÚT HỦY TẠO VẬT PHẨM ===== */
+.button.create-item-cancel-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12;
+
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
 }
