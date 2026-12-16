@@ -65,6 +65,12 @@ public class ItemHistoryController {
     public void initialize() {
         setupStockTable();
         setupSoldTable();
+        UiLayout.tableTooltips(stockTimeCol, stockQtyCol, stockTypeCol);
+        UiLayout.tableTooltips(soldTitleCol, soldPriceCol, soldQtyCol, soldTimeCol);
+        stockTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        soldTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        stockTable.getColumns().forEach(column -> column.setReorderable(false));
+        soldTable.getColumns().forEach(column -> column.setReorderable(false));
         setupToolbar();
         selectTab(true);
     }

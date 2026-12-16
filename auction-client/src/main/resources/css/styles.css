@@ -3,6 +3,17 @@
    Màu sắc được quản lý bởi dark-theme.css và light-theme.css
    ======================================= */
 
+/* ===== FONT CHỮ TOÀN BỘ ỨNG DỤNG ===== */
+
+.root {
+    -fx-font-family: "Be Vietnam Pro";
+}
+
+/* Giữ font hệ thống cho các biểu tượng Unicode */
+.icon-font {
+    -fx-font-family: "System";
+}
+
 /* --- 1. HERO SECTION --- */
 .hero-section {
     /* Đảm bảo ảnh anhnen.jpg nằm trong resources/images/ */
@@ -42,7 +53,7 @@
 
 /* --- 3. Ô NHẬP LIỆU --- */
 .text-field, .password-field, .text-area, .text-area .content {
-    -fx-font-family: "DejaVu Sans";
+    -fx-font-family: "Be Vietnam Pro";
     -fx-border-radius: 8;
     -fx-background-radius: 8;
     -fx-padding: 10;
@@ -115,6 +126,16 @@
 .auction-card:hover {
     -fx-translate-y: -4;
 }
+
+/* Compact actions only inside auction/item cards. */
+.auction-card .button.card-action-button,
+.home-auction-card .button.card-action-button {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 12;
+    -fx-alignment: center;
+}
+
 
 /* --- 8. HUY HIỆU TRẠNG THÁI (BADGES) --- */
 .status-badge-running {
@@ -385,10 +406,12 @@
 }
 
 .table-view .column-header .label {
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
 .table-view .table-cell {
+    -fx-font-size: 13px;
     -fx-padding: 10 9;
 }
 
@@ -521,10 +544,17 @@
     -fx-border-radius: 8;
 }
 
-/* Thống kê loại giao dịch (pie + chú thích) trên kiểm toán tài chính */
+/* ===== BIỂU ĐỒ THỐNG KÊ GIAO DỊCH ===== */
+
 .admin-tx-stats-box {
     -fx-padding: 12 8 4 8;
     -fx-background-color: transparent;
+}
+
+.admin-tx-chart-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 0 0 8;
 }
 
 .admin-tx-pie {
@@ -537,8 +567,7 @@
 }
 
 .admin-tx-pie .chart-pie-label {
-    -fx-fill: white;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
@@ -547,11 +576,23 @@
 }
 
 .admin-tx-legend {
-    -fx-padding: 8 12;
-    -fx-background-color: rgba(20, 20, 20, 0.55);
-    -fx-background-radius: 10;
-    -fx-border-color: #5a4a1a;
-    -fx-border-radius: 10;
+    -fx-padding: 12 14;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+}
+
+.admin-tx-legend-row {
+    -fx-border-width: 0 0 1 0;
+}
+
+.admin-tx-legend-header .label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.admin-tx-legend-total .label {
+    -fx-font-weight: bold;
 }
 
 /* Nút khóa và mở khóa tài khoản */
@@ -1012,4 +1053,48 @@
 
     -fx-alignment: CENTER;
     -fx-cursor: hand;
+}
+/* ===== FONT NÚT BẤM TRONG THẺ ĐẤU GIÁ ===== */
+
+.auction-card .button {
+    -fx-font-size: 14px;
+    -fx-padding: 10 16;
+    -fx-font-weight: bold;
+}
+/* ===== FONT BIỂU ĐỒ ===== */
+
+.axis {
+    -fx-tick-label-font: 11px "Be Vietnam Pro";
+}
+
+.axis-label {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 12px;
+}
+
+.chart-legend-item {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 12px;
+}
+
+.admin-tx-legend .label {
+    -fx-font-size: 13px;
+}
+
+.admin-tx-legend-total .label {
+    -fx-font-weight: bold;
+}
+/* ===== FONT TOOLTIP ===== */
+
+.tooltip {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 12px;
+}
+/* ===== HIỂN THỊ MẬT KHẨU ===== */
+
+.password-field {
+    -fx-font-family: "System";
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-min-height: 42px;
 }

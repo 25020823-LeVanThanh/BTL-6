@@ -46,8 +46,8 @@ public final class TransactionDescriptions {
 
 	private static String paymentText(boolean userIsSeller, String item) {
 		return userIsSeller
-				? "tiền do bán vật phẩm " + item
-				: "tiền do mua vật phẩm " + item;
+				? "Tiền do bán vật phẩm " + item
+				: "Tiền do mua vật phẩm " + item;
 	}
 
 	private static String displayName(String productName, String auctionId) {
@@ -58,7 +58,7 @@ public final class TransactionDescriptions {
 	}
 
 	private static String quotedName(String productName) {
-		String name = notBlank(productName) ? productName.trim() : "không rõ";
+		String name = notBlank(productName) ? productName.trim() : "Không rõ";
 		return "\"" + name + "\"";
 	}
 

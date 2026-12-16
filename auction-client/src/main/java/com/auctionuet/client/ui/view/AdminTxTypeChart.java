@@ -64,10 +64,13 @@ final class AdminTxTypeChart {
 
 	private static HBox headerRow() {
 		HBox row = baseRow();
+		row.getStyleClass().add("admin-tx-legend-header");
 		row.getChildren().addAll(
 				muted("Màu", 36),
 				growMuted("Số lượng"),
-				muted("Loại", 110));
+				muted("Loại", 110)
+		);
+
 		return row;
 	}
 
@@ -86,18 +89,23 @@ final class AdminTxTypeChart {
 
 	private static HBox totalRow(int total) {
 		HBox row = baseRow();
+		row.getStyleClass().add("admin-tx-legend-total");
 		row.getChildren().addAll(
 				muted("", 36),
 				growPrimary(String.valueOf(total)),
-				primaryFixed("Tổng", 110));
+				primaryFixed("Tổng", 110)
+		);
+
 		return row;
 	}
 
 	private static HBox baseRow() {
 		HBox row = new HBox(12);
 		row.setAlignment(Pos.CENTER_LEFT);
-		row.setPadding(new Insets(8, 4, 8, 4));
-		row.setStyle("-fx-border-color: transparent transparent #3a3a3a transparent; -fx-border-width: 0 0 1 0;");
+		row.setPadding(new Insets(9, 4, 9, 4));
+
+		row.getStyleClass().add("admin-tx-legend-row");
+
 		return row;
 	}
 

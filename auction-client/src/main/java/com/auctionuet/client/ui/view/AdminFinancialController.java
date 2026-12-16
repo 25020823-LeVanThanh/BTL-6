@@ -59,6 +59,8 @@ public class AdminFinancialController {
         setupTableLayout();
         setupTypeFilter();
         setupColumns();
+        UiLayout.tableTooltips(timeColumn, userColumn, typeColumn, amountColumn, auctionColumn, descriptionColumn);
+        UiLayout.wrap(statusLabel);
         loadDashboard();
     }
 
@@ -86,7 +88,7 @@ public class AdminFinancialController {
     private void setupColumns() {
         timeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(formatTime(cell.getValue())));
         userColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getUsernameSnapshot()));
-        typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getType().name()));
+        typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(AdminTxDisplay.typeText(cell.getValue().getType())));
         amountColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(AdminTxDisplay.amountText(cell.getValue())));
         auctionColumn.setCellValueFactory(cell ->

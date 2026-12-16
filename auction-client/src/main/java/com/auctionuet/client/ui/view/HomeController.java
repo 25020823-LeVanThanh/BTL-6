@@ -14,6 +14,7 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDateTime;
@@ -33,7 +34,7 @@ public class HomeController {
     @FXML private Label statRunningCount;
     @FXML private Label statFinishedCount;
 
-    @FXML private HBox endingSoonBox;
+    @FXML private FlowPane endingSoonBox;
     @FXML private Label endingSoonPlaceholder;
     @FXML private Button btnExplore;
 
@@ -116,7 +117,7 @@ public class HomeController {
     private VBox createMiniCard(AuctionDTO auction) {
         VBox card = new VBox(10);
         card.setPrefWidth(220);
-        card.getStyleClass().add("card-bg");
+        card.getStyleClass().addAll("card-bg", "home-auction-card");
         card.setStyle(
             "-fx-background-radius: 12; " +
             "-fx-padding: 20; " +
@@ -143,6 +144,7 @@ public class HomeController {
         sellerLabel.setStyle("-fx-font-size: 13px;");
         sellerLabel.getStyleClass().add("text-secondary");
 
+        UiLayout.wrap(title, price, timeLabel, sellerLabel);
         card.getChildren().addAll(title, price, timeLabel, sellerLabel);
         if (ClientSession.getInstance().isBidder()) {
             card.getChildren().add(createBidderActions(auction));
@@ -172,13 +174,15 @@ public class HomeController {
         VBox actions = new VBox(6);
 
         Button registerButton = new Button("Đăng ký đấu giá");
-        registerButton.getStyleClass().add("button");
+        UiLayout.compactButton(registerButton);
         registerButton.setMaxWidth(Double.MAX_VALUE);
         registerButton.setDisable(auction.getStatus() != AuctionStatus.RUNNING);
         registerButton.setOnAction(e -> openBiddingView(registerButton, auction));
 
         Hyperlink detailLink = new Hyperlink("Xem chi tiết thông tin");
         detailLink.getStyleClass().add("auction-detail-link");
+        detailLink.setWrapText(true);
+        detailLink.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         detailLink.setOnAction(e -> openAuctionDetail(detailLink, auction));
 
         HBox detailLinkBox = new HBox(detailLink);

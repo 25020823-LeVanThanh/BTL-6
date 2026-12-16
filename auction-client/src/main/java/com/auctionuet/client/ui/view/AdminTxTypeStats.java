@@ -12,11 +12,31 @@ import java.util.Map;
 /** Đếm giao dịch theo loại để vẽ pie + chú thích. */
 final class AdminTxTypeStats {
 	private static final SliceDef[] DEFS = {
-			new SliceDef(TransactionType.DEPOSIT, "DEPOSIT", Color.web("#3B82F6")),
-			new SliceDef(TransactionType.WITHDRAW, "WITHDRAW", Color.web("#F97316")),
-			new SliceDef(TransactionType.HOLD, "HOLD", Color.web("#14B8A6")),
-			new SliceDef(TransactionType.REFUND, "REFUND", Color.web("#EAB308")),
-			new SliceDef(TransactionType.PAYMENT, "PAYMENT", Color.web("#EC4899"))
+			new SliceDef(
+					TransactionType.DEPOSIT,
+					AdminTxDisplay.typeText(TransactionType.DEPOSIT),
+					Color.web("#3B82F6")
+			),
+			new SliceDef(
+					TransactionType.WITHDRAW,
+					AdminTxDisplay.typeText(TransactionType.WITHDRAW),
+					Color.web("#F97316")
+			),
+			new SliceDef(
+					TransactionType.HOLD,
+					AdminTxDisplay.typeText(TransactionType.HOLD),
+					Color.web("#14B8A6")
+			),
+			new SliceDef(
+					TransactionType.REFUND,
+					AdminTxDisplay.typeText(TransactionType.REFUND),
+					Color.web("#EAB308")
+			),
+			new SliceDef(
+					TransactionType.PAYMENT,
+					AdminTxDisplay.typeText(TransactionType.PAYMENT),
+					Color.web("#EC4899")
+			)
 	};
 
 	private final List<Slice> slices;
