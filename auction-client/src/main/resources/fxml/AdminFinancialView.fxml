@@ -115,20 +115,37 @@
                                 text="Làm mới" />
                     </HBox>
 
-                    <HBox alignment="CENTER" spacing="28.0" styleClass="admin-tx-stats-box">
-                        <VBox alignment="CENTER" HBox.hgrow="ALWAYS">
-                            <PieChart fx:id="typePieChart"
-                                      prefHeight="260.0"
-                                      prefWidth="260.0"
-                                      styleClass="admin-tx-pie" />
-                        </VBox>
-                        <VBox fx:id="typeLegendBox"
-                              alignment="CENTER_LEFT"
-                              prefWidth="280.0"
-                              spacing="0.0"
-                              styleClass="admin-tx-legend"
-                              HBox.hgrow="ALWAYS" />
-                    </HBox>
+                    <VBox spacing="8.0" fillWidth="true">
+
+                        <Label text="Thống kê giao dịch theo loại"
+                               styleClass="admin-tx-chart-title" />
+
+                        <Label text="Phân bố số lượng giao dịch theo bộ lọc hiện tại"
+                               styleClass="text-secondary"
+                               wrapText="true"
+                               style="-fx-padding: 0 0 0 8;" />
+
+                        <HBox alignment="CENTER"
+                              spacing="28.0"
+                              styleClass="admin-tx-stats-box">
+
+                            <VBox alignment="CENTER" HBox.hgrow="ALWAYS">
+                                <PieChart fx:id="typePieChart"
+                                          prefHeight="260.0"
+                                          prefWidth="260.0"
+                                          styleClass="admin-tx-pie" />
+                            </VBox>
+
+                            <VBox fx:id="typeLegendBox"
+                                  alignment="CENTER_LEFT"
+                                  prefWidth="280.0"
+                                  spacing="0.0"
+                                  styleClass="admin-tx-legend"
+                                  HBox.hgrow="ALWAYS" />
+
+                        </HBox>
+
+                    </VBox>
                 </VBox>
             </children>
         </VBox>
