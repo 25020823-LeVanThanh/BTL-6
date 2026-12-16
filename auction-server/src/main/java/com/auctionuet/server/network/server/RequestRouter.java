@@ -640,6 +640,7 @@ public final class RequestRouter {
         out.setStartTime(auction.getStartTime());
         out.setEndTime(auction.getEndTime());
         out.setCurrentPrice(auction.getCurrentPrice());
+        out.setStartingPrice(auction.getStartingPrice());
         out.setDepositAmount(auction.getDepositAmount());
         out.setQuantity(auction.getQuantity());
         out.setAntiSnipingWindowSeconds(auction.getAntiSnipingWindowSeconds());
@@ -697,6 +698,7 @@ public final class RequestRouter {
         out.setStartTime(auction.getStartTime());
         out.setEndTime(auction.getEndTime());
         out.setCurrentPrice(auction.getCurrentPrice());
+        out.setStartingPrice(auction.getStartingPrice());
         out.setDepositAmount(auction.getDepositAmount());
         out.setQuantity(auction.getQuantity());
         out.setPaymentDeadlineAt(auction.getPaymentDeadlineAt());
