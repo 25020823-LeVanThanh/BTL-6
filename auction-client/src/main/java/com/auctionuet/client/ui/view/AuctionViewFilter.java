@@ -40,11 +40,14 @@ final class AuctionViewFilter {
         return new ArrayList<>(byItemId.values());
     }
 
-    /** Phiên còn chiếm vật phẩm: chưa được tạo phiên mới đè lên. */
+    /** Phiên còn chiếm vật phẩm (OPEN/RUNNING). WAITING_PAYMENT không chặn nếu còn tồn kho. */
     static boolean isBlockingStatus(AuctionStatus status) {
-        return status == AuctionStatus.OPEN
-                || status == AuctionStatus.RUNNING
-                || status == AuctionStatus.WAITING_PAYMENT;
+        return status == AuctionStatus.OPEN || status == AuctionStatus.RUNNING;
+    }
+
+    /** Phiên còn “nổi” trên danh sách: live hoặc chờ thanh toán. */
+    static boolean isActiveStatus(AuctionStatus status) {
+        return isBlockingStatus(status) || status == AuctionStatus.WAITING_PAYMENT;
     }
 
     static AuctionDTO representativeAuction(List<AuctionDTO> auctions) {
@@ -65,13 +68,13 @@ final class AuctionViewFilter {
 
     /**
      * So hai phiên của cùng vật phẩm.
-     * Phiên đang hoạt động thắng phiên đã xong.
-     * Cùng đang hoạt động thì WAITING_PAYMENT > RUNNING > OPEN.
+     * Phiên đang nổi (live / chờ TT) thắng phiên đã xong.
+     * Cùng nổi thì WAITING_PAYMENT > RUNNING > OPEN.
      * Hòa nhau thì phiên có thời điểm mới hơn thắng.
      */
     private static boolean isBetterRepresentative(AuctionDTO candidate, AuctionDTO current) {
-        boolean candidateActive = isBlockingStatus(candidate.getStatus());
-        boolean currentActive = isBlockingStatus(current.getStatus());
+        boolean candidateActive = isActiveStatus(candidate.getStatus());
+        boolean currentActive = isActiveStatus(current.getStatus());
         if (candidateActive != currentActive) {
             return candidateActive;
         }

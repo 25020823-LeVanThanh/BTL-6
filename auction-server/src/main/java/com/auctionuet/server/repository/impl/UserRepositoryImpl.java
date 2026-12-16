@@ -1,8 +1,10 @@
 package com.auctionuet.server.repository.impl;
 
+import com.auctionuet.server.model.Role;
 import com.auctionuet.server.model.User;
 import com.auctionuet.server.repository.UserRepository;
 import com.auctionuet.server.repository.jpa.UserJpaRepository;
+import com.auctionuet.server.util.AccountKeys;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +38,34 @@ public class UserRepositoryImpl implements UserRepository {
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<User> findByUsername(String username) {
-		return jpa.findByAccount_UsernameIgnoreCase(username).map(this::touchAssociations);
+		if (username == null || username.isBlank()) {
+			return Optional.empty();
+		}
+		Optional<User> exact = jpa.findByAccount_UsernameIgnoreCase(username).map(this::touchAssociations);
+		if (exact.isPresent()) {
+			return exact;
+		}
+		for (Role role : Role.values()) {
+			Optional<User> byRole = findByUsernameAndRole(username, role);
+			if (byRole.isPresent()) {
+				return byRole;
+			}
+		}
+		return Optional.empty();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<User> findByUsernameAndRole(String username, Role role) {
+		if (username == null || username.isBlank() || role == null) {
+			return Optional.empty();
+		}
+		Optional<User> keyed = jpa.findByAccount_UsernameIgnoreCase(AccountKeys.storage(username, role))
+				.map(this::touchAssociations);
+		if (keyed.isPresent()) {
+			return keyed;
+		}
+		return jpa.findByAccount_UsernameIgnoreCaseAndRole(username, role).map(this::touchAssociations);
 	}
 
 	@Override

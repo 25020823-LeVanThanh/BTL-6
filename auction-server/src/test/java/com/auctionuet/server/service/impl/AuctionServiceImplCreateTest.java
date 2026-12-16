@@ -46,8 +46,7 @@ class AuctionServiceImplCreateTest {
 	@ParameterizedTest
 	@CsvSource({
 			"OPEN",
-			"RUNNING",
-			"WAITING_PAYMENT"
+			"RUNNING"
 	})
 	void create_rejectsWhenProductHasBlockingAuction(String status) {
 		Auction existing = sampleAuction("A-old", "P1", status);
@@ -64,6 +63,18 @@ class AuctionServiceImplCreateTest {
 	void create_allowsWhenOnlyFinishedAuctionsExist() {
 		Auction finished = sampleAuction("A-old", "P1", "FINISHED");
 		when(auctionRepository.findAllByProductId("P1")).thenReturn(List.of(finished));
+		when(auctionRepository.findById(any())).thenReturn(Optional.empty());
+		when(auctionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+		Auction created = service.create(sampleAuction(null, "P1", null));
+		assertEquals("OPEN", created.getStatus());
+		verify(auctionRepository).save(created);
+	}
+
+	@Test
+	void create_allowsWhenPreviousAuctionWaitingPayment() {
+		Auction waiting = sampleAuction("A-old", "P1", "WAITING_PAYMENT");
+		when(auctionRepository.findAllByProductId("P1")).thenReturn(List.of(waiting));
 		when(auctionRepository.findById(any())).thenReturn(Optional.empty());
 		when(auctionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
