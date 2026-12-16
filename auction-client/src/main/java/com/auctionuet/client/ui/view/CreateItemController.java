@@ -98,6 +98,7 @@ public class CreateItemController {
         // Cài đặt định dạng số tiền cho priceField
         CurrencyInputHelper.setupCurrencyInput(priceField);
         QuantitySpinners.setup(quantitySpinner, 1, 100_000, 1);
+        quantitySpinner.getStyleClass().setAll("spinner", "time-spinner");
     }
 
     private void setupTypeComboLabels() {

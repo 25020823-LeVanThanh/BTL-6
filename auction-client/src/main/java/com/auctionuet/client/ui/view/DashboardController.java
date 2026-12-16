@@ -129,7 +129,11 @@ public class DashboardController {
                     : "UNKNOWN";
 
             userRoleLabel.setText(roleName);
-            userNameLabel.setText(UserDisplayNames.of(currentUser));
+            String displayName = currentUser.getUsername();
+            if (displayName == null || displayName.isBlank()) {
+                displayName = UserDisplayNames.of(currentUser);
+            }
+            userNameLabel.setText(displayName);
         } else {
             userRoleLabel.setText("GUEST");
             userNameLabel.setText("Chưa đăng nhập");
