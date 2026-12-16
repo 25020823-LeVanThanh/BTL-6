@@ -7,9 +7,11 @@
 <?import javafx.scene.paint.*?>
 <?import javafx.scene.text.*?>
 
-<ScrollPane fitToWidth="true" prefHeight="650.0" prefWidth="700.0" styleClass="dark-bg-scroll" style="-fx-border-color: transparent;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.auctionuet.client.ui.view.CreateAuctionController">
+<ScrollPane hbarPolicy="AS_NEEDED" fitToWidth="true" prefHeight="650.0" prefWidth="700.0" styleClass="dark-bg-scroll" style="-fx-border-color: transparent;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.auctionuet.client.ui.view.CreateAuctionController">
     <content>
-        <VBox spacing="15.0" styleClass="dark-bg">
+        <VBox spacing="15.0"
+              minWidth="884.0"
+              styleClass="dark-bg">
     <padding>
         <Insets bottom="30.0" left="50.0" right="50.0" top="30.0" />
     </padding>
@@ -62,8 +64,15 @@
             </children>
         </VBox>
 
-        <HBox spacing="24.0">
-            <VBox spacing="12.0" styleClass="time-card" HBox.hgrow="ALWAYS">
+        <HBox spacing="24.0" alignment="TOP_CENTER">
+            <VBox spacing="12.0"
+                  styleClass="time-card"
+                  minWidth="380.0"
+                  prefWidth="380.0"
+                  maxWidth="380.0"
+                  minHeight="220.0"
+                  prefHeight="220.0"
+                  maxHeight="220.0">
                 <children>
                     <Label text="Thời gian bắt đầu (*)" styleClass="time-card-title" />
 
@@ -89,24 +98,34 @@
                           managed="false"
                           visible="false">
                         <children>
-                            <HBox spacing="10.0" styleClass="time-custom-row">
+                            <HBox spacing="6.0"
+                                  alignment="CENTER_LEFT"
+                                  styleClass="time-custom-row">
+
                                 <children>
                                     <DatePicker fx:id="startDatePicker"
                                                 promptText="Chọn ngày"
-                                                prefWidth="220.0"
+                                                minWidth="150.0"
+                                                prefWidth="150.0"
+                                                maxWidth="Infinity"
                                                 styleClass="time-date-picker"
                                                 HBox.hgrow="ALWAYS" />
 
                                     <Spinner fx:id="startHourSpinner"
                                              editable="true"
-                                             prefWidth="88.0"
+                                             prefWidth="80.0"
                                              styleClass="time-spinner" />
 
-                                    <Label text=":" styleClass="time-colon" />
+                                    <Label text=":"
+                                           minWidth="12.0"
+                                           prefWidth="12.0"
+                                           maxWidth="12.0"
+                                           alignment="CENTER"
+                                           styleClass="time-colon" />
 
                                     <Spinner fx:id="startMinuteSpinner"
                                              editable="true"
-                                             prefWidth="88.0"
+                                             prefWidth="80.0"
                                              styleClass="time-spinner" />
                                 </children>
                             </HBox>
@@ -115,7 +134,14 @@
                 </children>
             </VBox>
 
-            <VBox spacing="12.0" styleClass="time-card" HBox.hgrow="ALWAYS">
+            <VBox spacing="12.0"
+                  styleClass="time-card"
+                  minWidth="380.0"
+                  prefWidth="380.0"
+                  maxWidth="380.0"
+                  minHeight="220.0"
+                  prefHeight="220.0"
+                  maxHeight="220.0">
                 <children>
                     <Label text="Thời gian kết thúc (*)" styleClass="time-card-title" />
 
@@ -145,24 +171,34 @@
                           managed="false"
                           visible="false">
                         <children>
-                            <HBox spacing="10.0" styleClass="time-custom-row">
+                            <HBox spacing="6.0"
+                                  alignment="CENTER_LEFT"
+                                  styleClass="time-custom-row">
+
                                 <children>
                                     <DatePicker fx:id="endDatePicker"
                                                 promptText="Chọn ngày"
-                                                prefWidth="220.0"
+                                                minWidth="150.0"
+                                                prefWidth="150.0"
+                                                maxWidth="Infinity"
                                                 styleClass="time-date-picker"
                                                 HBox.hgrow="ALWAYS" />
 
                                     <Spinner fx:id="endHourSpinner"
                                              editable="true"
-                                             prefWidth="88.0"
+                                             prefWidth="80.0"
                                              styleClass="time-spinner" />
 
-                                    <Label text=":" styleClass="time-colon" />
+                                    <Label text=":"
+                                           minWidth="12.0"
+                                           prefWidth="12.0"
+                                           maxWidth="12.0"
+                                           alignment="CENTER"
+                                           styleClass="time-colon" />
 
                                     <Spinner fx:id="endMinuteSpinner"
                                              editable="true"
-                                             prefWidth="88.0"
+                                             prefWidth="80.0"
                                              styleClass="time-spinner" />
                                 </children>
                             </HBox>
@@ -185,8 +221,13 @@
                 <Label styleClass="text-secondary" text="Số lượng bán (*)" />
                 <Spinner fx:id="quantitySpinner"
                          editable="true"
+                         minWidth="140.0"
                          prefWidth="140.0"
-                         styleClass="time-spinner seller-qty-spinner" />
+                         maxWidth="140.0"
+                         minHeight="42.0"
+                         prefHeight="42.0"
+                         maxHeight="42.0"
+                         styleClass="time-spinner" />
             </children>
         </VBox>
 

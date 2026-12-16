@@ -179,9 +179,15 @@
                 <Label fx:id="restockTitle" styleClass="confirm-title" text="Thêm hàng" />
                 <Label fx:id="restockMessage" styleClass="confirm-message" wrapText="true" maxWidth="360.0" />
                 <Spinner fx:id="restockSpinner"
+                         id="restockSpinner"
                          editable="true"
+                         minWidth="160.0"
                          prefWidth="160.0"
-                         styleClass="time-spinner stock-adjust-spinner" />
+                         maxWidth="160.0"
+                         minHeight="42.0"
+                         prefHeight="42.0"
+                         maxHeight="42.0"
+                         styleClass="time-spinner" />
                 <Label fx:id="restockError" styleClass="error-label" wrapText="true" maxWidth="360.0" />
                 <HBox alignment="CENTER" spacing="12.0">
                     <Button mnemonicParsing="false" onAction="#closeOverlays" styleClass="confirm-btn-danger" text="Hủy" minWidth="100.0" />
