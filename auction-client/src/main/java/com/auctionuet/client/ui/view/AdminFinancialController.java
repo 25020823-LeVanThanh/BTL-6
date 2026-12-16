@@ -12,11 +12,13 @@ import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.chart.PieChart;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -45,6 +47,8 @@ public class AdminFinancialController {
     @FXML private TableColumn<TransactionDTO, String> amountColumn;
     @FXML private TableColumn<TransactionDTO, String> auctionColumn;
     @FXML private TableColumn<TransactionDTO, String> descriptionColumn;
+    @FXML private PieChart typePieChart;
+    @FXML private VBox typeLegendBox;
 
     private final AdminClient adminClient = new AdminClient();
     private final AuctionClient auctionClient = new AuctionClient();
@@ -181,6 +185,7 @@ public class AdminFinancialController {
     private void showTransactions(List<TransactionDTO> transactions) {
         transactionTable.setItems(FXCollections.observableArrayList(transactions));
         statusLabel.setText("Có " + transactions.size() + " giao dịch.");
+        renderTypeStats(transactions);
     }
 
     private void showUserNotFound(FinancialSummaryDTO summary, List<AdminUserDTO> users) {
@@ -192,6 +197,11 @@ public class AdminFinancialController {
         }
         transactionTable.setItems(FXCollections.observableArrayList());
         statusLabel.setText("Không tìm thấy người dùng.");
+        renderTypeStats(List.of());
+    }
+
+    private void renderTypeStats(List<TransactionDTO> transactions) {
+        AdminTxTypeChart.render(typePieChart, typeLegendBox, AdminTxTypeStats.from(transactions));
     }
 
     private void renderSummary(FinancialSummaryDTO summary) {
