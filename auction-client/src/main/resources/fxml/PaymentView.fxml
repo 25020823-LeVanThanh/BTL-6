@@ -6,6 +6,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Rectangle?>
@@ -26,17 +27,17 @@
                     </children>
                 </Group>
                 <Label styleClass="text-heading" text="Thanh toán đấu giá">
-                    <font><Font name="System Bold" size="24.0" /></font>
+                    <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
                 </Label>
             </children>
         </HBox>
-        <HBox spacing="12.0">
+        <FlowPane hgap="12.0" vgap="8.0">
             <children>
                 <Button fx:id="btnAllPayments" mnemonicParsing="false" styleClass="payment-filter-chip" text="Tất cả" />
                 <Button fx:id="btnPendingPayments" mnemonicParsing="false" styleClass="payment-filter-chip" text="Chưa thanh toán" />
                 <Button fx:id="btnPaidPayments" mnemonicParsing="false" styleClass="payment-filter-chip" text="Đã thanh toán (30 ngày)" />
             </children>
-        </HBox>
+        </FlowPane>
         <Label fx:id="statusLabel" styleClass="text-secondary" text="Đang tải danh sách..." />
         <ScrollPane fx:id="paymentScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="dark-bg-scroll" style="-fx-border-color: transparent;" VBox.vgrow="ALWAYS">
             <content>

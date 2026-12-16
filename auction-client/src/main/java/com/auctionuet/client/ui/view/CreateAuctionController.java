@@ -79,6 +79,7 @@ public class CreateAuctionController {
     /** Tải vật phẩm, gắn preview theo lựa chọn và dựng bộ chọn giờ. */
     @FXML
     public void initialize() {
+        UiLayout.wrap(statusLabel);
         setupItemComboBox();
         QuantitySpinners.setup(quantitySpinner, 1, QTY_TYPE_MAX, 1);
         quantitySpinner.getStyleClass().setAll("spinner", "time-spinner");

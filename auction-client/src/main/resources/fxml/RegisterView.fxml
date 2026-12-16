@@ -21,10 +21,10 @@
     <children>
         <!-- Tiêu đề -->
         <Label styleClass="text-heading" text="Tạo tài khoản mới">
-            <font><Font name="System Bold" size="26.0" /></font>
+            <font><Font name="Be Vietnam Pro Bold" size="26.0" /></font>
         </Label>
         <Label styleClass="text-secondary" text="Điền thông tin bên dưới để đăng ký">
-            <font><Font size="13.0" /></font>
+            <font><Font name="Be Vietnam Pro Regular" size="13.0" /></font>
             <VBox.margin><Insets bottom="5.0" /></VBox.margin>
         </Label>
 
