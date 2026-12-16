@@ -107,6 +107,7 @@ public class MyItemsController {
     /** Chỉ seller thấy nút tạo mới. Mở màn là tải danh sách vật phẩm. */
     @FXML
     public void initialize() {
+        UiLayout.wrap(statusLabel);
         boolean seller = ClientSession.getInstance().isSeller();
 
         btnToggleCreate.setVisible(seller);
@@ -388,6 +389,8 @@ public class MyItemsController {
         Label seller = new Label("Người bán: " + UserDisplayNames.of(auction.getSeller()));
         seller.getStyleClass().add("text-secondary");
         seller.setStyle("-fx-font-size: 13px;");
+        UiLayout.wrap(title, price, quantity, seller);
+        status.setWrapText(true);
         info.getChildren().addAll(title, price, quantity, status, seller);
         VBox.setVgrow(info, Priority.ALWAYS);
         return info;
@@ -404,7 +407,7 @@ public class MyItemsController {
         BidderWonItems.Action action = BidderWonItems.actionOf(auction);
         Button button = new Button();
         button.setMaxWidth(Double.MAX_VALUE);
-        button.getStyleClass().add("button");
+        UiLayout.compactButton(button);
         button.setContentDisplay(ContentDisplay.LEFT);
         button.setAlignment(Pos.CENTER);
         button.setGraphicTextGap(10);
@@ -424,6 +427,7 @@ public class MyItemsController {
         Label icon = new Label(action == BidderWonItems.Action.PAY
                 ? "💳"
                 : (action == BidderWonItems.Action.DELIVER ? "🚚" : "✓"));
+        icon.getStyleClass().add("icon-font");
         icon.setStyle("-fx-font-size: 14px;");
         button.setGraphic(icon);
         button.setText(action == BidderWonItems.Action.PAY
@@ -564,6 +568,9 @@ public class MyItemsController {
         Label quantity = createQuantityLabel(item);
         VBox actions = createActions(data);
 
+        UiLayout.wrap(title, price, quantity);
+        approvalBadge.setWrapText(true);
+        auctionStatusBadge.setWrapText(true);
         card.getChildren().addAll(title, price, quantity, approvalBadge, auctionStatusBadge, details, actions);
         return card;
     }
@@ -598,7 +605,7 @@ public class MyItemsController {
 
     private Button actionButton(String text, String style) {
         Button button = new Button(text);
-        button.getStyleClass().add("button");
+        UiLayout.compactButton(button);
         button.setMaxWidth(Double.MAX_VALUE);
         button.setStyle(style != null ? style : "-fx-font-size: 13px;");
         return button;

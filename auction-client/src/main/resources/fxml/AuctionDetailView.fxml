@@ -32,7 +32,7 @@
                   <Label styleClass="text-heading"
                          text="🏛 Chi tiết phiên đấu giá">
                      <font>
-                        <Font name="System Bold" size="26.0" />
+                        <Font name="Be Vietnam Pro Bold" size="26.0" />
                      </font>
                   </Label>
                   <HBox fx:id="antiSnipingSlot"
@@ -64,7 +64,7 @@
                                      text="Đang tải..."
                                      wrapText="true">
                                  <font>
-                                    <Font name="System Bold" size="22.0" />
+                                    <Font name="Be Vietnam Pro Bold" size="22.0" />
                                  </font>
                               </Label>
 
@@ -73,7 +73,7 @@
                                      text="--"
                                      wrapText="true">
                                  <font>
-                                    <Font size="13.0" />
+                                    <Font name="Be Vietnam Pro Regular" size="13.0" />
                                  </font>
                               </Label>
                            </children>
@@ -83,7 +83,7 @@
                         <VBox fx:id="specBox" spacing="6.0" />
                         <Label fx:id="conditionLabel" styleClass="text-detail" text="✨ Tình trạng: --" />
                         <Label styleClass="text-primary" text="Chi tiết:">
-                           <font><Font name="System Bold" size="14.0" /></font>
+                           <font><Font name="Be Vietnam Pro Bold" size="14.0" /></font>
                         </Label>
                         <Label fx:id="descriptionLabel" styleClass="text-secondary" lineSpacing="5.0" text="Đang tải dữ liệu mô tả..." wrapText="true">
                            <VBox.margin><Insets top="-4.0" /></VBox.margin>
@@ -94,13 +94,13 @@
                   <VBox prefWidth="280.0" spacing="15.0" styleClass="card-bg" style="-fx-padding: 25; -fx-background-radius: 15; -fx-border-color: rgba(214,174,88,0.45); -fx-border-radius: 15;">
                      <children>
                         <Label fx:id="currentPriceLabel" styleClass="detail-price-label" text="💰 Giá hiện tại: -- VNĐ">
-                           <font><Font name="System Bold" size="18.0" /></font>
+                           <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                         </Label>
                         <Label fx:id="leaderLabel" styleClass="detail-leader-label" text="👑 Người dẫn đầu: --">
-                           <font><Font size="14.0" /></font>
+                           <font><Font name="Be Vietnam Pro Regular" size="14.0" /></font>
                         </Label>
                         <Label fx:id="timeLeftLabel" styleClass="detail-time-label" text="⏰ Kết thúc: -- ">
-                           <font><Font name="System Bold" size="14.0" /></font>
+                           <font><Font name="Be Vietnam Pro Bold" size="14.0" /></font>
                         </Label>
                         <VBox alignment="TOP_LEFT" spacing="8.0">
                            <children>
@@ -112,7 +112,7 @@
                                      text="--"
                                      wrapText="true">
                                  <font>
-                                    <Font size="13.0" />
+                                    <Font name="Be Vietnam Pro Regular" size="13.0" />
                                  </font>
                               </Label>
                            </children>
@@ -148,7 +148,7 @@
                         <Label styleClass="text-accent"
                                text="📈 Biểu đồ giá bid">
                            <font>
-                              <Font name="System Bold" size="18.0" />
+                              <Font name="Be Vietnam Pro Bold" size="18.0" />
                            </font>
                         </Label>
 
@@ -178,7 +178,7 @@
                         <Label styleClass="text-accent"
                                text="👤 Lịch sử phiên đấu giá">
                            <font>
-                              <Font name="System Bold" size="18.0" />
+                              <Font name="Be Vietnam Pro Bold" size="18.0" />
                            </font>
                         </Label>
 
@@ -218,14 +218,14 @@
                   <HBox fx:id="biddingArea" alignment="CENTER" managed="false" spacing="15.0" visible="false">
                      <children>
                         <TextField fx:id="bidAmountField" prefHeight="45.0" prefWidth="250.0" promptText="Nhập mức giá (VNĐ)...">
-                           <font><Font size="16.0" /></font>
+                           <font><Font name="Be Vietnam Pro Regular" size="16.0" /></font>
                         </TextField>
                         <Button fx:id="btnPlaceBid" mnemonicParsing="false" prefHeight="45.0" prefWidth="120.0" style="-fx-background-color: #e94560; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px; -fx-background-radius: 8;" text="🔨 Ra giá" />
                      </children>
                   </HBox>
 
                   <Label fx:id="bidErrorLabel" text="" textFill="#ff4757" visible="false">
-                     <font><Font size="14.0" /></font>
+                     <font><Font name="Be Vietnam Pro Regular" size="14.0" /></font>
                   </Label>
                </children>
             </HBox>

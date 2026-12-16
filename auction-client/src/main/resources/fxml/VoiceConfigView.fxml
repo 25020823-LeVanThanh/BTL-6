@@ -19,7 +19,7 @@
             <children>
                 <Label styleClass="text-heading" text="⚙ CẤU HÌNH NHẬN DIỆN GIỌNG NÓI">
                     <font>
-                        <Font name="System Bold" size="18.0" />
+                        <Font name="Be Vietnam Pro Bold" size="18.0" />
                     </font>
                 </Label>
                 <Label styleClass="text-secondary" text="Thiết lập API Key và mô hình Gemini AI để nhận diện giọng nói đặt bid" wrapText="true" />

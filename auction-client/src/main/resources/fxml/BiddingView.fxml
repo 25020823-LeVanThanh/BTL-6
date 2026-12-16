@@ -33,7 +33,7 @@
                     <children>
                         <HBox alignment="CENTER_LEFT" spacing="20.0">
                             <Label fx:id="titleLabel" styleClass="text-heading" text="📦 Đang tải sản phẩm...">
-                                <font><Font name="System Bold" size="24.0" /></font>
+                                <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
                             </Label>
                             <Region HBox.hgrow="ALWAYS" />
                             <Label fx:id="statusBadge" styleClass="status-badge-running" style="-fx-background-radius: 20; -fx-padding: 5 15;" text="🟢 ĐANG DIỄN RA" />
@@ -42,7 +42,7 @@
                             <Label fx:id="sellerLabel" styleClass="text-secondary" text="👤 Người bán: đang tải..." />
                             <Region HBox.hgrow="ALWAYS" />
                             <Label fx:id="timeLeftLabel" styleClass="text-accent" text="⏰ Còn: 00:00:00">
-                                <font><Font name="System Bold" size="18.0" /></font>
+                                <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                             </Label>
                         </HBox>
                         <Label fx:id="cancelReasonLabel" managed="false" styleClass="error-label" text="" visible="false" wrapText="true" />
@@ -118,7 +118,7 @@
                     <VBox spacing="15.0" styleClass="card-bg wallet-card" HBox.hgrow="ALWAYS">
                         <children>
                             <Label styleClass="text-primary" text="ĐẶT GIÁ THỦ CÔNG">
-                                <font><Font name="System Bold" size="16.0" /></font>
+                                <font><Font name="Be Vietnam Pro Bold" size="16.0" /></font>
                             </Label>
                             <HBox spacing="10.0" alignment="CENTER_LEFT">
 
@@ -137,7 +137,7 @@
 
                                 <Button fx:id="btnVoiceSettings"
                                         mnemonicParsing="false"
-                                        styleClass="btn-settings"
+                                        styleClass="btn-settings, icon-font"
                                         text="⚙"
                                         onAction="#handleVoiceSettingsClicked" />
 
@@ -161,7 +161,7 @@
                     <VBox spacing="15.0" styleClass="card-bg wallet-card" HBox.hgrow="ALWAYS">
                         <children>
                             <Label styleClass="text-primary" text="CÀI ĐẶT AUTO-BID">
-                                <font><Font name="System Bold" size="16.0" /></font>
+                                <font><Font name="Be Vietnam Pro Bold" size="16.0" /></font>
                             </Label>
                             <HBox spacing="10.0" alignment="CENTER_LEFT">
                                 <Label styleClass="text-secondary" text="Giá tối đa:" prefWidth="70.0"/>
@@ -208,7 +208,7 @@
                 <VBox spacing="15.0" styleClass="card-bg wallet-card" VBox.vgrow="ALWAYS">
                     <children>
                         <Label styleClass="text-primary" text="📜 LỊCH SỬ ĐẶT GIÁ">
-                            <font><Font name="System Bold" size="16.0" /></font>
+                            <font><Font name="Be Vietnam Pro Bold" size="16.0" /></font>
                         </Label>
                         <ListView fx:id="bidHistoryList" prefHeight="200.0" style="-fx-background-color: transparent;" styleClass="list-view" VBox.vgrow="ALWAYS" />
                     </children>

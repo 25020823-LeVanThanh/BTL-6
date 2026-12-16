@@ -92,6 +92,9 @@ public class AuctionDetailController {
     /** Gắn nút đặt giá, thanh toán, bảng lịch sử, biểu đồ và ô nhập tiền có dấu phẩy. */
     @FXML
     public void initialize() {
+        UiLayout.wrap(nameLabel, sellerLabel, quantityLabel, conditionLabel, descriptionLabel,
+                currentPriceLabel, leaderLabel, timeLeftLabel, bidErrorLabel,
+                paymentInfoLabel, paymentErrorLabel, adminCancelErrorLabel);
         btnPlaceBid.setOnAction(e -> handlePlaceBid());
         btnPayAuction.setOnAction(e -> handlePayAuction());
         bidHistoryTable.setColumnResizePolicy(features -> {
@@ -399,6 +402,7 @@ public class AuctionDetailController {
 
     /** Cột người đặt, số tiền và thời điểm của bảng lịch sử bid. */
     private void setupBidHistoryTable() {
+        UiLayout.tableTooltips(bidderCol, amountCol, timeCol);
         bidderCol.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(UserDisplayNames.of(cell.getValue().getBidder())));
         amountCol.setCellValueFactory(cell ->

@@ -17,7 +17,7 @@
     </padding>
     <children>
         <Label styleClass="text-heading" text="Duyệt sản phẩm">
-            <font><Font name="System Bold" size="25.0" /></font>
+            <font><Font name="Be Vietnam Pro Bold" size="25.0" /></font>
         </Label>
         <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="approval-toolbar">
             <children>
