@@ -25,7 +25,8 @@ import java.util.UUID;
 
 @Service //thêm annotation @Service lên các class *Impl đã có, để Spring tạo bean và Timer chạy được.
 public class AuctionServiceImpl implements AuctionService {
-    private static final Set<String> BLOCKING_STATUSES = Set.of("OPEN", "RUNNING", "WAITING_PAYMENT");
+    /** Chỉ OPEN/RUNNING chiếm vật phẩm; WAITING_PAYMENT đã trừ kho — còn hàng thì tạo phiên mới được. */
+    private static final Set<String> BLOCKING_STATUSES = Set.of("OPEN", "RUNNING");
     private final AuctionManager manager = AuctionManager.getInstance();
     private final BidService  bidService;
     private final WalletService walletService;
@@ -82,7 +83,7 @@ public class AuctionServiceImpl implements AuctionService {
         persist(auction);
         return auction;
     }
-    /** Chặn tạo phiên mới khi vật phẩm còn phiên OPEN/RUNNING/WAITING_PAYMENT. */
+    /** Chặn tạo phiên mới khi vật phẩm còn phiên OPEN/RUNNING. */
     private void requireProductFree(String productId){
         boolean occupied = auctionRepository.findAllByProductId(productId).stream()
                 .anyMatch(a -> BLOCKING_STATUSES.contains(a.getStatus()));

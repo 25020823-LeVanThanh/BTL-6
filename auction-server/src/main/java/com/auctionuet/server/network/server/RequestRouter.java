@@ -28,7 +28,9 @@ import com.auctionuet.server.network.handler.ItemHandler;
 import com.auctionuet.server.network.handler.StockHandler;
 import com.auctionuet.server.service.StockService;
 import com.auctionuet.server.mapper.ItemMapper;
+import com.auctionuet.protocol.dto.request.auth.LoginRequestDTO;
 import com.auctionuet.protocol.dto.request.auth.RegisterRequestDTO;
+import com.auctionuet.server.util.AccountKeys;
 import com.auctionuet.protocol.dto.request.user.UpdateProfileRequestDTO;
 import com.auctionuet.protocol.dto.request.wallet.AmountRequestDTO;
 import com.auctionuet.protocol.dto.response.transaction.TransactionDTO;
@@ -238,7 +240,15 @@ public final class RequestRouter {
 
     private Response login(Request request) {
         try {
-            Session session = auth.login(text(request, "username"), text(request, "password"));
+            LoginRequestDTO dto = request.getDataAs(LoginRequestDTO.class);
+            if (dto == null) {
+                dto = new LoginRequestDTO();
+                dto.setUsername(text(request, "username"));
+                dto.setPassword(text(request, "password"));
+                dto.setRole(text(request, "role"));
+            }
+            Role role = parseLoginRole(dto.getRole());
+            Session session = auth.login(dto.getUsername(), dto.getPassword(), role);
             User user = sessions.getUserByToken(session.getToken())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng"));
             Account account = user.getAccount();
@@ -248,7 +258,7 @@ public final class RequestRouter {
             }
             Map<String, Object> userBody = new LinkedHashMap<>();
             userBody.put("id", user.getId());
-            userBody.put("username", account != null ? account.getUsername() : null);
+            userBody.put("username", usernameOf(user));
             userBody.put("fullName", user.getFullName());
             userBody.put("email", user.getEmail());
             userBody.put("role", user.getRole() != null ? user.getRole().name() : null);
@@ -260,6 +270,17 @@ public final class RequestRouter {
             return Response.ok(body);
         } catch (IllegalArgumentException e) {
             return Response.unauthorized(e.getMessage());
+        }
+    }
+
+    private Role parseLoginRole(String roleText) {
+        if (roleText == null || roleText.isBlank()) {
+            return null;
+        }
+        try {
+            return Role.valueOf(roleText.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Vai trò không hợp lệ: " + roleText);
         }
     }
 
@@ -598,7 +619,7 @@ public final class RequestRouter {
 
     private String usernameOf(User user) {
         Account account = user.getAccount();
-        return account != null ? account.getUsername() : null;
+        return account != null ? AccountKeys.display(account.getUsername()) : null;
     }
 
     private String text(Request request, String key) {
@@ -956,11 +977,19 @@ public final class RequestRouter {
             String newUsername = dto.getUsername().trim();
             String currentUsername = usernameOf(currentUser);
             if (!newUsername.equalsIgnoreCase(currentUsername)) {
+                Role role = currentUser.getRole() != null ? currentUser.getRole() : Role.BIDDER;
+                String storageKey = AccountKeys.storage(newUsername, role);
+                String selfId = currentUser.getId();
+                userService.getUserByUsername(storageKey).ifPresent(existing -> {
+                    throw new IllegalArgumentException("Tên đăng nhập đã tồn tại cho vai trò này");
+                });
                 userService.getUserByUsername(newUsername).ifPresent(existing -> {
-                    throw new IllegalArgumentException("Tên đăng nhập đã tồn tại");
+                    if (existing.getRole() == role && !existing.getId().equals(selfId)) {
+                        throw new IllegalArgumentException("Tên đăng nhập đã tồn tại cho vai trò này");
+                    }
                 });
                 if (currentUser.getAccount() != null) {
-                    currentUser.getAccount().setUsername(newUsername);
+                    currentUser.getAccount().setUsername(storageKey);
                     changed = true;
                 }
             }

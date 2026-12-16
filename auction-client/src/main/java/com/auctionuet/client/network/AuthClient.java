@@ -10,9 +10,14 @@ import com.auctionuet.protocol.dto.response.auth.LoginResponseDTO;
 public class AuthClient {
 
     public LoginResponseDTO login(String username, String password) throws Exception {
+        return login(username, password, null);
+    }
+
+    public LoginResponseDTO login(String username, String password, String role) throws Exception {
         LoginRequestDTO data = new LoginRequestDTO();
         data.setUsername(username);
         data.setPassword(password);
+        data.setRole(role);
 
         Response response = ServerConnection.getInstance()
                 .sendRequest(Request.fromDto(ActionType.LOGIN, data, null));

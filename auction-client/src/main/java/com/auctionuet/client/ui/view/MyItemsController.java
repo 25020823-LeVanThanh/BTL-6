@@ -812,7 +812,7 @@ public class MyItemsController {
         }
     }
 
-    /** OPEN, RUNNING, WAITING_PAYMENT thì không cho tạo phiên mới. */
+    /** OPEN/RUNNING thì không cho tạo phiên mới; WAITING_PAYMENT vẫn tạo nếu còn tồn kho. */
     private boolean isBlockingAuctionStatus(String auctionStatus) {
         try {
             return AuctionViewFilter.isBlockingStatus(AuctionStatus.valueOf(auctionStatus));
