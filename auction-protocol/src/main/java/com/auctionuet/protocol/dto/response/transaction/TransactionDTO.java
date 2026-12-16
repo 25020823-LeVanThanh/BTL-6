@@ -10,6 +10,7 @@ public class TransactionDTO {
     private LocalDateTime timestamp;
     private String usernameSnapshot;
     private String description;
+    private String auctionTitle;
     private LocalDateTime createdAt;
 
     public TransactionDTO() {
@@ -94,4 +95,12 @@ public class TransactionDTO {
     }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getAuctionTitle() {
+        return auctionTitle;
+    }
+
+    public void setAuctionTitle(String auctionTitle) {
+        this.auctionTitle = auctionTitle;
+    }
 }
