@@ -54,6 +54,7 @@
     -fx-text-fill: #2B2112;
 }
 
+
 .text-field, .password-field, .text-area, .date-picker > .text-field { -fx-background-color: #ffffff; -fx-text-fill: #2d3b45; -fx-border-color: #c7cdd1; }
 .text-field:focused, .password-field:focused, .text-area:focused, .date-picker > .text-field:focused { -fx-border-color: #D6AE58; -fx-effect: dropshadow(gaussian, #D6AE58, 8, 0, 0, 0); }
 
@@ -732,7 +733,8 @@
     -fx-background-color: #2b210d;
 }
 
-.time-spinner {
+.time-spinner,
+#restockSpinner.time-spinner {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-border-color: transparent;
@@ -884,7 +886,8 @@
 
 /* Ô hiển thị giá trị giờ và phút */
 
-.time-spinner > .text-field {
+.time-spinner > .text-field,
+#restockSpinner.time-spinner > .text-field {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
 
@@ -900,7 +903,8 @@
     -fx-effect: null;
 }
 
-.time-spinner > .text-field:focused {
+.time-spinner > .text-field:focused,
+#restockSpinner.time-spinner > .text-field:focused {
     -fx-border-color: transparent;
     -fx-border-width: 0;
     -fx-effect: null;
@@ -962,7 +966,8 @@
     -fx-background-color: #D6AE58;
 }
 
-.time-spinner:focused {
+.time-spinner:focused,
+#restockSpinner.time-spinner:focused {
     -fx-border-color: #B88A36;
     -fx-effect: null;
 }
@@ -1610,4 +1615,244 @@
 .confirm-card .stock-adjust-spinner > .increment-arrow-button:hover,
 .confirm-card .stock-adjust-spinner > .decrement-arrow-button:hover {
     -fx-background-color: #ebd7a1;
+}
+.label.ui-message-error,
+.label.error-label {
+    -fx-text-fill: #B91C1C;
+}
+
+.label.ui-message-success {
+    -fx-text-fill: #15803D;
+}
+
+.label.ui-message-info {
+    -fx-text-fill: #85621E;
+}
+
+.label.payment-message.error {
+    -fx-text-fill: #B91C1C;
+    -fx-font-weight: bold;
+}
+/* =====================================================
+   HỘP THÔNG BÁO VÀ XÁC NHẬN - LIGHT MODE
+   ===================================================== */
+
+/* Lớp nền mờ phía sau hộp thoại */
+.confirm-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.40);
+}
+
+/* Khung thông báo */
+.confirm-card {
+    -fx-background-color: #FFFDFA;
+    -fx-background-radius: 14;
+
+    -fx-border-color: #D6AE58;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.5;
+
+    -fx-effect: dropshadow(
+            gaussian, rgba(0, 0, 0, 0.22),
+            24, 0, 0, 6
+    );
+}
+
+/* Tiêu đề hộp thoại thông thường */
+.confirm-card .confirm-title {
+    -fx-text-fill: #85621E;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+/* Nội dung hộp thoại */
+.confirm-card .confirm-message {
+    -fx-text-fill: #374151;
+    -fx-font-size: 14px;
+}
+
+/* Tiêu đề thông báo lỗi */
+.confirm-card .confirm-notice-title {
+    -fx-text-fill: #B91C1C;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+/* Nội dung thông báo lỗi */
+.confirm-card .confirm-notice-message,
+.confirm-card .label.error-label,
+.confirm-card .label.ui-message-error {
+    -fx-text-fill: #B91C1C;
+    -fx-font-size: 14px;
+}
+
+/* Ô nhập liệu trong hộp thoại */
+.confirm-card .text-field {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #374151;
+    -fx-prompt-text-fill: #918779;
+
+    -fx-border-color: #D6C9A8;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+/* Nút hủy hoặc từ chối */
+.confirm-card .button.confirm-btn-cancel,
+#restockOverlay .confirm-card .button.confirm-btn-danger {
+    -fx-background-color: #F8F0DB;
+    -fx-text-fill: #85621E;
+
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-border-color: #D6AE58;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.confirm-card .button.confirm-btn-cancel:hover,
+#restockOverlay .confirm-card .button.confirm-btn-danger:hover {
+    -fx-background-color: #EEDDB5;
+}
+
+/* Nút xác nhận và tiếp tục */
+.confirm-card .button.confirm-btn-yes,
+.confirm-card .button.confirm-btn-gold,
+#outOfStockOkBtn {
+    -fx-background-color: #D6AE58;
+    -fx-text-fill: #2B2112;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+}
+
+.confirm-card .button.confirm-btn-yes:hover,
+.confirm-card .button.confirm-btn-gold:hover,
+#outOfStockOkBtn:hover {
+    -fx-background-color: #E8C97C;
+}
+/* =====================================================
+   SPINNER THÊM HÀNG / RÚT HÀNG - LIGHT MODE
+   ===================================================== */
+
+/* Viền ngoài của Spinner */
+.confirm-card #restockSpinner.time-spinner {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+
+    -fx-border-color: #D6AE58;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-border-insets: 0;
+
+    -fx-padding: 1;
+    -fx-effect: null;
+}
+
+/* Ô hiển thị số lượng */
+.confirm-card #restockSpinner.time-spinner > .text-field,
+.confirm-card #restockSpinner.time-spinner > .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+
+    -fx-text-fill: #40321C;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+
+    -fx-padding: 0 4;
+    -fx-effect: null;
+}
+
+/* Hai nút tăng giảm */
+.confirm-card #restockSpinner.time-spinner > .increment-arrow-button,
+.confirm-card #restockSpinner.time-spinner > .decrement-arrow-button {
+    -fx-background-color: #F5E8C8;
+    -fx-background-insets: 0;
+
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+
+    -fx-padding: 0 8;
+}
+
+/* Bo góc trên bên phải */
+.confirm-card #restockSpinner.time-spinner > .increment-arrow-button {
+    -fx-background-radius: 0 8 0 0;
+}
+
+/* Bo góc dưới bên phải */
+.confirm-card #restockSpinner.time-spinner > .decrement-arrow-button {
+    -fx-background-radius: 0 0 8 0;
+}
+
+/* Màu mũi tên */
+.confirm-card #restockSpinner.time-spinner .increment-arrow,
+.confirm-card #restockSpinner.time-spinner .decrement-arrow {
+    -fx-background-color: #9D772E;
+}
+
+/* Hiệu ứng khi di chuột */
+.confirm-card #restockSpinner.time-spinner > .increment-arrow-button:hover,
+.confirm-card #restockSpinner.time-spinner > .decrement-arrow-button:hover {
+    -fx-background-color: #ECD6A0;
+}
+
+/* Hiệu ứng khi nhấn */
+.confirm-card #restockSpinner.time-spinner > .increment-arrow-button:pressed,
+.confirm-card #restockSpinner.time-spinner > .decrement-arrow-button:pressed {
+    -fx-background-color: #D6AE58;
+}
+
+/* Viền khi nhận focus */
+.confirm-card #restockSpinner.time-spinner:focused {
+    -fx-border-color: #B88A36;
+    -fx-effect: null;
+}
+/* ===== NHÃN BIDDER - LIGHT MODE ===== */
+.label.bidder-role-badge {
+    -fx-background-color: #F5E7C2;
+    -fx-border-color: #D6AE58;
+    -fx-text-fill: #795716;
+}
+/* ===== NÚT HỦY TẠO VẬT PHẨM - LIGHT MODE ===== */
+.button.create-item-cancel-button {
+    -fx-background-color: #F8F0DB;
+    -fx-text-fill: #85621E;
+    -fx-border-color: #D6AE58;
+}
+
+.button.create-item-cancel-button:hover {
+    -fx-background-color: #EEDDB5;
+    -fx-text-fill: #705215;
+}
+
+.button.create-item-cancel-button:pressed {
+    -fx-background-color: #E4CC90;
+}
+
+.button.create-item-cancel-button:focused {
+    -fx-border-color: #B88A36;
+}
+/* ===== NÚT ĐĂNG XUẤT - LIGHT MODE ===== */
+
+.dashboard-sidebar-card #btnLogout {
+    -fx-background-color: transparent;
+    -fx-text-fill: #991B1B;
+    -fx-font-weight: bold;
+}
+
+.dashboard-sidebar-card #btnLogout:hover {
+    -fx-background-color: rgba(153, 27, 27, 0.12);
+    -fx-text-fill: #991B1B;
+}
+
+.dashboard-sidebar-card #btnLogout:pressed {
+    -fx-background-color: rgba(153, 27, 27, 0.20);
+    -fx-text-fill: #7F1D1D;
 }
