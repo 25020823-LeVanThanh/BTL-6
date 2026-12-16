@@ -17,7 +17,7 @@
     </padding>
     <children>
         <Label styleClass="text-heading" text="⚡ Tạo phiên đấu giá">
-            <font><Font name="System Bold" size="24.0" /></font>
+            <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
         </Label>
 
         <VBox spacing="5.0">
@@ -42,7 +42,7 @@
             <children>
                 <Label styleClass="text-accent" text="Thông tin sản phẩm"
                        style="-fx-text-fill: #d6ae58;">
-                    <font><Font name="System Bold" size="14.0" /></font>
+                    <font><Font name="Be Vietnam Pro Bold" size="14.0" /></font>
                 </Label>
                 <VBox fx:id="previewContentBox" maxWidth="Infinity" spacing="9.0" />
             </children>
@@ -211,7 +211,7 @@
         <Label fx:id="durationLabel"
                text="Thời lượng dự kiến: Vui lòng chọn ngày giờ"
                styleClass="time-duration-label">
-            <font><Font name="System Bold" size="13.0" /></font>
+            <font><Font name="Be Vietnam Pro Bold" size="13.0" /></font>
         </Label>
 
         <Separator style="-fx-background-color: #D6AE58; -fx-opacity: 0.35;" />

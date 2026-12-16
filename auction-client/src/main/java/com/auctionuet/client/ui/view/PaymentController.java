@@ -17,6 +17,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
@@ -37,6 +38,7 @@ public class PaymentController {
     private static final int PAID_VISIBLE_DAYS = 30;
     private static final double CARD_GAP = 20.0;
     private static final int MAX_CARD_COLUMNS = 4;
+    private static final double MIN_CARD_WIDTH = 250.0;
 
     @FXML private VBox paymentContent;
     @FXML private TilePane paymentGrid;
@@ -54,6 +56,7 @@ public class PaymentController {
     /** Gắn bộ lọc, căn lưới theo viewport rồi tải dữ liệu thanh toán. */
     @FXML
     public void initialize() {
+        UiLayout.wrap(statusLabel);
         setupFilterButtons();
         setupStableGridWidth();
         loadPaymentData();
@@ -79,20 +82,17 @@ public class PaymentController {
         paymentGrid.setMinWidth(width);
         paymentGrid.setPrefWidth(width);
         paymentGrid.setMaxWidth(width);
-        paymentGrid.setPrefColumns(MAX_CARD_COLUMNS);
-        currentCardWidth = calculateCardWidth(width);
+        double available = Math.max(1, width - paymentGrid.getInsets().getLeft()
+                - paymentGrid.getInsets().getRight());
+        int columns = UiLayout.columns(available, CARD_GAP, MIN_CARD_WIDTH, MAX_CARD_COLUMNS);
+        paymentGrid.setPrefColumns(columns);
+        currentCardWidth = UiLayout.cardWidth(available, CARD_GAP, columns);
         paymentGrid.setPrefTileWidth(currentCardWidth);
         paymentGrid.getChildren().forEach(node -> {
             if (node instanceof Region region) {
                 applyCardWidth(region);
             }
         });
-    }
-
-    /** Bề rộng một thẻ sau khi trừ khe hở giữa các cột. */
-    private double calculateCardWidth(double availableWidth) {
-        double width = Math.floor((availableWidth - ((MAX_CARD_COLUMNS - 1) * CARD_GAP) - 2) / MAX_CARD_COLUMNS);
-        return Math.max(1, width);
     }
 
     /** Ép min/pref/max của thẻ bằng nhau. */
@@ -369,20 +369,10 @@ public class PaymentController {
         time.setManaged(!paid);
 
         Button payButton = new Button(paid || expired ? "Xem chi tiết" : "Thanh toán");
-        payButton.getStyleClass().add("button");
+        UiLayout.compactButton(payButton);
 
-        if (paid || expired) {
-            payButton.setStyle(
-                    "-fx-font-size: 13px;" +
-                            "-fx-padding: 7 12;" +
-                            "-fx-font-weight: bold;"
-            );
-            payButton.setMinWidth(0);
-            payButton.setPrefWidth(125);
-            payButton.setMaxWidth(125);
-        } else {
-            payButton.setMaxWidth(Double.MAX_VALUE);
-        }
+        payButton.setPrefWidth(136);
+        payButton.setMaxWidth(136);
 
         if (auction.getStatus() == AuctionStatus.WAITING_PAYMENT) {
             payButton.setOnAction(e -> payAuctionFromWallet(payButton, auction));
@@ -390,15 +380,18 @@ public class PaymentController {
             payButton.setOnAction(e -> openAuctionDetail(payButton, auction.getId()));
         }
 
-        if (paid || expired) {
-            HBox buttonBox = new HBox(payButton);
-            buttonBox.setAlignment(javafx.geometry.Pos.CENTER);
-            buttonBox.setMaxWidth(Double.MAX_VALUE);
-
-            card.getChildren().addAll(title, price, state, total, buttonBox);
-        } else {
-            card.getChildren().addAll(title, price, state, total, time, payButton);
+        UiLayout.wrap(title, price, total, time);
+        state.setWrapText(true);
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+        HBox buttonBox = new HBox(payButton);
+        buttonBox.setAlignment(javafx.geometry.Pos.CENTER);
+        buttonBox.setMaxWidth(Double.MAX_VALUE);
+        card.getChildren().addAll(title, price, state, total);
+        if (!paid && !expired) {
+            card.getChildren().add(time);
         }
+        card.getChildren().addAll(spacer, buttonBox);
         return card;
     }
 

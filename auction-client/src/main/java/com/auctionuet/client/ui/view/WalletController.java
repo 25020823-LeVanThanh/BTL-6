@@ -63,6 +63,8 @@ public class WalletController {
 
     @FXML
     public void initialize() {
+        UiLayout.wrap(balanceLabel, frozenLabel, totalLabel, statusLabel);
+        UiLayout.listTooltips(transactionListView);
         setupTypeFilters();
         if (txSearchField != null) {
             txSearchField.textProperty().addListener((o, a, b) -> applyTxFilters());

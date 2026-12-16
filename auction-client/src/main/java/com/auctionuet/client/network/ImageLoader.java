@@ -228,6 +228,8 @@ public class ImageLoader {
             layout.setCenter(scrollPane);
             layout.setBottom(toolbar);
 
+            layout.setStyle("-fx-font-family: 'Be Vietnam Pro';");
+
             Scene scene = new Scene(layout, 850, 680);
             popupStage.setScene(scene);
             popupStage.show();

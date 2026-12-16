@@ -36,7 +36,7 @@ import java.util.Map;
 public class AuctionListController {
     private static final DateTimeFormatter DISPLAY_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final double CARD_GAP = 20.0;
-    private static final double MIN_CARD_WIDTH = 220.0;
+    private static final double MIN_CARD_WIDTH = 250.0;
     private static final int MAX_CARD_COLUMNS = 4;
 
     @FXML private FlowPane auctionGrid;
@@ -140,7 +140,7 @@ public class AuctionListController {
     private double calculateCardWidth(double availableWidth) {
         int columns = (int) ((availableWidth + CARD_GAP) / (MIN_CARD_WIDTH + CARD_GAP));
         columns = Math.max(1, Math.min(MAX_CARD_COLUMNS, columns));
-        return Math.floor((availableWidth - ((columns - 1) * CARD_GAP) - 2) / columns);
+        return UiLayout.cardWidth(availableWidth, CARD_GAP, columns);
     }
 
     /** Ép min/pref/max của thẻ bằng nhau để FlowPane không kéo giãn lệch. */
@@ -284,6 +284,7 @@ public class AuctionListController {
             statusBadge.getStyleClass().add("status-badge-open");
         }
 
+        statusBadge.setWrapText(true);
         VBox infoBox = new VBox(5);
         Label timeLabel = new Label("Kết thúc: " + formatTime(item.getEndTime()));
         Label sellerLabel = new Label("Người bán: " + UserDisplayNames.of(item.getSeller()));
@@ -298,17 +299,19 @@ public class AuctionListController {
             Label startTimeLabel = new Label("Bắt đầu: " + formatTime(item.getStartTime()));
             startTimeLabel.setStyle(subStyle);
             startTimeLabel.getStyleClass().add("text-secondary");
+            UiLayout.wrap(startTimeLabel);
             infoBox.getChildren().addAll(startTimeLabel, timeLabel, sellerLabel);
         } else {
             infoBox.getChildren().addAll(timeLabel, sellerLabel);
         }
 
+        UiLayout.wrap(title, price, timeLabel, sellerLabel);
         card.getChildren().addAll(title, price, statusBadge, infoBox);
         if (ClientSession.getInstance().isBidder()) {
             card.getChildren().add(createBidderActions(item, status));
         } else {
             Button btnDetail = new Button("Xem chi tiết");
-            btnDetail.getStyleClass().add("button");
+            UiLayout.compactButton(btnDetail);
             btnDetail.setMaxWidth(Double.MAX_VALUE);
             btnDetail.setOnAction(e -> openAuctionDetail(btnDetail, item));
             card.getChildren().add(btnDetail);
@@ -321,7 +324,7 @@ public class AuctionListController {
         VBox actions = new VBox(6);
 
         Button registerButton = new Button("Đăng ký đấu giá");
-        registerButton.getStyleClass().add("button");
+        UiLayout.compactButton(registerButton);
         registerButton.setMaxWidth(Double.MAX_VALUE);
         // Chỉ phiên đang chạy mới cho vào màn đặt giá.
         registerButton.setDisable(status != AuctionStatus.RUNNING);
@@ -329,6 +332,8 @@ public class AuctionListController {
 
         Hyperlink detailLink = new Hyperlink("Xem chi tiết thông tin");
         detailLink.getStyleClass().add("auction-detail-link");
+        detailLink.setWrapText(true);
+        detailLink.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         detailLink.setOnAction(e -> openAuctionDetail(detailLink, item));
 
         HBox detailLinkBox = new HBox(detailLink);

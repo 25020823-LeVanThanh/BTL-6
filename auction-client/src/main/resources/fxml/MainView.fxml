@@ -23,17 +23,17 @@
 
             <!-- Tên App -->
             <Label text="AuctionUET" textFill="#d6ae58" alignment="CENTER">
-                <font><Font name="System Bold" size="42.0" /></font>
+                <font><Font name="Be Vietnam Pro Bold" size="42.0" /></font>
             </Label>
 
             <!-- Slogan -->
             <Label text="Uy tín tạo khác biệt" textFill="#f5e0a3" alignment="CENTER">
-                <font><Font name="System" size="22.0" /></font>
+                <font><Font name="Be Vietnam Pro Regular" size="22.0" /></font>
             </Label>
 
             <!-- Mô tả nhỏ -->
             <Label text="Nền tảng đấu giá trực tuyến uy tín&#10;dành cho mọi nhà" textFill="#cdbb88" wrapText="true" alignment="CENTER" textAlignment="CENTER">
-                <font><Font size="16.0" /></font>
+                <font><Font name="Be Vietnam Pro Regular" size="16.0" /></font>
                 <VBox.margin><Insets top="10.0" /></VBox.margin>
             </Label>
         </children>

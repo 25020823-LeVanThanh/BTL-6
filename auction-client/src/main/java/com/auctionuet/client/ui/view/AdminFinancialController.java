@@ -59,6 +59,8 @@ public class AdminFinancialController {
         setupTableLayout();
         setupTypeFilter();
         setupColumns();
+        UiLayout.tableTooltips(timeColumn, userColumn, typeColumn, amountColumn, auctionColumn, descriptionColumn);
+        UiLayout.wrap(statusLabel);
         loadDashboard();
     }
 

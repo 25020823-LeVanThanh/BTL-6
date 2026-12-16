@@ -18,7 +18,7 @@
     </padding>
     <children>
         <Label styleClass="text-heading" text="Quản lý người dùng">
-            <font><Font name="System Bold" size="25.0" /></font>
+            <font><Font name="Be Vietnam Pro Bold" size="25.0" /></font>
         </Label>
         <HBox alignment="CENTER_LEFT" spacing="10.0">
             <children>

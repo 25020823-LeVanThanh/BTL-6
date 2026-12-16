@@ -20,7 +20,7 @@
             <children>
                 <Label styleClass="text-heading" text="💰 VÍ TIỀN CỦA TÔI">
                     <font>
-                        <Font name="System Bold" size="28.0" />
+                        <Font name="Be Vietnam Pro Bold" size="28.0" />
                     </font>
                 </Label>
 
@@ -38,7 +38,7 @@
               -fx-font-size: 20px;
               -fx-font-weight: bold;">
                                 <font>
-                                    <Font name="System Bold" size="20.0" />
+                                    <Font name="Be Vietnam Pro Bold" size="20.0" />
                                 </font>
                             </Label>
                         </HBox>
@@ -54,7 +54,7 @@
                                    style="-fx-text-fill: #d6ae58;
                                           -fx-font-size: 20px;
                                           -fx-font-weight: bold;">
-                                <font><Font name="System Bold" size="20.0" /></font>
+                                <font><Font name="Be Vietnam Pro Bold" size="20.0" /></font>
                             </Label>
                         </HBox>
 
@@ -70,7 +70,7 @@
                                        styleClass="text-accent"
                                        text="0 VNĐ"
                                        style="-fx-text-fill: #d6ae58;">
-                                    <font><Font name="System Bold" size="20.0" /></font>
+                                    <font><Font name="Be Vietnam Pro Bold" size="20.0" /></font>
                                 </Label>
                             </HBox>
                         </VBox>
@@ -136,23 +136,23 @@
                 <VBox spacing="15.0" styleClass="card-bg wallet-card">
                     <children>
                         <Label styleClass="text-primary" text="THỐNG KÊ GIAO DỊCH">
-                            <font><Font name="System Bold" size="18.0" /></font>
+                            <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                         </Label>
                         <FlowPane fx:id="txFilterBar" hgap="10.0" vgap="10.0" />
-                        <HBox spacing="24.0">
+                        <FlowPane hgap="24.0" vgap="8.0">
                             <children>
                                 <Label fx:id="statDepositLabel" styleClass="text-secondary" text="Tổng nạp: 0 VND" />
                                 <Label fx:id="statWithdrawLabel" styleClass="text-secondary" text="Tổng rút: 0 VND" />
                                 <Label fx:id="statPaymentLabel" styleClass="text-secondary" text="Tổng thanh toán: 0 VND" />
                             </children>
-                        </HBox>
+                        </FlowPane>
                     </children>
                 </VBox>
 
                 <VBox spacing="15.0" styleClass="card-bg wallet-card">
                     <children>
                         <Label styleClass="text-primary" text="LỊCH SỬ GIAO DỊCH">
-                            <font><Font name="System Bold" size="18.0" /></font>
+                            <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                         </Label>
                         <HBox alignment="CENTER_LEFT" spacing="12.0">
                             <children>

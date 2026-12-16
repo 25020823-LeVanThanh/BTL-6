@@ -42,7 +42,7 @@
                   <Label styleClass="text-heading"
                          text="📦 Lịch sử vật phẩm">
                      <font>
-                        <Font name="System Bold" size="26.0" />
+                        <Font name="Be Vietnam Pro Bold" size="26.0" />
                      </font>
                   </Label>
                </children>

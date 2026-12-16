@@ -65,6 +65,7 @@ public class AdminUsersController {
         usernameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getUsername()));
         roleColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getRole().name()));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(ItemDtoLabels.accountStatus(cell.getValue().getStatus())));
+        UiLayout.tableTooltips(usernameColumn, roleColumn, statusColumn);
         // Mỗi dòng bảng tự tạo nút Khóa/Mở khóa theo trạng thái hiện tại.
         actionColumn.setCellFactory(column -> new TableCell<>() {
             private final Button actionButton = new Button();
