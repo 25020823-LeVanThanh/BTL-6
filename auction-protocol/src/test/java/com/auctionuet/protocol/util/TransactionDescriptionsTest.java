@@ -11,9 +11,9 @@ class TransactionDescriptionsTest {
 
 	@ParameterizedTest
 	@CsvSource({
-			"PAYMENT, true, iPhone, 'tiền do bán vật phẩm \"iPhone\"'",
-			"PAYMENT, false, iPhone, 'tiền do mua vật phẩm \"iPhone\"'",
-			"PAYMENT, false, , 'tiền do mua vật phẩm \"không rõ\"'",
+			"PAYMENT, true, iPhone, 'Tiền do bán vật phẩm \"iPhone\"'",
+			"PAYMENT, false, iPhone, 'Tiền do mua vật phẩm \"iPhone\"'",
+			"PAYMENT, false, , 'Tiền do mua vật phẩm \"Không rõ\"'",
 			"DEPOSIT, false, , Nạp tiền vào ví",
 			"WITHDRAW, false, , Rút tiền từ ví",
 			"HOLD, false, Laptop, Đặt cọc phiên Laptop",
