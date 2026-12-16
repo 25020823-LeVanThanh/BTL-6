@@ -2,8 +2,10 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
+import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.protocol.dto.response.admin.AdminUserDTO;
 import com.auctionuet.protocol.dto.response.admin.FinancialSummaryDTO;
+import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.transaction.TransactionDTO;
 import com.auctionuet.protocol.enums.TransactionType;
 import javafx.application.Platform;
@@ -14,12 +16,13 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.util.StringConverter;
+import javafx.scene.control.TextField;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Tổng quan tài chính của admin: số dư khả dụng, số dư đóng băng, doanh thu phạt
@@ -34,7 +37,7 @@ public class AdminFinancialController {
     @FXML private Label penaltyRevenueLabel;
     @FXML private Label statusLabel;
     @FXML private ComboBox<String> typeFilter;
-    @FXML private ComboBox<UserFilterOption> userFilter;
+    @FXML private TextField userSearchField;
     @FXML private TableView<TransactionDTO> transactionTable;
     @FXML private TableColumn<TransactionDTO, String> timeColumn;
     @FXML private TableColumn<TransactionDTO, String> userColumn;
@@ -44,78 +47,67 @@ public class AdminFinancialController {
     @FXML private TableColumn<TransactionDTO, String> descriptionColumn;
 
     private final AdminClient adminClient = new AdminClient();
+    private final AuctionClient auctionClient = new AuctionClient();
+    private List<AdminUserDTO> cachedUsers = List.of();
 
-    /** Gắn cột, bộ lọc loại giao dịch và converter của combo user, rồi tải tổng quan. */
     @FXML
     public void initialize() {
-        // Tự động phân bổ chiều rộng và khóa resize thủ công.
+        setupTableLayout();
+        setupTypeFilter();
+        setupColumns();
+        loadDashboard();
+    }
+
+    private void setupTableLayout() {
         transactionTable.setColumnResizePolicy(features -> {
             if (features.getColumn() != null) {
                 return false;
             }
-
-            return TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
-                    .call(features);
+            return TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS.call(features);
         });
-        // Khóa vị trí và căn giữa toàn bộ các cột.
         transactionTable.getColumns().forEach(column -> {
             column.setReorderable(false);
             column.setStyle("-fx-alignment: CENTER;");
         });
+    }
+
+    private void setupTypeFilter() {
         List<String> types = new ArrayList<>();
         types.add(ALL_TYPES);
         Arrays.stream(TransactionType.values()).map(Enum::name).forEach(types::add);
         typeFilter.setItems(FXCollections.observableArrayList(types));
         typeFilter.setValue(ALL_TYPES);
+    }
 
-        userFilter.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(UserFilterOption option) {
-                return option != null ? option.label : "";
-            }
-
-            @Override
-            public UserFilterOption fromString(String value) {
-                return null;
-            }
-        });
-
+    private void setupColumns() {
         timeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(formatTime(cell.getValue())));
         userColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getUsernameSnapshot()));
         typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getType().name()));
         amountColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(CurrencyFormatter.format(cell.getValue().getAmount())));
+                new ReadOnlyStringWrapper(AdminTxDisplay.amountText(cell.getValue())));
         auctionColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(valueOrDash(cell.getValue().getAuctionId())));
+                new ReadOnlyStringWrapper(AdminTxDisplay.auctionText(cell.getValue())));
         descriptionColumn.setCellValueFactory(cell ->
                 new ReadOnlyStringWrapper(valueOrDash(cell.getValue().getDescription())));
-
-        loadDashboard();
     }
 
-    /** Lọc bảng theo loại giao dịch và user đang chọn, không tải lại ba số tổng. */
     @FXML
     private void handleFilter() {
         loadTransactions();
     }
 
-    /** Đưa bộ lọc về "tất cả" rồi tải lại bảng giao dịch. */
     @FXML
     private void handleReset() {
         typeFilter.setValue(ALL_TYPES);
-        if (!userFilter.getItems().isEmpty()) {
-            userFilter.setValue(userFilter.getItems().get(0));
-        }
+        userSearchField.clear();
         loadTransactions();
     }
 
-    /** Tải lại cả tổng quan, danh sách user và bảng giao dịch. */
     @FXML
     private void handleRefresh() {
         loadDashboard();
     }
 
-    /** Một lần gọi nền lấy summary, user và giao dịch rồi vẽ cả ba phần. */
     private void loadDashboard() {
         String token = ClientSession.getInstance().getToken();
         if (token == null) {
@@ -123,19 +115,22 @@ public class AdminFinancialController {
             return;
         }
         TransactionType selectedType = selectedType();
-        String selectedUserId = selectedUserId();
+        String typedUser = userSearchField.getText();
         statusLabel.setText("Đang tải dữ liệu tài chính...");
         new Thread(() -> {
             try {
                 FinancialSummaryDTO summary = adminClient.getFinancialSummary(token);
                 List<AdminUserDTO> users = adminClient.getUsers(token, null, null, null);
-                List<TransactionDTO> transactions =
-                        adminClient.getGlobalTransactions(token, selectedUserId, selectedType);
+                String userId = resolveUserId(users, typedUser);
+                if (userId != null && userId.isEmpty()) {
+                    Platform.runLater(() -> showUserNotFound(summary, users));
+                    return;
+                }
+                List<TransactionDTO> transactions = loadEnrichedTransactions(token, userId, selectedType);
                 Platform.runLater(() -> {
                     renderSummary(summary);
-                    populateUsers(users, selectedUserId);
-                    transactionTable.setItems(FXCollections.observableArrayList(transactions));
-                    statusLabel.setText("Có " + transactions.size() + " giao dịch.");
+                    cachedUsers = users != null ? users : List.of();
+                    showTransactions(transactions);
                 });
             } catch (Exception e) {
                 Platform.runLater(() -> statusLabel.setText("Lỗi: " + e.getMessage()));
@@ -143,82 +138,103 @@ public class AdminFinancialController {
         }, "admin-financial-load").start();
     }
 
-    /** Chỉ gọi API danh sách giao dịch theo userId và loại đang chọn. */
     private void loadTransactions() {
         String token = ClientSession.getInstance().getToken();
         if (token == null) {
             statusLabel.setText("Phiên đăng nhập không hợp lệ.");
             return;
         }
-        String userId = selectedUserId();
+        String typedUser = userSearchField.getText();
+        String userId = resolveUserId(cachedUsers, typedUser);
+        if (userId != null && userId.isEmpty()) {
+            showUserNotFound(null, cachedUsers);
+            return;
+        }
         TransactionType type = selectedType();
         statusLabel.setText("Đang lọc giao dịch...");
         new Thread(() -> {
             try {
-                List<TransactionDTO> transactions = adminClient.getGlobalTransactions(token, userId, type);
-                Platform.runLater(() -> {
-                    transactionTable.setItems(FXCollections.observableArrayList(transactions));
-                    statusLabel.setText("Có " + transactions.size() + " giao dịch.");
-                });
+                List<TransactionDTO> transactions = loadEnrichedTransactions(token, userId, type);
+                Platform.runLater(() -> showTransactions(transactions));
             } catch (Exception e) {
                 Platform.runLater(() -> statusLabel.setText("Lỗi: " + e.getMessage()));
             }
         }, "admin-financial-filter").start();
     }
 
-    /** Hiện tổng số dư khả dụng, đóng băng và doanh thu phạt của cả hệ thống. */
+    private List<TransactionDTO> loadEnrichedTransactions(
+            String token, String userId, TransactionType type) throws Exception {
+        List<TransactionDTO> transactions = adminClient.getGlobalTransactions(token, userId, type);
+        AdminTxEnricher.enrich(transactions, safeAuctions(token));
+        return transactions;
+    }
+
+    private List<AuctionDTO> safeAuctions(String token) {
+        try {
+            List<AuctionDTO> auctions = auctionClient.getAuctions(token);
+            return auctions != null ? auctions : List.of();
+        } catch (Exception ignored) {
+            return List.of();
+        }
+    }
+
+    private void showTransactions(List<TransactionDTO> transactions) {
+        transactionTable.setItems(FXCollections.observableArrayList(transactions));
+        statusLabel.setText("Có " + transactions.size() + " giao dịch.");
+    }
+
+    private void showUserNotFound(FinancialSummaryDTO summary, List<AdminUserDTO> users) {
+        if (summary != null) {
+            renderSummary(summary);
+        }
+        if (users != null) {
+            cachedUsers = users;
+        }
+        transactionTable.setItems(FXCollections.observableArrayList());
+        statusLabel.setText("Không tìm thấy người dùng.");
+    }
+
     private void renderSummary(FinancialSummaryDTO summary) {
         CurrencyFormatter.setMoneyText(availableBalanceLabel, summary.getAvailableBalanceTotal());
         CurrencyFormatter.setMoneyText(frozenBalanceLabel, summary.getFrozenBalanceTotal());
         CurrencyFormatter.setMoneyText(penaltyRevenueLabel, summary.getPenaltyRevenueTotal());
     }
 
-    /** Đổ combo user, luôn có mục "Tất cả" ở đầu và giữ lựa chọn cũ nếu còn. */
-    private void populateUsers(List<AdminUserDTO> users, String selectedUserId) {
-        List<UserFilterOption> options = new ArrayList<>();
-        options.add(new UserFilterOption(null, "Tất cả người dùng"));
-        for (AdminUserDTO user : users) {
-            options.add(new UserFilterOption(user.getId(), user.getUsername()));
+    /** null = tất cả; "" = gõ rồi nhưng không khớp user. */
+    static String resolveUserId(List<AdminUserDTO> users, String typed) {
+        if (typed == null || typed.isBlank()) {
+            return null;
         }
-        userFilter.setItems(FXCollections.observableArrayList(options));
-        userFilter.setValue(options.stream()
-                .filter(option -> selectedUserId != null && selectedUserId.equals(option.id))
-                .findFirst()
-                .orElse(options.get(0)));
+        String key = typed.trim().toLowerCase(Locale.ROOT);
+        if (users == null || users.isEmpty()) {
+            return "";
+        }
+        for (AdminUserDTO user : users) {
+            if (user.getUsername() != null && user.getUsername().equalsIgnoreCase(key)) {
+                return user.getId();
+            }
+        }
+        for (AdminUserDTO user : users) {
+            if (user.getUsername() != null
+                    && user.getUsername().toLowerCase(Locale.ROOT).contains(key)) {
+                return user.getId();
+            }
+        }
+        return "";
     }
 
-    /** "Tất cả giao dịch" thành null để server không lọc theo loại. */
     private TransactionType selectedType() {
         String value = typeFilter.getValue();
         return value == null || ALL_TYPES.equals(value) ? null : TransactionType.valueOf(value);
     }
 
-    /** Id user đang lọc; mục "Tất cả" có id null. */
-    private String selectedUserId() {
-        UserFilterOption selected = userFilter.getValue();
-        return selected != null ? selected.id : null;
-    }
-
-    /** Giờ tạo giao dịch; thiếu thì dấu gạch. */
     private String formatTime(TransactionDTO transaction) {
         return transaction.getCreatedAt() != null
                 ? transaction.getCreatedAt().format(DISPLAY_TIME)
                 : "-";
     }
 
-    /** Chuỗi trống thành "-" cho ô bảng. */
     private String valueOrDash(String value) {
         return value != null && !value.isBlank() ? value : "-";
-    }
-
-    /** Một dòng trong combo người dùng: id gửi lên server, label hiện trên UI. */
-    private static final class UserFilterOption {
-        private final String id;
-        private final String label;
-
-        private UserFilterOption(String id, String label) {
-            this.id = id;
-            this.label = label;
-        }
     }
 }
