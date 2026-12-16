@@ -37,6 +37,7 @@ public class AdminSystemMonitorController implements DashboardContentLifecycle {
     /** Đánh dấu màn hình đang mở, gắn listener push và gửi lệnh subscribe. */
     @FXML
     public void initialize() {
+        UiLayout.wrap(statusLabel);
         active = true;
         ServerConnection.getInstance().setPushListener(this::onPushMessage);
         subscribe();

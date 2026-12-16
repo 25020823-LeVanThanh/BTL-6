@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -21,10 +22,10 @@
                         <VBox alignment="CENTER" spacing="15.0">
                             <children>
                                 <Label text="Đấu Giá UET - Bước Đệm Đến Thành Công" textFill="WHITE" styleClass="text-title-large">
-                                    <font><Font name="System Bold" size="29.0" /></font>
+                                    <font><Font name="Be Vietnam Pro Bold" size="29.0" /></font>
                                 </Label>
                                 <Label text="Hàng nghìn sản phẩm đang chờ bạn khám phá. Đừng bỏ lỡ!" textFill="#e0e0e0">
-                                    <font><Font size="16.0" /></font>
+                                    <font><Font name="Be Vietnam Pro Regular" size="16.0" /></font>
                                 </Label>
                                 <Button fx:id="btnExplore" mnemonicParsing="false" style="-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 12 30; -fx-font-size: 16px;" text="Khám phá ngay" />
                             </children>
@@ -36,27 +37,39 @@
                     <children>
                         <VBox alignment="CENTER" prefWidth="250.0" styleClass="card-bg" style="-fx-background-radius: 12; -fx-padding: 25;">
                             <children>
-                                <Label text="📦"><font><Font size="40.0" /></font></Label>
+                                <Label text="📦" styleClass="icon-font">
+                                    <font>
+                                        <Font name="System" size="40.0" />
+                                    </font>
+                                </Label>
                                 <Label fx:id="statAuctionCount" styleClass="text-primary" text="...">
-                                    <font><Font name="System Bold" size="26.0" /></font>
+                                    <font><Font name="Be Vietnam Pro Bold" size="26.0" /></font>
                                 </Label>
                                 <Label styleClass="text-secondary" text="Tổng phiên" />
                             </children>
                         </VBox>
                         <VBox alignment="CENTER" prefWidth="250.0" styleClass="card-bg" style="-fx-background-radius: 12; -fx-padding: 25;">
                             <children>
-                                <Label text="🟢"><font><Font size="40.0" /></font></Label>
+                                <Label text="🟢" styleClass="icon-font">
+                                    <font>
+                                        <Font name="System" size="40.0" />
+                                    </font>
+                                </Label>
                                 <Label fx:id="statRunningCount" styleClass="text-primary" text="...">
-                                    <font><Font name="System Bold" size="26.0" /></font>
+                                    <font><Font name="Be Vietnam Pro Bold" size="26.0" /></font>
                                 </Label>
                                 <Label styleClass="text-secondary" text="Đang diễn ra" />
                             </children>
                         </VBox>
                         <VBox alignment="CENTER" prefWidth="250.0" styleClass="card-bg" style="-fx-background-radius: 12; -fx-padding: 25;">
                             <children>
-                                <Label text="✅"><font><Font size="40.0" /></font></Label>
+                                <Label text="✅" styleClass="icon-font">
+                                    <font>
+                                        <Font name="System" size="40.0" />
+                                    </font>
+                                </Label>
                                 <Label fx:id="statFinishedCount" styleClass="text-primary" text="...">
-                                    <font><Font name="System Bold" size="26.0" /></font>
+                                    <font><Font name="Be Vietnam Pro Bold" size="26.0" /></font>
                                 </Label>
                                 <Label styleClass="text-secondary" text="Đã kết thúc" />
                             </children>
@@ -65,17 +78,17 @@
                 </HBox>
 
                 <Label styleClass="text-heading" text="⏰ Sắp kết thúc">
-                    <font><Font name="System Bold" size="24.0" /></font>
+                    <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
                     <VBox.margin><Insets top="20.0" /></VBox.margin>
                 </Label>
 
-                <HBox fx:id="endingSoonBox" spacing="20.0" styleClass="card-bg" style="-fx-padding: 30; -fx-background-radius: 12; -fx-border-color: #5a4a1a; -fx-border-radius: 12;">
+                <FlowPane fx:id="endingSoonBox" hgap="20.0" vgap="20.0" styleClass="card-bg" style="-fx-padding: 30; -fx-background-radius: 12; -fx-border-color: #5a4a1a; -fx-border-radius: 12;">
                     <children>
                         <Label fx:id="endingSoonPlaceholder" styleClass="text-secondary" text="Đang tải dữ liệu..." style="-fx-font-style: italic;">
-                            <font><Font size="16.0" /></font>
+                            <font><Font name="Be Vietnam Pro Regular" size="16.0" /></font>
                         </Label>
                     </children>
-                </HBox>
+                </FlowPane>
             </children>
         </VBox>
     </content>

@@ -144,6 +144,8 @@ public class BiddingController {
     /** Chuẩn bị ba ô tiền (bid tay, trần auto-bid, bước tăng). */
     @FXML
     public void initialize() {
+        UiLayout.wrap(titleLabel, sellerLabel, voiceBidStatusLabel, bidStatusLabel, autoBidStatusLabel);
+        UiLayout.listTooltips(bidHistoryList);
         CurrencyInputHelper.setupCurrencyInput(bidAmountField);
         CurrencyInputHelper.setupCurrencyInput(maxBidField);
         CurrencyInputHelper.setupCurrencyInput(incrementField);

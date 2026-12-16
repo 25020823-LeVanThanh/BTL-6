@@ -35,6 +35,10 @@ public class DashboardController {
 
     @FXML
     public void initialize() {
+        UiLayout.wrap(userNameLabel);
+        userNameLabel.setMaxWidth(240);
+        userNameLabel.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+        userNameLabel.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
         ClientSession.getInstance().addUserChangeListener(userChangeListener);
         renderUserHeader(ClientSession.getInstance().getCurrentUser());
 

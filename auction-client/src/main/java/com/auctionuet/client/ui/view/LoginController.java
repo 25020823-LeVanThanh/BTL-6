@@ -23,6 +23,11 @@ public class LoginController {
 
     private MainController mainController;
 
+    @FXML
+    public void initialize() {
+        UiLayout.wrap(errorLabel);
+    }
+
     /** MainController giữ panel bên phải, dùng khi chuyển sang màn đăng ký. */
     public void setMainController(MainController mainController) {
         this.mainController = mainController;

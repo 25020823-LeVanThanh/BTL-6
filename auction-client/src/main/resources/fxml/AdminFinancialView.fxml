@@ -22,33 +22,33 @@
             </padding>
             <children>
                 <Label styleClass="text-heading" text="Kiểm toán tài chính">
-                    <font><Font name="System Bold" size="25.0" /></font>
+                    <font><Font name="Be Vietnam Pro Bold" size="25.0" /></font>
                 </Label>
 
                 <HBox spacing="12.0">
                     <VBox spacing="8.0" styleClass="card-bg wallet-card" HBox.hgrow="ALWAYS">
                         <Label styleClass="text-secondary" text="Số dư khả dụng" />
                         <Label fx:id="availableBalanceLabel" styleClass="text-primary" text="0 VNĐ">
-                            <font><Font name="System Bold" size="18.0" /></font>
+                            <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                         </Label>
                     </VBox>
                     <VBox spacing="8.0" styleClass="card-bg wallet-card" HBox.hgrow="ALWAYS">
                         <Label styleClass="text-secondary" text="Tiền đang đóng băng" />
                         <Label fx:id="frozenBalanceLabel" styleClass="text-primary" text="0 VNĐ">
-                            <font><Font name="System Bold" size="18.0" /></font>
+                            <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                         </Label>
                     </VBox>
                     <VBox spacing="8.0" styleClass="card-bg wallet-card" HBox.hgrow="ALWAYS">
                         <Label styleClass="text-secondary" text="Doanh thu tiền phạt" />
                         <Label fx:id="penaltyRevenueLabel" styleClass="text-accent" text="0 VNĐ">
-                            <font><Font name="System Bold" size="18.0" /></font>
+                            <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                         </Label>
                     </VBox>
                 </HBox>
 
                 <VBox spacing="12.0" styleClass="card-bg wallet-card">
                     <Label styleClass="text-primary" text="Giao dịch toàn hệ thống">
-                        <font><Font name="System Bold" size="18.0" /></font>
+                        <font><Font name="Be Vietnam Pro Bold" size="18.0" /></font>
                     </Label>
                     <HBox alignment="CENTER_LEFT" spacing="10.0">
                         <ComboBox fx:id="typeFilter"

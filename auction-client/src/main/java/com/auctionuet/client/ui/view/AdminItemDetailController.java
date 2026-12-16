@@ -46,6 +46,8 @@ public class AdminItemDetailController {
 
     /** Màn danh sách truyền vật phẩm vào sau khi FXML đã tạo controller. */
     public void setItem(ItemDTO item) {
+        UiLayout.wrap(nameLabel, sellerLabel, typeLabel, conditionLabel, priceLabel,
+                createdLabel, descriptionLabel, specificationsLabel, statusMessage);
         currentItem = item;
         renderItem();
     }
