@@ -1890,3 +1890,12 @@
 .admin-tx-legend-total {
     -fx-border-color: transparent;
 }
+/* Mau chu vai tro dang nhap dong bo voi o ten dang nhap. */
+.combo-box.auth-login-role > .list-cell {
+    -fx-text-fill: #2d3b45;
+}
+
+/* Chữ gợi ý mật khẩu sử dụng màu riêng cho từng giao diện. */
+.label.auth-password-hint {
+    -fx-text-fill: #9aa3aa;
+}
