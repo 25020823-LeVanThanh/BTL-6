@@ -171,7 +171,7 @@ Kiểu ghi: `field: Type` · method client cần liệt kê rõ. Mọi request D
 
 | Class | Fields | Method bắt buộc (ngoài get/set field) |
 |-------|--------|----------------------------------------|
-| `LoginRequestDTO` | `username: String`, `password: String` | `validate()` · **chỉ** dùng cho `LOGIN` |
+| `LoginRequestDTO` | `username: String`, `password: String`, `role: String` (BIDDER/SELLER/ADMIN) | `validate()` · **chỉ** dùng cho `LOGIN` · cùng username khác role = tài khoản khác |
 | `RegisterRequestDTO` | `username: String`, `password: String`, `fullName: String`, `email: String`, `role: String` | `validate()` · `setRole(String)` và/hoặc `setRole(UserRole)` · **bắt buộc dùng cho `REGISTER`** |
 | `UpdateProfileRequestDTO` | `username: String`, `currentPassword: String`, `newPassword: String`, `fullName: String`, `email: String` | `validate()` · client đang `setUsername` / `setCurrentPassword` / `setNewPassword` |
 | `AmountRequestDTO` | `amount: double` | `validate()` · `setAmount` / `getAmount` |

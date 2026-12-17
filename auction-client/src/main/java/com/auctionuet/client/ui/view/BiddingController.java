@@ -21,6 +21,8 @@ import com.auctionuet.protocol.enums.BidType;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -37,6 +39,7 @@ import java.io.File;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import com.auctionuet.client.util.AudioRecorder;
@@ -107,6 +110,16 @@ public class BiddingController {
 
     @FXML
     private ListView<String> bidHistoryList;
+    @FXML
+    private Label liveChartTitleLabel;
+    @FXML
+    private LineChart<Number, Number> liveBidPriceChart;
+
+    private final XYChart.Series<Number, Number> liveBidPriceSeries = new XYChart.Series<>();
+    /** Giá bid theo thời gian (cũ → mới) để vẽ cửa sổ live. */
+    private final List<Double> liveBidAmounts = new ArrayList<>();
+    private double auctionStartingPrice;
+    private double auctionCurrentPrice;
 
     /** Id phiên đang mở trong phòng đặt giá. */
     private String currentAuctionId;
@@ -141,7 +154,7 @@ public class BiddingController {
     private final GeminiVoiceServiceClient voiceServiceClient = new GeminiVoiceServiceClient();
     private javafx.event.EventHandler<KeyEvent> keyHandler;
 
-    /** Chuẩn bị ba ô tiền (bid tay, trần auto-bid, bước tăng). */
+    /** Chuẩn bị ba ô tiền (bid tay, trần auto-bid, bước tăng) và chart live. */
     @FXML
     public void initialize() {
         UiLayout.wrap(titleLabel, sellerLabel, voiceBidStatusLabel, bidStatusLabel, autoBidStatusLabel);
@@ -149,6 +162,19 @@ public class BiddingController {
         CurrencyInputHelper.setupCurrencyInput(bidAmountField);
         CurrencyInputHelper.setupCurrencyInput(maxBidField);
         CurrencyInputHelper.setupCurrencyInput(incrementField);
+        setupLiveBidChart();
+    }
+
+    private void setupLiveBidChart() {
+        if (liveBidPriceChart == null) {
+            return;
+        }
+        if (liveChartTitleLabel != null) {
+            liveChartTitleLabel.setText(
+                    "📈 BIỂU ĐỒ GIÁ (" + BidPriceCharts.LIVE_WINDOW + " lượt gần nhất)");
+        }
+        BidPriceCharts.setup(liveBidPriceChart, liveBidPriceSeries);
+        refreshLiveBidChart();
     }
 
     /** Màn trước truyền id phiên: tải chi tiết, ví, lịch sử bid, subscribe push và kiểm tra Auto-Bid. */
@@ -176,12 +202,15 @@ public class BiddingController {
                     sellerLabel.setText("Người bán: " + UserDisplayNames.of(auction.getSeller()));
                     CurrencyFormatter.setMoneyText(priceLabel, auction.getCurrentPrice());
                     auctionDescription = auction.getDescription();
+                    auctionStartingPrice = resolveStartingPrice(auction);
+                    auctionCurrentPrice = auction.getCurrentPrice();
                     // Server chưa gửi số cọc thì lấy 10% giá khởi điểm.
                     auctionDepositAmount = auction.getDepositAmount() > 0
                             ? auction.getDepositAmount()
-                            : auction.getItem() != null ? auction.getItem().getStartingPrice() * 0.10 : 0;
+                            : auctionStartingPrice * 0.10;
                     currentUserDeposited = auction.isCurrentUserDeposited();
                     renderAuctionDeposit();
+                    refreshLiveBidChart();
 
                     if (auction.getCurrentHighestBid() != null) {
                         updateCurrentLeader(auction.getCurrentHighestBid().getBidder());
@@ -233,12 +262,62 @@ public class BiddingController {
     private void renderBidHistory(List<BidDTO> history) {
         List<BidDTO> ordered = BidHistoryOrder.chronological(history);
         bidHistoryList.getItems().clear();
+        liveBidAmounts.clear();
         for (BidDTO entry : ordered) {
             bidHistoryList.getItems().add(0, formatBid(entry));
+            liveBidAmounts.add(entry.getAmount());
         }
         if (!ordered.isEmpty()) {
-            updateCurrentLeader(ordered.get(ordered.size() - 1).getBidder());
+            BidDTO latest = ordered.get(ordered.size() - 1);
+            updateCurrentLeader(latest.getBidder());
+            auctionCurrentPrice = latest.getAmount();
         }
+        refreshLiveBidChart();
+    }
+
+    private void appendLiveBid(BidDTO bid) {
+        liveBidAmounts.add(bid.getAmount());
+        auctionCurrentPrice = bid.getAmount();
+        refreshLiveBidChart();
+    }
+
+    private void refreshLiveBidChart() {
+        if (liveBidPriceChart == null) {
+            return;
+        }
+        double fallback = auctionCurrentPrice > 0 ? auctionCurrentPrice : auctionStartingPrice;
+        BidPriceCharts.refreshLiveWindow(
+                liveBidPriceChart,
+                liveBidPriceSeries,
+                liveBidAmounts,
+                fallback,
+                resolveLiveIncrement());
+    }
+
+    private double resolveStartingPrice(AuctionDTO auction) {
+        if (auction.getStartingPrice() > 0) {
+            return auction.getStartingPrice();
+        }
+        if (auction.getItem() != null && auction.getItem().getStartingPrice() > 0) {
+            return auction.getItem().getStartingPrice();
+        }
+        return auction.getCurrentPrice();
+    }
+
+    /** Bước giá từ ô Auto-Bid nếu hợp lệ; không thì ~0.5% giá hiện tại. */
+    private double resolveLiveIncrement() {
+        try {
+            String raw = incrementField.getText() == null ? "" : incrementField.getText().replace(",", "").trim();
+            if (!raw.isEmpty()) {
+                double typed = Double.parseDouble(raw);
+                if (typed > 0) {
+                    return typed;
+                }
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        double base = auctionCurrentPrice > 0 ? auctionCurrentPrice : auctionStartingPrice;
+        return Math.max(BidPriceCharts.TICK_BASE, base * 0.005);
     }
 
     /**
@@ -262,6 +341,7 @@ public class BiddingController {
                 CurrencyFormatter.setMoneyText(priceLabel, bid.getAmount());
                 updateCurrentLeader(bid.getBidder(), true);
                 bidHistoryList.getItems().add(0, "Vừa xong - " + formatBid(bid));
+                appendLiveBid(bid);
                 if (isCurrentUser(bid.getBidder())) {
                     currentUserDeposited = true;
                     renderAuctionDeposit();
