@@ -9,6 +9,7 @@ import com.auctionuet.server.manager.AuctionManager;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -19,6 +20,7 @@ public final class ConnectionHub {
     private AuctionSubscriptionRegistry auctionSubscriptions;
     private final Set<ClientHandler> clients = ConcurrentHashMap.newKeySet();
     private final Set<ClientHandler> monitors = ConcurrentHashMap.newKeySet();
+    private final Map<ClientHandler, String> userByClient = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
 
 
@@ -31,10 +33,37 @@ public final class ConnectionHub {
     public void disconnected(ClientHandler client) {
         clients.remove(client);
         monitors.remove(client);
+        userByClient.remove(client);
         if(auctionSubscriptions!=null){
             auctionSubscriptions.unsubscribeAll(client);
         }
         publish();
+    }
+
+    /** Gắn socket với user sau khi đăng nhập / request có token hợp lệ. */
+    public void bindUser(ClientHandler client, String userId) {
+        if (client == null || userId == null || userId.isBlank()) {
+            return;
+        }
+        userByClient.put(client, userId);
+    }
+
+    public void unbind(ClientHandler client) {
+        if (client != null) {
+            userByClient.remove(client);
+        }
+    }
+
+    /** Đẩy JSON push tới mọi socket đang gắn với userId. */
+    public void pushToUser(String userId, String json) {
+        if (userId == null || userId.isBlank() || json == null) {
+            return;
+        }
+        for (Map.Entry<ClientHandler, String> entry : userByClient.entrySet()) {
+            if (userId.equals(entry.getValue())) {
+                entry.getKey().send(json);
+            }
+        }
     }
 
     public void subscribe(ClientHandler client) {

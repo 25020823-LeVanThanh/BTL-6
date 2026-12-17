@@ -53,10 +53,11 @@
         </HBox>
         <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="usernameColumn" prefWidth="260.0" style="-fx-alignment: CENTER;" text="Username" />
-                <TableColumn fx:id="roleColumn" prefWidth="170.0" style="-fx-alignment: CENTER;" text="Vai trò" />
-                <TableColumn fx:id="statusColumn" prefWidth="170.0" style="-fx-alignment: CENTER;" text="Trạng thái" />
-                <TableColumn fx:id="actionColumn" prefWidth="170.0" style="-fx-alignment: CENTER;" text="Thao tác" />
+                <TableColumn fx:id="reputationColumn" prefWidth="150.0" style="-fx-alignment: CENTER;" text="Uy tín" />
+                <TableColumn fx:id="usernameColumn" prefWidth="240.0" style="-fx-alignment: CENTER;" text="Username" />
+                <TableColumn fx:id="roleColumn" prefWidth="150.0" style="-fx-alignment: CENTER;" text="Vai trò" />
+                <TableColumn fx:id="statusColumn" prefWidth="150.0" style="-fx-alignment: CENTER;" text="Trạng thái" />
+                <TableColumn fx:id="actionColumn" prefWidth="150.0" style="-fx-alignment: CENTER;" text="Thao tác" />
             </columns>
         </TableView>
         <HBox alignment="CENTER_LEFT">

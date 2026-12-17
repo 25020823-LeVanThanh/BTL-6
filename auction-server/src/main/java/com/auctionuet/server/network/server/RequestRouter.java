@@ -31,11 +31,16 @@ import com.auctionuet.server.mapper.ItemMapper;
 import com.auctionuet.protocol.dto.request.auth.LoginRequestDTO;
 import com.auctionuet.protocol.dto.request.auth.RegisterRequestDTO;
 import com.auctionuet.server.util.AccountKeys;
+import com.auctionuet.server.util.ReputationTransactionCounter;
 import com.auctionuet.protocol.dto.request.user.UpdateProfileRequestDTO;
 import com.auctionuet.protocol.dto.request.wallet.AmountRequestDTO;
 import com.auctionuet.protocol.dto.response.transaction.TransactionDTO;
 import com.auctionuet.protocol.dto.response.wallet.WalletResponseDTO;
 import com.auctionuet.protocol.enums.TransactionType;
+import com.auctionuet.protocol.PushActionType;
+import com.auctionuet.protocol.PushMessage;
+import com.auctionuet.protocol.dto.push.PushEvents;
+import com.auctionuet.protocol.util.ReputationCalculator;
 import com.auctionuet.protocol.util.TransactionDescriptions;
 import com.auctionuet.server.model.Wallet;
 
@@ -101,12 +106,13 @@ public final class RequestRouter {
         if (request == null || request.getAction() == null) {
             return Response.error("Request không hợp lệ");
         }
+        bindClientIfAuthed(request, client);
         try {
             return switch (request.getAction()) {
                 case PING -> Response.ok("pong");
-                case LOGIN -> login(request);
+                case LOGIN -> login(request, client);
                 case REGISTER -> register(request);
-                case LOGOUT -> logout(request);
+                case LOGOUT -> logout(request, client);
                 case GET_ALL_USERS -> listUsers(request);
                 case UPDATE_USER_STATUS -> updateUserStatus(request);
                 case ADMIN_CANCEL_AUCTION -> cancelAuction(request);
@@ -238,7 +244,7 @@ public final class RequestRouter {
                 toBidType(bid));
     }
 
-    private Response login(Request request) {
+    private Response login(Request request, ClientHandler client) {
         try {
             LoginRequestDTO dto = request.getDataAs(LoginRequestDTO.class);
             if (dto == null) {
@@ -256,6 +262,7 @@ public final class RequestRouter {
                 auth.logout(session.getToken());
                 return Response.unauthorized("Tài khoản đã bị khóa");
             }
+            hub.bindUser(client, user.getId());
             Map<String, Object> userBody = new LinkedHashMap<>();
             userBody.put("id", user.getId());
             userBody.put("username", usernameOf(user));
@@ -284,12 +291,13 @@ public final class RequestRouter {
         }
     }
 
-    private Response logout(Request request) {
+    private Response logout(Request request, ClientHandler client) {
         String token = request.getToken();
         if (token == null || token.isBlank()) {
             return Response.error("Thiếu token");
         }
         auth.logout(token);
+        hub.unbind(client);
         return Response.ok("Đăng xuất thành công");
     }
 
@@ -298,10 +306,11 @@ public final class RequestRouter {
         GetAllUsersRequestDTO filter = request.getData() == null
                 ? new GetAllUsersRequestDTO()
                 : request.getDataAs(GetAllUsersRequestDTO.class);
+        Map<String, Integer> reputationTx = ReputationTransactionCounter.count(auctions.listAll());
         List<AdminUserDTO> result = new ArrayList<>();
         for (User user : userService.getAllUsers()) {
             if (matches(user, filter)) {
-                result.add(toAdminUser(user));
+                result.add(toAdminUser(user, reputationTx.getOrDefault(user.getId(), 0)));
             }
         }
         return Response.ok(result);
@@ -316,8 +325,30 @@ public final class RequestRouter {
         if (account == null) {
             throw new IllegalArgumentException("Tài khoản không hợp lệ");
         }
-        account.setActive(update.getStatus() == AccountStatus.ACTIVE);
-        return Response.ok(toAdminUser(userService.updateUser(user)));
+        boolean blocking = update.getStatus() == AccountStatus.BLOCKED;
+        account.setActive(!blocking);
+        User saved = userService.updateUser(user);
+        if (blocking) {
+            notifyAccountBlocked(saved);
+        }
+        return Response.ok(toAdminUser(saved));
+    }
+
+    private void notifyAccountBlocked(User user) {
+        sessions.invalidateSessionsForUser(user.getId());
+        String message = "Tài khoản của bạn đã bị khóa bởi quản trị viên."
+                + " Bạn sẽ được đưa về màn hình đăng nhập.";
+        PushEvents.AccountBlockedPush data =
+                new PushEvents.AccountBlockedPush(user.getId(), message);
+        hub.pushToUser(user.getId(), new PushMessage(PushActionType.ACCOUNT_BLOCKED, data).toJson());
+    }
+
+    private void bindClientIfAuthed(Request request, ClientHandler client) {
+        if (client == null || request.getToken() == null || request.getToken().isBlank()) {
+            return;
+        }
+        sessions.getUserByToken(request.getToken())
+                .ifPresent(user -> hub.bindUser(client, user.getId()));
     }
     private Response deleteUser(Request request) {
         requireAdmin(request);
@@ -596,12 +627,19 @@ public final class RequestRouter {
     }
 
     private AdminUserDTO toAdminUser(User user) {
+        int tx = ReputationTransactionCounter.count(auctions.listAll())
+                .getOrDefault(user.getId(), 0);
+        return toAdminUser(user, tx);
+    }
+
+    private AdminUserDTO toAdminUser(User user, int reputationTransactions) {
         Role role = user.getRole();
         return new AdminUserDTO(
                 user.getId(),
                 usernameOf(user),
                 role == null ? null : UserRole.valueOf(role.name()),
-                statusOf(user));
+                statusOf(user),
+                ReputationCalculator.starsFromTransactions(reputationTransactions));
     }
 
     private User requireUser(Request request) {

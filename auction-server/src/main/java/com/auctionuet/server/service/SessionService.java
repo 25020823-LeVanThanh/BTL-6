@@ -8,4 +8,6 @@ public interface SessionService {
     Optional<User> getUserByToken(String token);
     boolean isValidSession(String token);
     void invalidateSession(String token);
+    /** Xóa mọi phiên đang mở của user (vd. khi admin khóa tài khoản). */
+    void invalidateSessionsForUser(String userId);
 }
