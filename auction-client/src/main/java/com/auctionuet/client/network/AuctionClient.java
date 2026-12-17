@@ -20,23 +20,10 @@ public class AuctionClient {
             String title,
             String description,
             int antiSnipingWindowSeconds,
-            int antiSnipingExtensionSeconds) throws Exception {
-        return createAuction(token, itemId, startTime, endTime, title, description,
-                antiSnipingWindowSeconds, antiSnipingExtensionSeconds, 1, 0);
-    }
-
-    /** depositAmount <= 0: server tự tính tiền cọc mặc định. */
-    public AuctionDTO createAuction(
-            String token,
-            String itemId,
-            LocalDateTime startTime,
-            LocalDateTime endTime,
-            String title,
-            String description,
-            int antiSnipingWindowSeconds,
             int antiSnipingExtensionSeconds,
             int quantity,
-            double depositAmount) throws Exception {
+            double depositAmount,
+            double bidIncrement) throws Exception {
         CreateAuctionRequestDTO data = new CreateAuctionRequestDTO();
         data.setItemId(itemId);
         data.setStartTime(startTime);
@@ -47,6 +34,7 @@ public class AuctionClient {
         data.setAntiSnipingExtensionSeconds(antiSnipingExtensionSeconds);
         data.setQuantity(quantity);
         data.setDepositAmount(depositAmount);
+        data.setBidIncrement(bidIncrement);
 
         Response response = ServerConnection.getInstance()
                 .sendRequest(Request.fromDto(ActionType.CREATE_AUCTION, data, token));

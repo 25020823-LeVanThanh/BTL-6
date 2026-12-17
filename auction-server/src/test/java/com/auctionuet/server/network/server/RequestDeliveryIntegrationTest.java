@@ -140,6 +140,7 @@ class RequestDeliveryIntegrationTest {
 		body.put("antiSnipingWindowSeconds", 30);
 		body.put("antiSnipingExtensionSeconds", 30);
 		body.put("depositAmount", 100_000.0);
+		body.put("bidIncrement", 10_000.0);
 		body.put("quantity", 1);
 		return body;
 	}

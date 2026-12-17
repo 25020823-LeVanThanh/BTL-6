@@ -225,20 +225,30 @@
 
         <Separator style="-fx-background-color: #D6AE58; -fx-opacity: 0.35;" />
 
-        <VBox spacing="5.0">
-            <children>
-                <Label styleClass="text-secondary" text="Số lượng bán (*)" />
-                <Spinner fx:id="quantitySpinner"
-                         editable="true"
-                         minWidth="140.0"
-                         prefWidth="140.0"
-                         maxWidth="140.0"
-                         minHeight="42.0"
-                         prefHeight="42.0"
-                         maxHeight="42.0"
-                         styleClass="time-spinner" />
-            </children>
-        </VBox>
+        <HBox spacing="20.0">
+            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                <children>
+                    <Label styleClass="text-secondary" text="Số lượng bán (*)" />
+                    <Spinner fx:id="quantitySpinner"
+                             editable="true"
+                             minWidth="140.0"
+                             prefWidth="140.0"
+                             maxWidth="140.0"
+                             minHeight="42.0"
+                             prefHeight="42.0"
+                             maxHeight="42.0"
+                             styleClass="time-spinner" />
+                </children>
+            </VBox>
+            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                <children>
+                    <Label styleClass="text-secondary" text="Bước nhảy tối thiểu (*)" />
+                    <TextField fx:id="bidIncrementField"
+                               promptText="VD: 10000"
+                               styleClass="text-field" />
+                </children>
+            </VBox>
+        </HBox>
 
         <HBox spacing="20.0">
             <VBox spacing="5.0" HBox.hgrow="ALWAYS">
