@@ -350,9 +350,9 @@ public class ProfileController {
                         ? soldCount
                         : countParticipatedAuctions(token, myUserId, allAuctions);
 
-                int reputationTx = AuctionReputationCounter.count(allAuctions)
-                        .getOrDefault(myUserId, 0);
-                String reputation = calculateReputation(reputationTx);
+                UserRole role = isSeller ? UserRole.SELLER : UserRole.BIDDER;
+                String reputation = ReputationCalculator.format(
+                        AuctionReputationCounter.starsFor(role, myUserId, allAuctions));
 
                 Platform.runLater(() -> {
                     statWonLabel.setText(String.valueOf(wonCount));
@@ -529,11 +529,6 @@ public class ProfileController {
         return status == AuctionStatus.OPEN
                 || status == AuctionStatus.RUNNING
                 || status == AuctionStatus.WAITING_PAYMENT;
-    }
-
-    /** 0–1 giao dịch = 1 sao, mỗi 2 giao dịch thêm 1 sao, tối đa 5. */
-    private String calculateReputation(int totalTransactions) {
-        return ReputationCalculator.format(ReputationCalculator.starsFromTransactions(totalTransactions));
     }
 
     /** Đưa bốn ô thống kê về 0 và một sao khi chưa tải được. */

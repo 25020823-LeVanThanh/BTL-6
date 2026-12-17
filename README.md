@@ -88,7 +88,15 @@ mvn -pl auction-protocol,auction-server -am test
 ### Chạy Server
 
 ```bash
-mvn -pl auction-server -am exec:java
+mvn -pl auction-server -am install -DskipTests
+mvn -pl auction-server spring-boot:run
+```
+
+Hoặc:
+
+```bash
+mvn -pl auction-server -am install -DskipTests
+mvn -pl auction-server exec:java
 ```
 
 ### Chạy Client
