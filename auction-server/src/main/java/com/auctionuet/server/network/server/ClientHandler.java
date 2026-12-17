@@ -37,14 +37,20 @@ public final class ClientHandler implements Runnable {
                 new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
             while (open.get() && (line = in.readLine()) != null) {
-                Request request = MessageSerializer.deserialize(line);
                 Response response;
-                if (request == null) {
-                    response = Response.error("Request không hợp lệ (JSON/action không parse được)");
-                } else if (request.getAction() == null) {
-                    response = Response.error("Request không hợp lệ (thiếu action)");
-                } else {
-                    response = router.route(request, this);
+                try {
+                    Request request = MessageSerializer.deserialize(line);
+                    if (request == null) {
+                        response = Response.error("Request không hợp lệ (JSON/action không parse được)");
+                    } else if (request.getAction() == null) {
+                        response = Response.error("Request không hợp lệ (thiếu action)");
+                    } else {
+                        response = router.route(request, this);
+                    }
+                } catch (Throwable t) {
+                    String msg = t.getMessage();
+                    response = Response.error(msg != null && !msg.isBlank() ? msg : "Lỗi server");
+                    t.printStackTrace();
                 }
                 send(response.toJson());
             }
