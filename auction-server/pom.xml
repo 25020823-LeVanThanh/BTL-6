@@ -98,7 +98,8 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
                 <configuration>
-                    <mainClass>com.auctionuet.server.network.server.AuctionServer</mainClass>
+                    <skip>false</skip>
+                    <mainClass>com.auctionuet.server.ServerApp</mainClass>
                 </configuration>
             </plugin>
             <plugin>

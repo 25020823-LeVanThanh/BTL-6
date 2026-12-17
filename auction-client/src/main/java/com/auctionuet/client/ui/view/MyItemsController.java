@@ -344,7 +344,7 @@ public class MyItemsController {
         }
     }
 
-    /** Thẻ bidder: ảnh trên, thông tin dưới, một nút Thanh toán / Giao hàng / Đã giao. */
+    /** Thẻ bidder: Thanh toán → Giao hàng → Xác nhận → Đã giao. */
     private VBox createWonItemCard(AuctionDTO auction) {
         VBox card = new VBox(12);
         card.getStyleClass().addAll("auction-card", "my-item-card");
@@ -412,28 +412,64 @@ public class MyItemsController {
         button.setAlignment(Pos.CENTER);
         button.setGraphicTextGap(10);
         applyWonActionStyle(button, action);
+        bindWonAction(button, auction, action);
+        return button;
+    }
+
+    private void bindWonAction(Button button, AuctionDTO auction, BidderWonItems.Action action) {
         if (action == BidderWonItems.Action.PAY) {
             button.setOnAction(e -> openPaymentsPage(button));
         } else if (action == BidderWonItems.Action.DELIVER) {
             button.setOnAction(e -> showDeliveryForm(auction));
+        } else if (action == BidderWonItems.Action.CONFIRM) {
+            button.setOnAction(e -> confirmDelivery(auction, button));
         } else {
             button.setDisable(true);
             button.setOpacity(0.55);
         }
-        return button;
     }
 
     private void applyWonActionStyle(Button button, BidderWonItems.Action action) {
-        Label icon = new Label(action == BidderWonItems.Action.PAY
-                ? "💳"
-                : (action == BidderWonItems.Action.DELIVER ? "🚚" : "✓"));
+        Label icon = new Label(wonActionIcon(action));
         icon.getStyleClass().add("icon-font");
         icon.setStyle("-fx-font-size: 14px;");
         button.setGraphic(icon);
-        button.setText(action == BidderWonItems.Action.PAY
-                ? "Thanh toán"
-                : (action == BidderWonItems.Action.DELIVER ? "Giao hàng" : "Đã giao"));
+        button.setText(wonActionText(action));
         button.setStyle("-fx-background-color: #d6ae58; -fx-text-fill: #1a1000; -fx-font-weight: bold;");
+    }
+
+    private static String wonActionIcon(BidderWonItems.Action action) {
+        return switch (action) {
+            case PAY -> "💳";
+            case DELIVER -> "🚚";
+            case CONFIRM -> "📦";
+            case DELIVERED -> "✓";
+        };
+    }
+
+    private static String wonActionText(BidderWonItems.Action action) {
+        return switch (action) {
+            case PAY -> "Thanh toán";
+            case DELIVER -> "Giao hàng";
+            case CONFIRM -> "Xác nhận đơn hàng";
+            case DELIVERED -> "Đã giao";
+        };
+    }
+
+    private void confirmDelivery(AuctionDTO auction, Button button) {
+        String token = ClientSession.getInstance().getToken();
+        button.setDisable(true);
+        new Thread(() -> {
+            try {
+                auctionClient.confirmDelivery(token, auction.getId());
+                Platform.runLater(this::loadMyItems);
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    button.setDisable(false);
+                    statusLabel.setText(e.getMessage());
+                });
+            }
+        }, "confirm-delivery").start();
     }
 
     private void openPaymentsPage(Node source) {

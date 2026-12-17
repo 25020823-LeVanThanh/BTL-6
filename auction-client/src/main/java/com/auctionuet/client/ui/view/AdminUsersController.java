@@ -26,7 +26,6 @@ import javafx.scene.control.ContentDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Danh sách tài khoản cho admin: tìm theo tên, lọc vai trò và trạng thái.
@@ -151,15 +150,13 @@ public class AdminUsersController {
         }, "admin-user-load").start();
     }
 
-    /** Tính sao giống Profile từ danh sách phiên — không phụ thuộc field server cũ. */
+    /** Sao theo role: bidder = tỉ lệ thanh toán; seller = tỉ lệ giao hàng đã xác nhận. */
     private List<AdminUserDTO> withReputationFromAuctions(String token, List<AdminUserDTO> users)
             throws Exception {
         List<AuctionDTO> auctions = auctionClient.getAuctions(token);
-        Map<String, Integer> txByUser = AuctionReputationCounter.count(auctions);
         List<AdminUserDTO> result = new ArrayList<>(users.size());
         for (AdminUserDTO user : users) {
-            int stars = ReputationCalculator.starsFromTransactions(
-                    txByUser.getOrDefault(user.getId(), 0));
+            int stars = AuctionReputationCounter.starsFor(user.getRole(), user.getId(), auctions);
             result.add(new AdminUserDTO(
                     user.getId(), user.getUsername(), user.getRole(), user.getStatus(), stars));
         }
