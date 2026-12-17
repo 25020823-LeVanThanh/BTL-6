@@ -1,55 +1,165 @@
-# AuctionUET
+# AuctionUET — Hệ thống đấu giá trực tuyến
 
-Hệ thống đấu giá trực tuyến: client JavaFX nói JSON qua TCP, server lắng nghe cổng **3307**.
+## Thông tin nhóm
 
-## Yêu cầu
+| MSSV | Họ và tên | Vai trò chính |
+|------|-----------|----------------|
+| 25020754 | Đặng Trần Quang | P1 — Auth / user / ví / persistence |
+| 25020830 | Vũ Hữu Thành | P2 — Catalog / vật phẩm / duyệt sản phẩm |
+| 25020823 | Lê Văn Thành | P3 — Engine đấu giá / bid / thanh toán phiên |
+| 25020665 | Nguyễn Phúc Lâm | P4 — UI JavaFX / envelope / admin hệ thống |
 
-- JDK 21
-- Maven 3.9 trở lên
+> Nhánh nộp bài: **`main`**. Commit cuối trước **23:59 ngày 18/12/2026**.
 
-Các lệnh chạy từ thư mục gốc của repo.
+---
 
-## Chạy server
+## 1. Mô tả bài toán và phạm vi hệ thống
 
-`AuctionServer.main` và `ServerApp.main` cùng gọi Spring Boot. Một context vừa chạy timer (`AuctionTimerTask`) vừa mở socket 3307 trên cùng `AuctionService` / `WalletService`. Không cần MySQL: dữ liệu nằm ở JSON.
+**AuctionUET** là hệ thống đấu giá trực tuyến theo mô hình **Client–Server**:
 
-```powershell
-mvn -pl auction-server -am compile
-mvn -pl auction-server -am exec:java
+- **Client** (JavaFX): giao diện cho Bidder, Seller, Admin.
+- **Server** (Spring Boot): xử lý nghiệp vụ, lưu MySQL (JPA), mở **socket TCP cổng 3307** trao đổi JSON theo module `auction-protocol`.
+- Hỗ trợ nhiều client đồng thời, cập nhật realtime (push) khi có bid / thay đổi phiên.
+
+**Phạm vi:** đăng ký–đăng nhập theo vai trò; quản lý ví; catalog vật phẩm và duyệt admin; tạo/chạy phiên đấu giá; đặt giá / auto-bid; anti-sniping; thanh toán khi thắng; giám sát admin.
+
+---
+
+## 2. Công nghệ, môi trường và yêu cầu cài đặt
+
+| Thành phần | Công nghệ |
+|------------|-----------|
+| Ngôn ngữ | Java **21** |
+| Build | Maven **3.9+** |
+| Client UI | JavaFX 21 (FXML) |
+| Server | Spring Boot, Spring Data JPA |
+| Giao tiếp | TCP socket + JSON (Gson) |
+| CSDL | MySQL 8.x |
+| Kiểm thử | JUnit 5 |
+
+**Cần cài trước khi chạy:**
+
+1. JDK 21
+2. Maven 3.9+
+3. MySQL đang chạy local; cấu hình `url` / `username` / `password` trong  
+   `auction-server/src/main/resources/application.yml` cho máy của bạn.
+
+---
+
+## 3. Cấu trúc thư mục / module chính
+
+```text
+BTL-6/
+├── pom.xml                 # Parent Maven (3 module)
+├── auction-protocol/       # Request/Response/Push, ActionType, DTO, enum
+├── auction-server/         # Spring Boot + socket :3307 + nghiệp vụ + MySQL
+├── auction-client/         # Ứng dụng JavaFX
+├── docs/                   # Tài liệu phân công, protocol
+├── ROLES.md                # Phân công theo file
+└── README.md
 ```
 
-Dòng `Auction socket đang nghe cổng 3307` nghĩa là server sẵn sàng. Giữ cửa sổ đó mở. Không có cổng HTTP.
+| Module | Vai trò |
+|--------|---------|
+| `auction-protocol` | Hợp đồng JSON chung (không chứa nghiệp vụ) |
+| `auction-server` | Auth, ví, catalog, đấu giá, admin, push realtime |
+| `auction-client` | UI theo role, kết nối `localhost:3307` |
 
-`AuctionServer` nhận mỗi dòng JSON `Request` (`action`, `data`, `token`) và trả một dòng `Response` (`type=RESPONSE`, `status`, `message`, `data`). Tin realtime là một dòng `type=PUSH`.
+Chi tiết phân công: [`ROLES.md`](ROLES.md), [`docs/WORK_BREAKDOWN.md`](docs/WORK_BREAKDOWN.md).
 
-Hiện socket xử lý:
+---
 
-- `PING`, `LOGIN`, `LOGOUT`
-- Admin: `GET_ALL_USERS`, `UPDATE_USER_STATUS`, `ADMIN_CANCEL_AUCTION`, `GET_FINANCIAL_SUMMARY`, `GET_GLOBAL_TRANSACTIONS`, `SUBSCRIBE_SYSTEM_MONITOR`, `UNSUBSCRIBE_SYSTEM_MONITOR`
-- Phiên và giá: `CREATE_AUCTION`, `START_AUCTION`, `GET_AUCTIONS`, `GET_AUCTION_DETAIL`, `PAY_AUCTION`, `GET_MY_PENDING_PAYMENTS`, `SUBSCRIBE`, `UNSUBSCRIBE`, `PLACE_BID`, `GET_BID_HISTORY`, `SET_AUTO_BID`, `CANCEL_AUTO_BID`, `CHECK_AUTO_BID`
+## 4. Lệnh build / chạy chương trình
 
-`LOGIN` đúng trả `status=OK`, `data.token`, `data.user` (`id`, `username`, `fullName`, `email`, `role`) và `data.mustChangePassword`. Sai mật khẩu trả `UNAUTHORIZED`. Token hết hạn trả `ERROR` với câu “Token không hợp lệ hoặc đã hết hạn”.
+Chạy từ **thư mục gốc** repo.
 
-Catalog và ví (`CREATE_ITEM`, `GET_WALLET`, `DEPOSIT`, …) vẫn trả `ERROR` “Chưa gắn handler” cho đến khi người 1 và người 2 gắn vào `RequestRouter`.
+### Build
 
-## Chạy client
-
-Cửa sổ server vẫn mở, rồi:
-
-```powershell
-mvn -pl auction-client -am javafx:run
+```bash
+mvn -pl auction-protocol,auction-server,auction-client -am clean install -DskipTests
 ```
 
-Client mặc định nối `localhost:3307`. Đăng nhập gửi `LOGIN`. Chi tiết client nằm trong `auction-client/README.md`. Không có lớp mock. `getTotalBalance`, `getCreatedAt`, `getDescription` và ctor `UserDTO` 3 tham số do người 1 thêm; client giữ nguyên lời gọi.
+### Kiểm thử
 
-## Kiểm thử
-
-```powershell
+```bash
 mvn -pl auction-protocol,auction-server -am test
 ```
 
-- `EnvelopeSmokeTest`: `Request`, `Response`, `PushMessage`, `NetworkGson` và `LocalDateTime` ISO-8601.
-- `SocketEnvelopeTest`: nối cổng thật, kiểm tra `PING` và `LOGIN`.
-- `SocketSpringContextTest`: socket và timer nằm trong cùng Spring context.
+### Chạy Server
 
-GitHub Actions chạy cùng lệnh đó khi có pull request vào `main` hoặc `dev`.
+```bash
+mvn -pl auction-server -am exec:java
+```
+
+### Chạy Client
+
+```bash
+mvn -pl auction-client -am javafx:run
+```
+
+---
+
+## 5. Thứ tự chạy Server / Client
+
+1. **MySQL** — đảm bảo MySQL đang chạy và cấu hình trong `application.yml` đúng.
+2. **Server** — mở terminal, chạy lệnh server ở mục 4, giữ cửa sổ mở. Khi thấy socket đang nghe cổng **3307** thì sẵn sàng.
+3. **Client** — mở terminal khác, chạy lệnh client. Có thể mở thêm nhiều terminal và chạy lại `javafx:run` để giả lập nhiều người dùng.
+
+**Thứ tự bắt buộc:** MySQL → Server → Client(s).
+
+> Spring Boot còn mở HTTP cổng **8080** (nội bộ/Swagger). Client đấu giá giao tiếp qua **socket TCP 3307**, không qua HTTP.
+
+---
+
+## 6. Danh sách chức năng đã hoàn thành
+
+### Tài khoản & phiên đăng nhập
+- Đăng ký / đăng nhập / đăng xuất (Bidder, Seller, Admin)
+- Hồ sơ, cập nhật thông tin, phân quyền theo role
+- Admin khóa/mở user, quản lý danh sách user
+
+### Ví & giao dịch
+- Xem số dư, nạp / rút
+- Lịch sử giao dịch ví
+- Cọc / hoàn / thanh toán gắn với phiên đấu giá
+
+### Catalog & vật phẩm (Seller / Admin)
+- Đăng / sửa / xóa vật phẩm (Electronics, Art, Vehicle, …)
+- Tồn kho: restock / withdraw
+- Admin duyệt / từ chối sản phẩm, cấu hình duyệt
+
+### Đấu giá (Seller / Bidder)
+- Tạo phiên, start phiên, danh sách & chi tiết phiên
+- Phòng đấu realtime (subscribe + push)
+- Đặt giá thủ công, lịch sử bid
+- Auto-bid
+- Anti-sniping (gia hạn cuối phiên)
+- Seller / Admin hủy phiên
+- Thanh toán khi thắng, yêu cầu giao hàng / pending payments
+
+### Admin hệ thống
+- Tổng hợp tài chính, giao dịch toàn hệ thống
+- Giám sát hệ thống (subscribe monitor)
+
+### Kỹ thuật đáng chú ý
+- Nhiều client đồng thời qua TCP
+- Cập nhật UI realtime khi có `PushMessage`
+- Xử lý lỗi nghiệp vụ (bid không hợp lệ, token hết hạn, …)
+- Kiểm thử protocol / socket (JUnit)
+
+---
+
+## 7. Video demo
+
+**Link video demo:** _(để trống — sẽ bổ sung sau)_
+
+Yêu cầu khi bổ sung: video 4–6 phút, chạy thật server + nhiều client, các chức năng chính và kịch bản kỹ thuật (xử lý lỗi, đấu giá đồng thời, realtime, tính năng nâng cao).
+
+---
+
+## 8. Tài liệu thêm
+
+- [`auction-client/README.md`](auction-client/README.md) — chi tiết client
+- [`docs/PROTOCOL_SPLIT.md`](docs/PROTOCOL_SPLIT.md) — protocol / message
+- [`docs/WORK_BREAKDOWN.md`](docs/WORK_BREAKDOWN.md) — breakdown công việc nhóm
+- [`ROLES.md`](ROLES.md) — phân công theo file

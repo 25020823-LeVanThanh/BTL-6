@@ -118,4 +118,17 @@ public class PushEvents {
         public long getSequence() { return sequence; }
         public LocalDateTime getCapturedAt() { return capturedAt; }
     }
+
+    public static class AccountBlockedPush {
+        private String userId;
+        private String message;
+
+        public AccountBlockedPush(String userId, String message) {
+            this.userId = userId;
+            this.message = message;
+        }
+
+        public String getUserId() { return userId; }
+        public String getMessage() { return message; }
+    }
 }

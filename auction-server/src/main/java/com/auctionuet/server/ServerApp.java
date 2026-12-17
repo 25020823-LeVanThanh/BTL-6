@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  */
 @SpringBootApplication
 @EnableScheduling
-public class ServerApp {
+public class  ServerApp {
     public static void main(String[] args) {
         SpringApplication app = new SpringApplication(ServerApp.class);
         app.setWebApplicationType(WebApplicationType.NONE);

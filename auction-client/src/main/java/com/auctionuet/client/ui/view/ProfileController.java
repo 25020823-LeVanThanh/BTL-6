@@ -12,6 +12,8 @@ import com.auctionuet.protocol.dto.response.user.UserDTO;
 import com.auctionuet.protocol.dto.response.wallet.WalletResponseDTO;
 import com.auctionuet.protocol.enums.AuctionStatus;
 import com.auctionuet.protocol.enums.UserRole;
+import com.auctionuet.protocol.util.AuctionReputationCounter;
+import com.auctionuet.protocol.util.ReputationCalculator;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -348,7 +350,9 @@ public class ProfileController {
                         ? soldCount
                         : countParticipatedAuctions(token, myUserId, allAuctions);
 
-                String reputation = calculateReputation((int) (wonCount + soldCount));
+                int reputationTx = AuctionReputationCounter.count(allAuctions)
+                        .getOrDefault(myUserId, 0);
+                String reputation = calculateReputation(reputationTx);
 
                 Platform.runLater(() -> {
                     statWonLabel.setText(String.valueOf(wonCount));
@@ -529,9 +533,7 @@ public class ProfileController {
 
     /** 0–1 giao dịch = 1 sao, mỗi 2 giao dịch thêm 1 sao, tối đa 5. */
     private String calculateReputation(int totalTransactions) {
-        // 0–1 giao dịch: 1 sao, cứ thêm 2 giao dịch thì thêm 1 sao, tối đa 5.
-        int stars = Math.min(5, Math.max(1, (totalTransactions / 2) + 1));
-        return "★".repeat(stars) + "☆".repeat(5 - stars);
+        return ReputationCalculator.format(ReputationCalculator.starsFromTransactions(totalTransactions));
     }
 
     /** Đưa bốn ô thống kê về 0 và một sao khi chưa tải được. */
