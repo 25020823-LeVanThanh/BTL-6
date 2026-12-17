@@ -132,6 +132,7 @@ public final class RequestRouter {
                 case PAY_AUCTION -> payAuction(request);
                 case GET_MY_PENDING_PAYMENTS -> getMyPendingPayments(request);
                 case REQUEST_DELIVERY -> requestDelivery(request);
+                case CONFIRM_DELIVERY -> confirmDelivery(request);
                 case SET_AUTO_BID -> setAutoBid(request);
                 case CANCEL_AUTO_BID -> cancelAutoBid(request);
                 case CHECK_AUTO_BID -> checkAutoBid(request);
@@ -306,11 +307,11 @@ public final class RequestRouter {
         GetAllUsersRequestDTO filter = request.getData() == null
                 ? new GetAllUsersRequestDTO()
                 : request.getDataAs(GetAllUsersRequestDTO.class);
-        Map<String, Integer> reputationTx = ReputationTransactionCounter.count(auctions.listAll());
+        var allAuctions = auctions.listAll();
         List<AdminUserDTO> result = new ArrayList<>();
         for (User user : userService.getAllUsers()) {
             if (matches(user, filter)) {
-                result.add(toAdminUser(user, reputationTx.getOrDefault(user.getId(), 0)));
+                result.add(toAdminUser(user, allAuctions));
             }
         }
         return Response.ok(result);
@@ -627,19 +628,19 @@ public final class RequestRouter {
     }
 
     private AdminUserDTO toAdminUser(User user) {
-        int tx = ReputationTransactionCounter.count(auctions.listAll())
-                .getOrDefault(user.getId(), 0);
-        return toAdminUser(user, tx);
+        return toAdminUser(user, auctions.listAll());
     }
 
-    private AdminUserDTO toAdminUser(User user, int reputationTransactions) {
+    private AdminUserDTO toAdminUser(User user, Iterable<Auction> allAuctions) {
         Role role = user.getRole();
+        int stars = ReputationCalculator.starsFromCounts(
+                ReputationTransactionCounter.forUser(role, user.getId(), allAuctions));
         return new AdminUserDTO(
                 user.getId(),
                 usernameOf(user),
                 role == null ? null : UserRole.valueOf(role.name()),
                 statusOf(user),
-                ReputationCalculator.starsFromTransactions(reputationTransactions));
+                stars);
     }
 
     private User requireUser(Request request) {
@@ -891,30 +892,62 @@ public final class RequestRouter {
         return Response.ok("PAID");
     }
 
-    /** Winner đã PAID gửi thông tin nhận hàng; đánh dấu đã giao. */
+    /** Winner đã PAID gửi địa chỉ nhận — chưa xác nhận đã nhận hàng. */
     private Response requestDelivery(Request request) {
         User user = requireUser(request);
         var dto = request.getDataAs(
                 com.auctionuet.protocol.dto.request.auction.RequestDeliveryDTO.class);
-        Auction auction = auctions.findById(dto.getAuctionId())
-                .or(() -> auctionRepository.findById(dto.getAuctionId()))
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
-        if (!user.getId().equals(auction.getWinnerId())) {
-            throw new AuthFailure(true, "Chỉ người thắng mới yêu cầu giao hàng");
-        }
-        if (!"PAID".equals(auction.getStatus())) {
-            throw new IllegalStateException("Chỉ yêu cầu giao hàng sau khi đã thanh toán");
-        }
+        Auction auction = requirePaidWinnerAuction(user, dto.getAuctionId());
         if (auction.getDeliveredAt() != null) {
-            throw new IllegalStateException("Phiên đã được đánh dấu giao hàng");
+            throw new IllegalStateException("Phiên đã được xác nhận giao hàng");
+        }
+        if (hasDeliveryRequest(auction)) {
+            throw new IllegalStateException("Đã gửi thông tin giao hàng");
         }
         auction.setDeliveryRecipientName(dto.getRecipientName().trim());
         auction.setDeliveryAddress(dto.getAddress().trim());
         auction.setDeliveryPhone(dto.getPhone().trim());
+        persistAuction(auction);
+        return Response.ok(toAuctionDto(auction, user));
+    }
+
+    /** Winner xác nhận đã nhận hàng → tăng uy tín seller (delivered). */
+    private Response confirmDelivery(Request request) {
+        User user = requireUser(request);
+        AuctionIdRequestDTO dto = request.getDataAs(AuctionIdRequestDTO.class);
+        Auction auction = requirePaidWinnerAuction(user, dto.getAuctionId());
+        if (!hasDeliveryRequest(auction)) {
+            throw new IllegalStateException("Chưa có thông tin giao hàng");
+        }
+        if (auction.getDeliveredAt() != null) {
+            throw new IllegalStateException("Phiên đã được xác nhận giao hàng");
+        }
         auction.setDeliveredAt(LocalDateTime.now());
+        persistAuction(auction);
+        return Response.ok(toAuctionDto(auction, user));
+    }
+
+    private Auction requirePaidWinnerAuction(User user, String auctionId) {
+        Auction auction = auctions.findById(auctionId)
+                .or(() -> auctionRepository.findById(auctionId))
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiên"));
+        if (!user.getId().equals(auction.getWinnerId())) {
+            throw new AuthFailure(true, "Chỉ người thắng mới thao tác giao hàng");
+        }
+        if (!"PAID".equals(auction.getStatus())) {
+            throw new IllegalStateException("Chỉ thao tác sau khi đã thanh toán");
+        }
+        return auction;
+    }
+
+    private static boolean hasDeliveryRequest(Auction auction) {
+        String name = auction.getDeliveryRecipientName();
+        return name != null && !name.isBlank();
+    }
+
+    private void persistAuction(Auction auction) {
         AuctionManager.getInstance().getStore().put(auction.getId(), auction);
         auctionRepository.save(auction);
-        return Response.ok(toAuctionDto(auction, user));
     }
 
     private Response setAutoBid(Request request) {

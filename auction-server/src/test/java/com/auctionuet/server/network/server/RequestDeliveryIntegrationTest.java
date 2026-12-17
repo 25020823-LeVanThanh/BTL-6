@@ -96,8 +96,15 @@ class RequestDeliveryIntegrationTest {
 			JsonObject result = ok(client.send(ActionType.REQUEST_DELIVERY, delivery, bidderToken))
 					.getAsJsonObject("data");
 			assertEquals("Nguyen Van A", result.get("deliveryRecipientName").getAsString());
-			assertNotNull(result.get("deliveredAt"));
+			assertTrue(result.get("deliveredAt") == null || result.get("deliveredAt").isJsonNull());
 			assertEquals("ERROR", status(client, ActionType.REQUEST_DELIVERY, delivery, bidderToken));
+
+			JsonObject confirmed = ok(client.send(
+					ActionType.CONFIRM_DELIVERY, Map.of("auctionId", auctionId), bidderToken))
+					.getAsJsonObject("data");
+			assertNotNull(confirmed.get("deliveredAt"));
+			assertEquals("ERROR", status(client, ActionType.CONFIRM_DELIVERY,
+					Map.of("auctionId", auctionId), bidderToken));
 		}
 	}
 

@@ -11,13 +11,14 @@ import java.util.Locale;
 /** Lọc phiên thắng của bidder và trạng thái nút hành động trên thẻ. */
 final class BidderWonItems {
     enum Action {
-        PAY, DELIVER, DELIVERED
+        PAY, DELIVER, CONFIRM, DELIVERED
     }
 
     enum Filter {
         ALL("Tất cả"),
         PAY("Thanh toán"),
         DELIVER("Giao hàng"),
+        CONFIRM("Xác nhận"),
         DELIVERED("Đã giao");
 
         private final String label;
@@ -75,6 +76,9 @@ final class BidderWonItems {
         return status == AuctionStatus.WAITING_PAYMENT || status == AuctionStatus.PAID;
     }
 
+    /**
+     * PAY → DELIVER (điền địa chỉ) → CONFIRM (xác nhận nhận hàng) → DELIVERED.
+     */
     static Action actionOf(AuctionDTO auction) {
         if (auction == null) {
             return Action.DELIVERED;
@@ -85,7 +89,18 @@ final class BidderWonItems {
         if (auction.getDeliveredAt() != null) {
             return Action.DELIVERED;
         }
+        if (hasDeliveryRequest(auction)) {
+            return Action.CONFIRM;
+        }
         return Action.DELIVER;
+    }
+
+    static boolean hasDeliveryRequest(AuctionDTO auction) {
+        if (auction == null) {
+            return false;
+        }
+        String name = auction.getDeliveryRecipientName();
+        return name != null && !name.isBlank();
     }
 
     static boolean matchesFilter(AuctionDTO auction, Filter filter) {

@@ -9,17 +9,16 @@ class ReputationCalculatorTest {
 
 	@ParameterizedTest
 	@CsvSource({
-			"0, 1, ★☆☆☆☆",
-			"1, 1, ★☆☆☆☆",
-			"2, 2, ★★☆☆☆",
-			"3, 2, ★★☆☆☆",
-			"4, 3, ★★★☆☆",
-			"8, 5, ★★★★★",
-			"99, 5, ★★★★★",
-			"-3, 1, ★☆☆☆☆"
+			"0, 0, 1, ★☆☆☆☆",
+			"0, 1, 1, ★☆☆☆☆",
+			"1, 1, 5, ★★★★★",
+			"1, 2, 3, ★★★☆☆",
+			"3, 4, 4, ★★★★☆",
+			"4, 5, 4, ★★★★☆",
+			"2, 5, 3, ★★★☆☆"
 	})
-	void starsFromTransactionsAndFormat(int transactions, int expectedStars, String expectedFormat) {
-		assertEquals(expectedStars, ReputationCalculator.starsFromTransactions(transactions));
+	void starsFromRatioAndFormat(int success, int total, int expectedStars, String expectedFormat) {
+		assertEquals(expectedStars, ReputationCalculator.starsFromRatio(success, total));
 		assertEquals(expectedFormat, ReputationCalculator.format(expectedStars));
 	}
 }
