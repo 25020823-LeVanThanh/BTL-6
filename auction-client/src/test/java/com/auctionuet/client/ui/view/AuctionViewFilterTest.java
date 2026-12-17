@@ -52,12 +52,19 @@ class AuctionViewFilterTest {
     }
 
     @Test
-    void blockingStatusesAreOpenRunningAndWaitingPayment() {
+    void blockingStatusesAreOpenAndRunningOnly() {
         assertTrue(AuctionViewFilter.isBlockingStatus(AuctionStatus.OPEN));
         assertTrue(AuctionViewFilter.isBlockingStatus(AuctionStatus.RUNNING));
-        assertTrue(AuctionViewFilter.isBlockingStatus(AuctionStatus.WAITING_PAYMENT));
+        assertFalse(AuctionViewFilter.isBlockingStatus(AuctionStatus.WAITING_PAYMENT));
         assertFalse(AuctionViewFilter.isBlockingStatus(AuctionStatus.PAID));
         assertFalse(AuctionViewFilter.isBlockingStatus(AuctionStatus.FINISHED));
+    }
+
+    @Test
+    void activeStatusesIncludeWaitingPayment() {
+        assertTrue(AuctionViewFilter.isActiveStatus(AuctionStatus.WAITING_PAYMENT));
+        assertTrue(AuctionViewFilter.isActiveStatus(AuctionStatus.RUNNING));
+        assertFalse(AuctionViewFilter.isActiveStatus(AuctionStatus.PAID));
     }
 
     private static AuctionDTO auction(String id, String itemId, AuctionStatus status, LocalDateTime end) {

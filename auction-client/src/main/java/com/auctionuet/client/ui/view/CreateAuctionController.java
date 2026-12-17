@@ -649,7 +649,7 @@ public class CreateAuctionController {
         }).start();
     }
 
-    /** Chỉ vật phẩm đã duyệt và không còn phiên OPEN/RUNNING/WAITING_PAYMENT. */
+    /** Chỉ vật phẩm đã duyệt, còn tồn kho, không còn phiên OPEN/RUNNING. */
     private List<ItemDTO> filterAuctionableItems(String token, List<ItemDTO> items) {
         List<ItemDTO> result = new ArrayList<>();
         if (items == null) {
@@ -666,7 +666,7 @@ public class CreateAuctionController {
         return result;
     }
 
-    /** Có phiên OPEN, RUNNING hoặc WAITING_PAYMENT thì vật phẩm chưa được tạo phiên mới. */
+    /** Có phiên OPEN hoặc RUNNING thì chưa tạo phiên mới (WAITING_PAYMENT không chặn). */
     private boolean hasBlockingAuction(String token, ItemDTO item) {
         try {
             List<AuctionDTO> auctions = itemClient.getItemAuctionHistory(token, item.getId());

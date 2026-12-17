@@ -44,7 +44,8 @@ public class AuthController {
             Map<String, Object> response = new HashMap<>();
             response.put("message", "Đăng ký tài khoản thành công");
             response.put("userId", createdUser.getId());
-            response.put("username", createdUser.getAccount().getUsername());
+            response.put("username", com.auctionuet.server.util.AccountKeys.display(
+                    createdUser.getAccount() != null ? createdUser.getAccount().getUsername() : null));
             response.put("role", createdUser.getRole());
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response); // Trả về HTTP 201 Created
@@ -59,9 +60,12 @@ public class AuthController {
         try {
             String username = request.get("username");
             String password = request.get("password");
+            String roleStr = request.get("role");
+            Role role = (roleStr != null && !roleStr.isBlank())
+                    ? Role.valueOf(roleStr.trim().toUpperCase())
+                    : null;
 
-            // Gọi AuthService xác thực mật khẩu; đúng thì tạo Session mới chứa token
-            Session session = authService.login(username, password);
+            Session session = authService.login(username, password, role);
 
             Map<String, Object> response = new HashMap<>();
             response.put("message", "Đăng nhập thành công");
