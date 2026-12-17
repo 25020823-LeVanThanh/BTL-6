@@ -67,7 +67,35 @@
     -fx-font-size: 14;
 }
 
+/* ==== LOGIN: đặt font cho đúng từng ô đăng nhập ==== */
+#passwordField {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+}
+
+#roleComboBox,
+#roleComboBox > .list-cell {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+}
+
+#roleComboBox {
+    -fx-min-height: 52px;
+    -fx-pref-height: 52px;
+}
+
+/* Vai trò đăng nhập dùng Be Vietnam Pro như ô tên đăng nhập. */
+.combo-box.auth-login-role,
+.combo-box.auth-login-role > .list-cell {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+}
+
 .combo-box-popup .list-view .list-cell {
+    -fx-font-family: "Be Vietnam Pro";
     -fx-padding: 8px;
 }
 
@@ -1093,8 +1121,26 @@
 /* ===== HIỂN THỊ MẬT KHẨU ===== */
 
 .password-field {
-    -fx-font-family: "System";
+    /* Font cho promptText và ký tự che mật khẩu. */
+    -fx-font-family: "Be Vietnam Pro";
     -fx-font-size: 13px;
     -fx-font-weight: normal;
     -fx-min-height: 42px;
+}
+/* ===== FONT GỢI Ý MẬT KHẨU VÀ CHÂN TRANG ĐĂNG NHẬP ===== */
+.label.auth-password-hint {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+}
+
+.label.auth-signup-text,
+.hyperlink.auth-signup-link {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+}
+
+.hyperlink.auth-signup-link {
+    -fx-padding: 0;
 }
