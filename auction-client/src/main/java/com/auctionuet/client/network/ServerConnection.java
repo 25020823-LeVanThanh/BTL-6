@@ -1,15 +1,19 @@
 package com.auctionuet.client.network;
 
 import com.auctionuet.client.model.ClientSession;
+import com.auctionuet.client.ui.util.InAppConfirm;
 import com.auctionuet.client.ui.view.SceneManager;
 import com.auctionuet.protocol.ActionType;
+import com.auctionuet.protocol.PushActionType;
 import com.auctionuet.protocol.PushMessage;
 import com.auctionuet.protocol.Request;
 import com.auctionuet.protocol.Response;
+import com.auctionuet.protocol.dto.push.PushEvents;
 import com.auctionuet.protocol.util.NetworkGson;
 import com.google.gson.Gson;
 
 import javafx.application.Platform;
+import javafx.scene.Parent;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -40,6 +44,7 @@ public class ServerConnection {
     private boolean manualDisconnect;
     private volatile boolean connectionAlive;
     private volatile boolean authExpiredHandled;
+    private volatile boolean accountBlockedHandled;
     private int connectionGeneration;
 
     private PushListener pushListener;
@@ -69,6 +74,7 @@ public class ServerConnection {
         this.port = port;
         this.manualDisconnect = false;
         this.authExpiredHandled = false;
+        this.accountBlockedHandled = false;
 
         if (!isConnected()) {
             openSocket();
@@ -164,6 +170,10 @@ public class ServerConnection {
 
                     if ("PUSH".equals(type)) {
                         PushMessage push = gson.fromJson(line, PushMessage.class);
+                        if (push.getPushType() == PushActionType.ACCOUNT_BLOCKED) {
+                            handleAccountBlocked(push);
+                            continue;
+                        }
                         if (pushListener != null) {
                             pushListener.onPushMessage(push);
                         }
@@ -261,6 +271,37 @@ public class ServerConnection {
         authExpiredHandled = true;
         ClientSession.getInstance().clearSession();
         Platform.runLater(() -> SceneManager.getInstance().switchScene("/fxml/MainView.fxml"));
+    }
+
+    private void handleAccountBlocked(PushMessage push) {
+        if (accountBlockedHandled) {
+            return;
+        }
+        accountBlockedHandled = true;
+        String message = blockedMessage(push);
+        Platform.runLater(() -> showBlockedNotice(message));
+    }
+
+    private static String blockedMessage(PushMessage push) {
+        PushEvents.AccountBlockedPush data = push.getDataAs(PushEvents.AccountBlockedPush.class);
+        if (data != null && data.getMessage() != null && !data.getMessage().isBlank()) {
+            return data.getMessage();
+        }
+        return "Tài khoản của bạn đã bị khóa bởi quản trị viên.";
+    }
+
+    private void showBlockedNotice(String message) {
+        Parent root = SceneManager.getInstance().currentRoot();
+        if (root == null) {
+            forceToLogin();
+            return;
+        }
+        InAppConfirm.notice(root, "TÀI KHOẢN BỊ KHÓA", message, "Đã hiểu", this::forceToLogin);
+    }
+
+    private void forceToLogin() {
+        ClientSession.getInstance().clearSession();
+        SceneManager.getInstance().switchScene("/fxml/MainView.fxml");
     }
 
     private boolean isAuthExpiredMessage(String message) {

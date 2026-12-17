@@ -78,6 +78,12 @@ public final class InAppConfirm {
 
     /** Thông báo một nút (vd. hết hàng). */
     public static void notice(Node anchor, String heading, String message, String buttonText) {
+        notice(anchor, heading, message, buttonText, null);
+    }
+
+    /** Thông báo một nút; bấm xong chạy onOk. Click nền không đóng nếu onOk != null (ép xác nhận). */
+    public static void notice(
+            Node anchor, String heading, String message, String buttonText, Runnable onOk) {
         Label head = new Label(heading);
         head.getStyleClass().add("confirm-notice-title");
         configureLabel(head);
@@ -92,9 +98,15 @@ public final class InAppConfirm {
         actions.setMaxHeight(Double.NEGATIVE_INFINITY);
 
         VBox card = cardOf(head, body, actions);
-        StackPane overlay = buildOverlay(card);
+        boolean forced = onOk != null;
+        StackPane overlay = forced ? buildForcedOverlay(card) : buildOverlay(card);
         Pane host = attach(anchor, overlay);
-        ok.setOnAction(e -> host.getChildren().remove(overlay));
+        ok.setOnAction(e -> {
+            host.getChildren().remove(overlay);
+            if (onOk != null) {
+                onOk.run();
+            }
+        });
     }
 
     public static void prompt(Node anchor, String title, String hint, Consumer<String> onSubmit) {
@@ -201,14 +213,7 @@ public final class InAppConfirm {
     }
 
     private static StackPane buildOverlay(VBox card) {
-        StackPane overlay = new StackPane(card);
-        overlay.getStyleClass().addAll("confirm-overlay", OVERLAY_MARK);
-        overlay.setMinSize(0, 0);
-        overlay.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        overlay.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        overlay.setAlignment(Pos.CENTER);
-        StackPane.setAlignment(card, Pos.CENTER);
-        overlay.setPickOnBounds(true);
+        StackPane overlay = baseOverlay(card);
         overlay.setOnMouseClicked(e -> {
             if (e.getTarget() == overlay) {
                 Pane parent = (Pane) overlay.getParent();
@@ -217,6 +222,23 @@ public final class InAppConfirm {
                 }
             }
         });
+        return overlay;
+    }
+
+    /** Overlay không đóng khi click nền — phải bấm nút. */
+    private static StackPane buildForcedOverlay(VBox card) {
+        return baseOverlay(card);
+    }
+
+    private static StackPane baseOverlay(VBox card) {
+        StackPane overlay = new StackPane(card);
+        overlay.getStyleClass().addAll("confirm-overlay", OVERLAY_MARK);
+        overlay.setMinSize(0, 0);
+        overlay.setPrefSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        overlay.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        overlay.setAlignment(Pos.CENTER);
+        StackPane.setAlignment(card, Pos.CENTER);
+        overlay.setPickOnBounds(true);
         return overlay;
     }
 
