@@ -78,8 +78,10 @@ class BidServiceImplTest {
         bidService.registerLive(runningAuction());
         bidService.placeBid("a1", "b1", 100);
 
-        assertThrows(InvalidBidException.class,
+        InvalidBidException ex = assertThrows(InvalidBidException.class,
                 () -> bidService.placeBid("a1", "b2", 105));
+        assertTrue(ex.getMessage().contains("bước nhảy tối thiểu"));
+        assertTrue(ex.getMessage().contains("110"));
     }
 
     @Test

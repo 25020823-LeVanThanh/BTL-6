@@ -120,6 +120,7 @@ public class BiddingController {
     private final List<Double> liveBidAmounts = new ArrayList<>();
     private double auctionStartingPrice;
     private double auctionCurrentPrice;
+    private double auctionBidIncrement;
 
     /** Id phiên đang mở trong phòng đặt giá. */
     private String currentAuctionId;
@@ -204,6 +205,9 @@ public class BiddingController {
                     auctionDescription = auction.getDescription();
                     auctionStartingPrice = resolveStartingPrice(auction);
                     auctionCurrentPrice = auction.getCurrentPrice();
+                    auctionBidIncrement = auction.getBidIncrement() > 0
+                            ? auction.getBidIncrement()
+                            : Math.max(1, auctionStartingPrice * 0.01);
                     // Server chưa gửi số cọc thì lấy 10% giá khởi điểm.
                     auctionDepositAmount = auction.getDepositAmount() > 0
                             ? auction.getDepositAmount()
@@ -304,7 +308,7 @@ public class BiddingController {
         return auction.getCurrentPrice();
     }
 
-    /** Bước giá từ ô Auto-Bid nếu hợp lệ; không thì ~0.5% giá hiện tại. */
+    /** Bước giá: ô Auto-Bid → bước phiên → ~0.5% giá hiện tại. */
     private double resolveLiveIncrement() {
         try {
             String raw = incrementField.getText() == null ? "" : incrementField.getText().replace(",", "").trim();
@@ -315,6 +319,9 @@ public class BiddingController {
                 }
             }
         } catch (NumberFormatException ignored) {
+        }
+        if (auctionBidIncrement > 0) {
+            return auctionBidIncrement;
         }
         double base = auctionCurrentPrice > 0 ? auctionCurrentPrice : auctionStartingPrice;
         return Math.max(BidPriceCharts.TICK_BASE, base * 0.005);

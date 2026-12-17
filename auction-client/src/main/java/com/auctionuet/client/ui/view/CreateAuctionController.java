@@ -5,6 +5,7 @@ import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.client.network.ItemClient;
 import com.auctionuet.client.ui.util.InAppConfirm;
 import com.auctionuet.client.ui.util.QuantitySpinners;
+import com.auctionuet.client.util.CurrencyInputHelper;
 import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
@@ -55,7 +56,7 @@ public class CreateAuctionController {
 
     @FXML private ComboBox<ItemDTO> itemComboBox;
     @FXML private Label durationLabel, statusLabel;
-    @FXML private TextField titleField, antiSnipingWindowField, antiSnipingExtensionField;
+    @FXML private TextField titleField, bidIncrementField, antiSnipingWindowField, antiSnipingExtensionField;
     @FXML private TextArea descArea;
     @FXML private DatePicker startDatePicker, endDatePicker;
     @FXML private Spinner<Integer> quantitySpinner;
@@ -72,6 +73,8 @@ public class CreateAuctionController {
     private String initialItemId;
     /** Tiêu đề tự điền lần trước, để không ghi đè tiêu đề người dùng đã sửa tay. */
     private String lastAutoTitle;
+    /** Bước nhảy tự gợi ý lần trước (1% giá SP), để không ghi đè số đã sửa tay. */
+    private String lastAutoIncrement;
     private final ToggleGroup startModeGroup = new ToggleGroup();
     private final ToggleGroup endModeGroup = new ToggleGroup();
     private int auctionTypedQty = 1;
@@ -82,6 +85,7 @@ public class CreateAuctionController {
     public void initialize() {
         UiLayout.wrap(statusLabel);
         setupItemComboBox();
+        CurrencyInputHelper.setupCurrencyInput(bidIncrementField);
         QuantitySpinners.setup(quantitySpinner, 1, QTY_TYPE_MAX, 1);
         quantitySpinner.getStyleClass().setAll("spinner", "time-spinner");
         bindAuctionTypedCapture();
@@ -91,6 +95,7 @@ public class CreateAuctionController {
         itemComboBox.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 syncQuantitySpinner(newVal);
+                suggestBidIncrement(newVal);
                 renderItemPreview(newVal);
                 syncTitleWithSelectedItem(newVal);
             } else {
@@ -377,6 +382,10 @@ public class CreateAuctionController {
         if (quantity == null) {
             return;
         }
+        Double bidIncrement = parseBidIncrement();
+        if (bidIncrement == null) {
+            return;
+        }
 
         statusLabel.setText("Đang xử lý...");
         statusLabel.setStyle("-fx-text-fill: #f39c12;");
@@ -385,6 +394,7 @@ public class CreateAuctionController {
         final int finalWindowSec = windowSec;
         final int finalExtSec = extensionSec;
         final int finalQty = quantity;
+        final double finalIncrement = bidIncrement;
 
         new Thread(() -> {
             try {
@@ -398,12 +408,44 @@ public class CreateAuctionController {
                         finalWindowSec,
                         finalExtSec,
                         finalQty,
-                        deposit);
+                        deposit,
+                        finalIncrement);
                 Platform.runLater(() -> onCreateSuccess(created));
             } catch (Exception e) {
                 Platform.runLater(() -> showError("Lỗi từ server: " + e.getMessage()));
             }
         }).start();
+    }
+
+    /** Gợi ý ~1% giá khởi điểm khi ô trống hoặc vẫn là gợi ý trước đó. */
+    private void suggestBidIncrement(ItemDTO item) {
+        String current = bidIncrementField.getText() == null ? "" : bidIncrementField.getText().trim();
+        double suggested = Math.max(1, item.getStartingPrice() * 0.01);
+        String suggestedText = String.format("%.0f", suggested);
+        if (current.isEmpty() || current.equals(lastAutoIncrement)) {
+            bidIncrementField.setText(suggestedText);
+            lastAutoIncrement = suggestedText;
+        }
+    }
+
+    private Double parseBidIncrement() {
+        String raw = bidIncrementField.getText() == null
+                ? "" : bidIncrementField.getText().replace(",", "").trim();
+        if (raw.isEmpty()) {
+            showError("Vui lòng nhập bước nhảy tối thiểu.");
+            return null;
+        }
+        try {
+            double value = Double.parseDouble(raw);
+            if (!Double.isFinite(value) || value <= 0) {
+                showError("Bước nhảy tối thiểu phải lớn hơn 0.");
+                return null;
+            }
+            return value;
+        } catch (NumberFormatException ex) {
+            showError("Bước nhảy tối thiểu phải là số.");
+            return null;
+        }
     }
 
     /** Sau tạo OK: mở ngay chi tiết phiên vừa tạo. */
