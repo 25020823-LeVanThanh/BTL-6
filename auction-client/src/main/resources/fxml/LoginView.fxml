@@ -9,6 +9,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
@@ -37,13 +38,21 @@
 
         <VBox spacing="5.0">
             <Label styleClass="auth-field-label" text="Mật khẩu" />
-            <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu..." />
+            <!-- Tách font gợi ý (14px) khỏi cỡ dấu che mật khẩu (13px). -->
+            <StackPane maxWidth="Infinity">
+                <PasswordField fx:id="passwordField" maxWidth="Infinity" accessibleText="Mật khẩu" />
+                <Label fx:id="passwordHintLabel" text="Nhập mật khẩu..."
+                       mouseTransparent="true" styleClass="auth-password-hint"
+                       StackPane.alignment="CENTER_LEFT">
+                    <StackPane.margin><Insets left="15.0" /></StackPane.margin>
+                </Label>
+            </StackPane>
         </VBox>
 
         <VBox spacing="5.0">
             <Label styleClass="auth-field-label" text="Vai trò đăng nhập" />
             <ComboBox fx:id="roleComboBox" maxWidth="Infinity" promptText="Chọn vai trò"
-                      styleClass="combo-box" />
+                      styleClass="combo-box, auth-login-role" />
         </VBox>
 
         <!-- Error label -->
@@ -57,8 +66,8 @@
         <!-- Link chuyển sang Đăng ký -->
         <HBox alignment="CENTER" spacing="5.0">
             <children>
-                <Label styleClass="text-secondary" text="Bạn chưa có tài khoản?" />
-                <Hyperlink fx:id="registerLink" onAction="#handleSwitchToRegister" text="Đăng ký" />
+                <Label styleClass="text-secondary, auth-signup-text" text="Bạn chưa có tài khoản?" />
+                <Hyperlink fx:id="registerLink" onAction="#handleSwitchToRegister" styleClass="hyperlink, auth-signup-link" text="Đăng ký" />
             </children>
             <VBox.margin><Insets top="5.0" /></VBox.margin>
         </HBox>

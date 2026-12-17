@@ -17,6 +17,7 @@ import javafx.scene.control.TextField;
 public class LoginController {
 	@FXML private TextField usernameField;
 	@FXML private PasswordField passwordField;
+	@FXML private Label passwordHintLabel;
 	@FXML private ComboBox<String> roleComboBox;
 	@FXML private Label errorLabel;
 	@FXML private javafx.scene.control.Button loginButton;
@@ -26,6 +27,12 @@ public class LoginController {
 	@FXML
 	public void initialize() {
 		UiLayout.wrap(errorLabel);
+		// Gợi ý 14px chỉ hiển thị khi ô mật khẩu trống và chưa có focus.
+		// Nhờ vậy dấu chấm che mật khẩu vẫn có cỡ 13px.
+		passwordHintLabel.visibleProperty().bind(
+			passwordField.textProperty().isEmpty()
+				.and(passwordField.focusedProperty().not())
+		);
 		roleComboBox.getItems().setAll("BIDDER", "SELLER", "ADMIN");
 		roleComboBox.getSelectionModel().select("BIDDER");
 	}

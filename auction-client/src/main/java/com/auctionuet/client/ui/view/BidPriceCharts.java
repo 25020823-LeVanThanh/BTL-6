@@ -1,10 +1,14 @@
 package com.auctionuet.client.ui.view;
 
+import javafx.geometry.Side;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Biểu đồ giá bid: ended = full [start..win]; live = cửa sổ N lượt gần nhất.
@@ -20,6 +24,10 @@ public final class BidPriceCharts {
 	private static final double LIVE_PAD_RATIO = 0.08;
 	private static final double CHART_MIN_HEIGHT = 420;
 	private static final double CHART_PREF_HEIGHT = 520;
+	/** Dành thêm bề ngang cho trục Y để nhãn tiền không chèn nhau. */
+	private static final double Y_AXIS_WIDTH = 165;
+	private static final DecimalFormat AXIS_NUMBER_FORMAT =
+			new DecimalFormat("#,##0", DecimalFormatSymbols.getInstance(Locale.US));
 
 	private BidPriceCharts() {
 	}
@@ -187,10 +195,15 @@ public final class BidPriceCharts {
 		NumberAxis yAxis = (NumberAxis) chart.getYAxis();
 		xAxis.setLabel("Lượt đặt giá");
 		yAxis.setLabel("Giá (VNĐ)");
+		yAxis.setSide(Side.LEFT);
+		yAxis.setMinWidth(Y_AXIS_WIDTH);
+		yAxis.setPrefWidth(Y_AXIS_WIDTH);
+		yAxis.setMaxWidth(Y_AXIS_WIDTH);
+		yAxis.setTickLabelGap(10);
 		yAxis.setTickLabelFormatter(new NumberAxis.DefaultFormatter(yAxis) {
 			@Override
 			public String toString(Number object) {
-				return CurrencyFormatter.format(object.doubleValue());
+				return AXIS_NUMBER_FORMAT.format(object.doubleValue());
 			}
 		});
 	}
