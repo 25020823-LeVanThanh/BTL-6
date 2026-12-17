@@ -16,6 +16,7 @@ import com.auctionuet.protocol.enums.ItemType;
 import com.auctionuet.server.model.Product;
 import com.auctionuet.protocol.dto.response.item.ItemDTO;
 import com.auctionuet.server.model.User;
+import com.auctionuet.server.util.AccountKeys;
 import com.auctionuet.protocol.dto.response.user.UserDTO;
 import com.auctionuet.protocol.enums.UserRole;
 
@@ -84,7 +85,7 @@ public class ItemMapper {
         UserDTO sellerDto = new UserDTO();
         // Gán thông tin người bán.
         sellerDto.setId(seller.getId());
-        sellerDto.setUsername(seller.getAccount().getUsername());
+        sellerDto.setUsername(AccountKeys.display(seller.getAccount().getUsername()));
         sellerDto.setFullName(seller.getFullName());
         sellerDto.setEmail(null);                                           // Không gửi email cá nhân của người bán
         sellerDto.setRole(UserRole.valueOf(seller.getRole().name()));       // Chuyển đổi Role của Server thành UserRole của Protocol

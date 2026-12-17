@@ -116,8 +116,16 @@ public class BidServiceImpl implements BidService {
     private void validateAmount(LiveAuction auction, double amount) throws InvalidBidException {
         double min = minAllowed(auction);
         if (amount < min) {
-            throw new InvalidBidException("Giá phải >= " + min);
+            throw new InvalidBidException(lowBidMessage(auction, min));
         }
+    }
+
+    private String lowBidMessage(LiveAuction auction, double min) {
+        if (auction.getTotalBids() == 0) {
+            return "Giá phải >= " + min;
+        }
+        return "Giá phải >= " + min
+                + " (bước nhảy tối thiểu " + auctionIncrement(auction) + ")";
     }
 
     /** Bước tối thiểu của phiên (không dùng bước cá nhân). */

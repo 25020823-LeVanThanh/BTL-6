@@ -43,6 +43,21 @@ class CreateAuctionRequestDTOTest {
 		assertDoesNotThrow(validDto()::validate);
 	}
 
+	@ParameterizedTest
+	@CsvSource({"0", "-1", "-1000"})
+	void validate_rejectsNonPositiveBidIncrement(double increment) {
+		CreateAuctionRequestDTO dto = validDto();
+		dto.setBidIncrement(increment);
+		assertThrows(IllegalArgumentException.class, dto::validate);
+	}
+
+	@Test
+	void validate_acceptsPositiveBidIncrement() {
+		CreateAuctionRequestDTO dto = validDto();
+		dto.setBidIncrement(25_000);
+		assertDoesNotThrow(dto::validate);
+	}
+
 	private static CreateAuctionRequestDTO validDto() {
 		CreateAuctionRequestDTO dto = new CreateAuctionRequestDTO();
 		dto.setItemId("item-1");
@@ -50,6 +65,7 @@ class CreateAuctionRequestDTOTest {
 		dto.setStartTime(LocalDateTime.now().plusMinutes(1));
 		dto.setEndTime(LocalDateTime.now().plusHours(1));
 		dto.setDepositAmount(1);
+		dto.setBidIncrement(10_000);
 		dto.setQuantity(1);
 		dto.setAntiSnipingWindowSeconds(60);
 		dto.setAntiSnipingExtensionSeconds(120);
