@@ -38,13 +38,15 @@ class EnvelopeSmokeTest {
 
     @Test
     void responseOkAndErrorUseTheSharedEnvelope() {
-        AdminUserDTO user = new AdminUserDTO("U1", "seller01", UserRole.SELLER, AccountStatus.BLOCKED);
+        AdminUserDTO user = new AdminUserDTO("U1", "seller01", UserRole.SELLER, AccountStatus.BLOCKED, 4);
 
         Response ok = Response.ok(List.of(user));
         Response restored = gson.fromJson(ok.toJson(), Response.class);
         assertEquals("RESPONSE", restored.getType());
         assertEquals("OK", restored.getStatus());
-        assertEquals("seller01", restored.getDataListAs(AdminUserDTO.class).get(0).getUsername());
+        AdminUserDTO restoredUser = restored.getDataListAs(AdminUserDTO.class).get(0);
+        assertEquals("seller01", restoredUser.getUsername());
+        assertEquals(4, restoredUser.getReputationStars());
 
         Response error = Response.error("Token không hợp lệ hoặc đã hết hạn");
         assertEquals("ERROR", gson.fromJson(error.toJson(), Response.class).getStatus());
@@ -69,5 +71,14 @@ class EnvelopeSmokeTest {
         assertEquals(PushActionType.SYSTEM_MONITOR_UPDATED, gson.fromJson(push.toJson(), PushMessage.class).getPushType());
         assertNull(MessageSerializer.deserialize("{"));
         assertEquals("OK", gson.fromJson(MessageSerializer.serialize(Response.ok("pong")), Response.class).getStatus());
+
+        PushMessage blocked = new PushMessage(
+                PushActionType.ACCOUNT_BLOCKED,
+                new com.auctionuet.protocol.dto.push.PushEvents.AccountBlockedPush("u1", "locked"));
+        PushMessage blockedRestored = gson.fromJson(blocked.toJson(), PushMessage.class);
+        assertEquals(PushActionType.ACCOUNT_BLOCKED, blockedRestored.getPushType());
+        assertEquals("locked",
+                blockedRestored.getDataAs(com.auctionuet.protocol.dto.push.PushEvents.AccountBlockedPush.class)
+                        .getMessage());
     }
 }

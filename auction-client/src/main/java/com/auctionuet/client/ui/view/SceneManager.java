@@ -30,6 +30,14 @@ public class SceneManager {
         this.primaryStage = stage;
     }
 
+    /** Root hiện tại của Scene (để gắn overlay thông báo). */
+    public Parent currentRoot() {
+        if (primaryStage == null || primaryStage.getScene() == null) {
+            return null;
+        }
+        return primaryStage.getScene().getRoot();
+    }
+
     public void switchScene(String fxmlPath) {
         try {
             Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));

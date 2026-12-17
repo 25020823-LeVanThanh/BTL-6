@@ -60,4 +60,12 @@ public class SessionServiceImpl implements SessionService {
             activeSessions.remove(token); // Xóa token khỏi Map -> người dùng chính thức đăng xuất
         }
     }
+
+    @Override
+    public void invalidateSessionsForUser(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return;
+        }
+        activeSessions.entrySet().removeIf(e -> userId.equals(e.getValue().getUserId()));
+    }
 }

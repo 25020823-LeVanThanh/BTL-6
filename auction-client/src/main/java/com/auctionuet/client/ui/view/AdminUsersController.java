@@ -2,10 +2,14 @@ package com.auctionuet.client.ui.view;
 
 import com.auctionuet.client.model.ClientSession;
 import com.auctionuet.client.network.AdminClient;
+import com.auctionuet.client.network.AuctionClient;
 import com.auctionuet.protocol.dto.response.admin.AdminUserDTO;
+import com.auctionuet.protocol.dto.response.auction.AuctionDTO;
 import com.auctionuet.client.util.ItemDtoLabels;
 import com.auctionuet.protocol.enums.AccountStatus;
 import com.auctionuet.protocol.enums.UserRole;
+import com.auctionuet.protocol.util.AuctionReputationCounter;
+import com.auctionuet.protocol.util.ReputationCalculator;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -20,7 +24,9 @@ import javafx.scene.control.TextField;
 import javafx.geometry.Pos;
 import javafx.scene.control.ContentDisplay;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Danh sách tài khoản cho admin: tìm theo tên, lọc vai trò và trạng thái.
@@ -31,6 +37,7 @@ public class AdminUsersController {
     @FXML private ComboBox<String> roleFilter;
     @FXML private ComboBox<String> statusFilter;
     @FXML private TableView<AdminUserDTO> usersTable;
+    @FXML private TableColumn<AdminUserDTO, String> reputationColumn;
     @FXML private TableColumn<AdminUserDTO, String> usernameColumn;
     @FXML private TableColumn<AdminUserDTO, String> roleColumn;
     @FXML private TableColumn<AdminUserDTO, String> statusColumn;
@@ -38,6 +45,7 @@ public class AdminUsersController {
     @FXML private Label statusLabel;
 
     private final AdminClient adminClient = new AdminClient();
+    private final AuctionClient auctionClient = new AuctionClient();
 
     /** Đổ bộ lọc, gắn cột bảng và nút Khóa/Mở khóa, rồi tải danh sách lần đầu. */
     @FXML
@@ -62,9 +70,12 @@ public class AdminUsersController {
         roleFilter.setValue("Tất cả");
         statusFilter.setValue("Tất cả");
 
+        reputationColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(
+                ReputationCalculator.format(cell.getValue().getReputationStars())));
         usernameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getUsername()));
         roleColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getRole().name()));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(ItemDtoLabels.accountStatus(cell.getValue().getStatus())));
+        reputationColumn.setCellFactory(column -> goldStarCell());
         UiLayout.tableTooltips(usernameColumn, roleColumn, statusColumn);
         // Mỗi dòng bảng tự tạo nút Khóa/Mở khóa theo trạng thái hiện tại.
         actionColumn.setCellFactory(column -> new TableCell<>() {
@@ -129,14 +140,30 @@ public class AdminUsersController {
         new Thread(() -> {
             try {
                 List<AdminUserDTO> users = adminClient.getUsers(token, query, role, status);
+                List<AdminUserDTO> withStars = withReputationFromAuctions(token, users);
                 Platform.runLater(() -> {
-                    usersTable.setItems(FXCollections.observableArrayList(users));
-                    statusLabel.setText("Có " + users.size() + " tài khoản.");
+                    usersTable.setItems(FXCollections.observableArrayList(withStars));
+                    statusLabel.setText("Có " + withStars.size() + " tài khoản.");
                 });
             } catch (Exception e) {
                 Platform.runLater(() -> statusLabel.setText("Lỗi: " + e.getMessage()));
             }
         }, "admin-user-load").start();
+    }
+
+    /** Tính sao giống Profile từ danh sách phiên — không phụ thuộc field server cũ. */
+    private List<AdminUserDTO> withReputationFromAuctions(String token, List<AdminUserDTO> users)
+            throws Exception {
+        List<AuctionDTO> auctions = auctionClient.getAuctions(token);
+        Map<String, Integer> txByUser = AuctionReputationCounter.count(auctions);
+        List<AdminUserDTO> result = new ArrayList<>(users.size());
+        for (AdminUserDTO user : users) {
+            int stars = ReputationCalculator.starsFromTransactions(
+                    txByUser.getOrDefault(user.getId(), 0));
+            result.add(new AdminUserDTO(
+                    user.getId(), user.getUsername(), user.getRole(), user.getStatus(), stars));
+        }
+        return result;
     }
 
     /** Đổi ACTIVE/BLOCKED của một user rồi tải lại bảng để nút khớp trạng thái mới. */
@@ -161,5 +188,16 @@ public class AdminUsersController {
     /** "Tất cả" hoặc giá trị rỗng nghĩa là không lọc theo trạng thái tài khoản. */
     private AccountStatus parseStatus(String value) {
         return value == null || "Tất cả".equals(value) ? null : AccountStatus.valueOf(value);
+    }
+
+    private static TableCell<AdminUserDTO, String> goldStarCell() {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(String stars, boolean empty) {
+                super.updateItem(stars, empty);
+                setText(empty ? null : stars);
+                setStyle(empty ? null : "-fx-alignment: CENTER; -fx-text-fill: #d6ae58; -fx-font-size: 16px;");
+            }
+        };
     }
 }

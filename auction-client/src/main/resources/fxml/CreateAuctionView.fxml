@@ -16,9 +16,18 @@
         <Insets bottom="30.0" left="50.0" right="50.0" top="30.0" />
     </padding>
     <children>
-        <Label styleClass="text-heading" text="⚡ Tạo phiên đấu giá">
-            <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
-        </Label>
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <children>
+                <Button fx:id="btnBack"
+                        mnemonicParsing="false"
+                        onAction="#handleBack"
+                        styleClass="history-back-button"
+                        text="&lt; Quay lại" />
+                <Label styleClass="text-heading" text="⚡ Tạo phiên đấu giá">
+                    <font><Font name="Be Vietnam Pro Bold" size="24.0" /></font>
+                </Label>
+            </children>
+        </HBox>
 
         <VBox spacing="5.0">
             <children>

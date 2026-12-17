@@ -65,6 +65,7 @@ public class CreateAuctionController {
     @FXML private VBox startCustomBox, endCustomBox;
     @FXML private VBox previewContentBox;
     @FXML private Button btnCreateAuction;
+    @FXML private Button btnBack;
 
     private final ItemClient itemClient = new ItemClient();
     private final AuctionClient auctionClient = new AuctionClient();
@@ -414,6 +415,15 @@ public class CreateAuctionController {
         statusLabel.setText("Tạo phiên đấu giá thành công.");
         statusLabel.setStyle("-fx-text-fill: #2ecc71;");
         openAuctionDetail(created.getId());
+    }
+
+    /** Quay về danh sách vật phẩm qua nút sidebar. */
+    @FXML
+    private void handleBack() {
+        Node node = btnBack.getScene().lookup("#btnMyItems");
+        if (node instanceof Button myItemsButton) {
+            myItemsButton.fire();
+        }
     }
 
     private void openAuctionDetail(String auctionId) {
