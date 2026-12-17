@@ -14,8 +14,8 @@ class ItemDtoLabelsTest {
 
     @ParameterizedTest
     @CsvSource({
-            "iphone 15, máy mới seal, NEW, 'iphone 15 · Mới (100%) · Còn 1 sản phẩm'",
-            "'', '', GOOD, 'Không tên · Tốt (75%) · Còn 1 sản phẩm'"
+            "iphone 15, máy mới seal, NEW, 'iphone 15 • Mới (100%) • Còn 1 sản phẩm'",
+            "'', '', GOOD, 'Không tên • Tốt (75%) • Còn 1 sản phẩm'"
     })
     void auctionComboLabel_includesNameDescriptionCondition(String name, String desc, ItemCondition cond,
                                                              String expected) {
