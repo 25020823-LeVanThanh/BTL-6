@@ -17,6 +17,7 @@ public class CreateAuctionRequestDTO implements ValidatableDTO {
     private int antiSnipingWindowSeconds;
     private int antiSnipingExtensionSeconds;
     private double depositAmount;
+    private double bidIncrement;
     private int quantity = 1;
 
     public CreateAuctionRequestDTO(){
@@ -38,6 +39,9 @@ public class CreateAuctionRequestDTO implements ValidatableDTO {
         if (depositAmount <= 0) {
             throw new IllegalArgumentException("depositAmount phải lớn hơn 0");
         }
+        if (!Double.isFinite(bidIncrement) || bidIncrement <= 0) {
+            throw new IllegalArgumentException("bidIncrement phải lớn hơn 0");
+        }
         if (quantity < 1) {
             throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
         }
@@ -47,6 +51,12 @@ public class CreateAuctionRequestDTO implements ValidatableDTO {
     }
     public void setDepositAmount(double depositAmount) {
         this.depositAmount = depositAmount;
+    }
+    public double getBidIncrement() {
+        return bidIncrement;
+    }
+    public void setBidIncrement(double bidIncrement) {
+        this.bidIncrement = bidIncrement;
     }
     public int getQuantity() {
         return quantity;

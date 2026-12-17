@@ -102,7 +102,13 @@ mvn -pl auction-server exec:java
 ### Chạy Client
 
 ```bash
-mvn -pl auction-client -am javafx:run
+mvn -pl auction-client -am org.openjfx:javafx-maven-plugin:0.0.8:run
+```
+
+Hoặc (sau khi đã `install` protocol):
+
+```bash
+mvn -pl auction-client javafx:run
 ```
 
 ---

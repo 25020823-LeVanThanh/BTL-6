@@ -43,7 +43,9 @@ public class SocketBidListener implements BidEventListener {
         UserDTO bidder = userService.getUserById(bid.getBidderId())
                 .map(u -> new UserDTO(
                         u.getId(),
-                        u.getAccount() != null ? u.getAccount().getUsername() : null,
+                        u.getAccount() != null
+                                ? com.auctionuet.server.util.AccountKeys.display(u.getAccount().getUsername())
+                                : null,
                         u.getFullName(),
                         u.getEmail(),
                         u.getRole() != null
@@ -68,7 +70,9 @@ public class SocketBidListener implements BidEventListener {
             winner = userService.getUserById(auction.getWinnerId())
                     .map(u -> new UserDTO(
                             u.getId(),
-                            u.getAccount() != null ? u.getAccount().getUsername() : null,
+                            u.getAccount() != null
+                                ? com.auctionuet.server.util.AccountKeys.display(u.getAccount().getUsername())
+                                : null,
                             u.getFullName(),
                             u.getEmail(),
                             u.getRole() != null

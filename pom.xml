@@ -50,7 +50,7 @@
         </dependencies>
     </dependencyManagement>
 
-    <!-- Parent không chạy app; tránh lỗi thiếu mainClass khi -am exec:java -->
+    <!-- Parent/pom modules skip chạy app khi -am exec:java / javafx:run -->
     <build>
         <plugins>
             <plugin>
@@ -60,6 +60,15 @@
                 <configuration>
                     <skip>true</skip>
                     <mainClass>com.auctionuet.server.ServerApp</mainClass>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <skip>true</skip>
+                    <mainClass>com.auctionuet.client.ClientApp</mainClass>
                 </configuration>
             </plugin>
         </plugins>

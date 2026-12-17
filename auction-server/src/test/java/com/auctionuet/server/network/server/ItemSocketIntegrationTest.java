@@ -12,6 +12,7 @@ import com.auctionuet.server.model.Vehicle;
 import com.auctionuet.server.repository.ProductRepository;
 import com.auctionuet.server.repository.UserRepository;
 import com.auctionuet.server.service.AuthService;
+import com.auctionuet.server.util.AccountKeys;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -151,7 +152,9 @@ class ItemSocketIntegrationTest {
 			assertInstanceOf(Electronics.class, savedElectronics.getItem());
 			assertInstanceOf(Art.class, savedArt.getItem());
 			assertInstanceOf(Vehicle.class, savedVehicle.getItem());
-			assertEquals(sellerUsername, savedElectronics.getSeller().getAccount().getUsername());
+			assertEquals(
+					AccountKeys.storage(sellerUsername, Role.SELLER),
+					savedElectronics.getSeller().getAccount().getUsername());
 
 			JsonArray myItems = sendOk(seller, ActionType.GET_MY_ITEMS, null, sellerToken).getAsJsonArray("data");
 			assertEquals(3, myItems.size());
@@ -281,6 +284,7 @@ class ItemSocketIntegrationTest {
 							"startTime", startTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
 							"endTime", endTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
 							"depositAmount", 100000.0,
+							"bidIncrement", 10000.0,
 							"antiSnipingWindowSeconds", 30,
 							"antiSnipingExtensionSeconds", 30
 					),
@@ -288,6 +292,7 @@ class ItemSocketIntegrationTest {
 			).getAsJsonObject("data");
 			String auctionId = createdAuction.get("id").getAsString();
 			assertFalse(auctionId.isBlank());
+			assertEquals(10000.0, createdAuction.get("bidIncrement").getAsDouble());
 			JsonObject auctionItem = createdAuction.getAsJsonObject("item");
 			assertNotNull(auctionItem);
 			assertEquals(electronicsId, auctionItem.get("id").getAsString());
