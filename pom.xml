@@ -50,4 +50,19 @@
         </dependencies>
     </dependencyManagement>
 
+    <!-- Parent không chạy app; tránh lỗi thiếu mainClass khi -am exec:java -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <skip>true</skip>
+                    <mainClass>com.auctionuet.server.ServerApp</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>

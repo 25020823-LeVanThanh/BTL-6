@@ -125,7 +125,7 @@ public class AuctionClient {
         throw new Exception(response.getMessage());
     }
 
-    /** Winner gửi thông tin nhận hàng sau khi PAID. */
+    /** Winner gửi thông tin nhận hàng sau khi PAID (chưa xác nhận đã nhận). */
     public AuctionDTO requestDelivery(
             String token,
             String auctionId,
@@ -139,6 +139,18 @@ public class AuctionClient {
         data.setPhone(phone);
         Response response = ServerConnection.getInstance()
                 .sendRequest(Request.fromDto(ActionType.REQUEST_DELIVERY, data, token));
+        if (!"OK".equals(response.getStatus())) {
+            throw new Exception(response.getMessage());
+        }
+        return response.getDataAs(AuctionDTO.class);
+    }
+
+    /** Winner xác nhận đã nhận hàng → seller được tính đơn giao thành công. */
+    public AuctionDTO confirmDelivery(String token, String auctionId) throws Exception {
+        AuctionIdRequestDTO data = new AuctionIdRequestDTO();
+        data.setAuctionId(auctionId);
+        Response response = ServerConnection.getInstance()
+                .sendRequest(Request.fromDto(ActionType.CONFIRM_DELIVERY, data, token));
         if (!"OK".equals(response.getStatus())) {
             throw new Exception(response.getMessage());
         }
