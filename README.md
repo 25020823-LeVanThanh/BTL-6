@@ -165,7 +165,7 @@ mvn -pl auction-client javafx:run
 
 ## 7. Video demo
 
-**Link video demo:** _(để trống — sẽ bổ sung sau)_
+**Link video demo:** https://youtu.be/aKmX_VshAJ0
 
 Yêu cầu khi bổ sung: video 4–6 phút, chạy thật server + nhiều client, các chức năng chính và kịch bản kỹ thuật (xử lý lỗi, đấu giá đồng thời, realtime, tính năng nâng cao).
 

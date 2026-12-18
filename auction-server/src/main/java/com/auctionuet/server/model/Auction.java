@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "auctions")
 @Setter
 @Getter
-public class Auction{
+public class    Auction{
     @Id
     @Column(nullable = false, length = 64)
     private String id;//Mã phiên (auctionId ở Bid/Transaction trỏ về đây)

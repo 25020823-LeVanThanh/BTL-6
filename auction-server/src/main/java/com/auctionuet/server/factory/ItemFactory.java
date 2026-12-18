@@ -13,7 +13,7 @@ public abstract class ItemFactory {
     public abstract Item createItem();
 
     // Lựa chọn Factory phù hợp dựa vào loại vật phẩm trong DTO.
-    public static ItemFactory fromDto(CreateItemRequestDTO dto) {
+        public static ItemFactory fromDto(CreateItemRequestDTO dto) {
         if (dto == null) {
             throw new IllegalArgumentException("Invalid DTO");
         }
